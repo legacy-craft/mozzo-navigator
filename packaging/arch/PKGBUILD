@@ -1,0 +1,46 @@
+# Maintainer: legacy-craft <https://github.com/legacy-craft/mozzo-navigator>
+pkgname=mozzo-navigator-git
+_pkgname=mozzo-navigator
+pkgver=r1.0000000
+pkgrel=1
+pkgdesc="Lightweight Python + GTK3 + WebKit2GTK browser for older PCs with classic 90s CSS option"
+arch=('any')
+url="https://github.com/legacy-craft/mozzo-navigator"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk3' 'webkit2gtk-4.1')
+makedepends=('git')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("$_pkgname::git+https://github.com/legacy-craft/mozzo-navigator.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/$_pkgname"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+package() {
+  cd "$srcdir/$_pkgname"
+
+  install -d "$pkgdir/usr/share/$_pkgname"
+  install -m755 mozzo-navigator/mozzo_navigator.py "$pkgdir/usr/share/$_pkgname/mozzo_navigator.py"
+  install -m644 mozzo-navigator/navigator_90s.css "$pkgdir/usr/share/$_pkgname/navigator_90s.css"
+  install -m644 mozzo-navigator/filters.json "$pkgdir/usr/share/$_pkgname/filters.json"
+  install -m644 mozzo-navigator/mozzo-icon.svg "$pkgdir/usr/share/$_pkgname/mozzo-icon.svg"
+  python3 -m compileall -q "$pkgdir/usr/share/$_pkgname"
+
+  install -d "$pkgdir/usr/bin"
+  cat <<'EOF' > "$pkgdir/usr/bin/$_pkgname"
+#!/bin/sh
+exec python3 /usr/share/mozzo-navigator/mozzo_navigator.py "$@"
+EOF
+  chmod 755 "$pkgdir/usr/bin/$_pkgname"
+
+  install -Dm644 mozzo-navigator/mozzo-navigator.desktop \
+    "$pkgdir/usr/share/applications/$_pkgname.desktop"
+  install -Dm644 mozzo-navigator/mozzo-icon.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_pkgname.svg"
+  if [ -f LICENSE ]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  fi
+}

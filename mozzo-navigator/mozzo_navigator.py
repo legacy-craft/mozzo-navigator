@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Mozzo Navigator — Lightweight Python + GTK3 + WebKit2GTK Linux Browser."""
 
+import ctypes
 import gc
 import os
 import sys
@@ -32,6 +33,32 @@ except (ImportError, ValueError) as exc:
         "  Alpine:                 doas apk add py3-gobject3 gtk+3.0 webkit2gtk-4.1\n"
     )
     sys.exit(1)
+
+
+def _verify_webkit_runtime() -> None:
+    """Eagerly touch core WebKit2 GTypes and diagnose broken shared-library links (e.g. Arch partial upgrades)."""
+    try:
+        for cls_name in ("WebContext", "WebView", "Settings", "UserContentManager"):
+            getattr(WebKit2, cls_name)
+        ctx = WebKit2.WebContext.get_default()
+        if ctx is None:
+            raise RuntimeError("WebKit2.WebContext.get_default() returned None")
+    except Exception as exc:
+        dl_detail = ""
+        for so_name in ("libwebkit2gtk-4.1.so.0", "libwebkit2gtk-4.0.so.0"):
+            try:
+                ctypes.CDLL(so_name)
+                break
+            except OSError as so_exc:
+                dl_detail = f"{so_name}: {so_exc}"
+        sys.stderr.write(
+            "Failed to initialize native WebKit2GTK shared library.\n"
+            f"Detail: {exc}\n"
+            + (f"Shared library check: {dl_detail}\n" if dl_detail else "")
+            + "\nOn Arch Linux, ensure a full system sync & WebKit2GTK runtime match:\n"
+            "  sudo pacman -Syu python-gobject gtk3 webkit2gtk-4.1\n"
+        )
+        sys.exit(1)
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -99,11 +126,16 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             pass
 
     def _build_web_context(self) -> WebKit2.WebContext:
-        data_mgr = WebKit2.WebsiteDataManager(
-            base_data_directory=str(DATA_DIR / "data"),
-            base_cache_directory=str(DATA_DIR / "cache"),
-        )
-        ctx = WebKit2.WebContext.new_with_website_data_manager(data_mgr)
+        ctx = None
+        try:
+            data_mgr = WebKit2.WebsiteDataManager(
+                base_data_directory=str(DATA_DIR / "data"),
+                base_cache_directory=str(DATA_DIR / "cache"),
+            )
+            ctx = WebKit2.WebContext.new_with_website_data_manager(data_mgr)
+        except (TypeError, ValueError, GLib.Error):
+            ctx = WebKit2.WebContext.get_default()
+
         ctx.set_process_model(WebKit2.ProcessModel.SHARED_SECONDARY_PROCESS)
         ctx.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER)
         ctx.set_tls_errors_policy(WebKit2.TLSErrorsPolicy.FAIL)
@@ -125,12 +157,24 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             except Exception:
                 pass
 
-        cookies = ctx.get_cookie_manager()
-        cookies.set_persistent_storage(
-            str(DATA_DIR / "cookies.sqlite"),
-            WebKit2.CookiePersistentStorage.SQLITE,
-        )
-        cookies.set_accept_policy(WebKit2.CookieAcceptPolicy.NO_THIRD_PARTY)
+        try:
+            cookies = ctx.get_cookie_manager()
+        except Exception:
+            cookies = None
+        if cookies is None and hasattr(ctx, "get_website_data_manager"):
+            try:
+                cookies = ctx.get_website_data_manager().get_cookie_manager()
+            except Exception:
+                cookies = None
+        if cookies is not None:
+            try:
+                cookies.set_persistent_storage(
+                    str(DATA_DIR / "cookies.sqlite"),
+                    WebKit2.CookiePersistentStorage.SQLITE,
+                )
+                cookies.set_accept_policy(WebKit2.CookieAcceptPolicy.NO_THIRD_PARTY)
+            except Exception:
+                pass
         return ctx
 
     def _build_webview(self) -> WebKit2.WebView:
@@ -590,21 +634,24 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         bg = "#c0c0c0" if self.retro_mode else "#ffffff"
         fg = "#000000" if self.retro_mode else "#0f172a"
         font = "'Times New Roman', Georgia, serif" if self.retro_mode else "system-ui, sans-serif"
+        icon_border = "0" if not self.retro_mode else "1px solid #404040"
+        icon_radius = "12px" if not self.retro_mode else "0"
         icon_tag = (
-            f'<img src="file://{ICON_FILE}" width="84" height="84" style="border:2px solid #404040;border-radius:12px;" />'
+            f'<img src="file://{ICON_FILE}" width="84" height="84" style="background:#093B42;border:{icon_border};border-radius:{icon_radius};display:block;" />'
             if ICON_FILE.exists()
             else '<div style="width:84px;height:84px;background:#093B42;color:#fff;font-size:48px;display:flex;align-items:center;justify-content:center;">M</div>'
         )
         html = f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>Mozzo Navigator</title></head>
 <body style="background:{bg};color:{fg};font-family:{font};max-width:720px;margin:28px auto;padding:0 18px;line-height:1.5;">
-  <div style="display:flex;gap:20px;align-items:center;border-bottom:1px solid #808080;padding-bottom:16px;">
+  <div style="display:flex;gap:20px;align-items:center;padding-bottom:14px;">
     {icon_tag}
     <div>
       <h1 style="margin:0;font-size:22px;">Mozzo Navigator (Linux GTK3)</h1>
       <p style="margin:4px 0 0;font-size:13px;">Lightweight WebKit2GTK browser for older Linux PCs &amp; modern AI chats.</p>
     </div>
   </div>
+  <hr style="border:0;border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:6px 0 14px;" />
   <p style="font-size:13px;">Copyright &copy; 2026 Mozzo Navigator Project &mdash; Python + GTK3 + WebKit2GTK.</p>
   <ul style="font-size:13px;padding-left:18px;">
     <li><strong>Low-RAM Engine:</strong> Shared WebKit2 process, minimal document-viewer cache, WebGL off by default.</li>
@@ -757,7 +804,10 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
 class MozzoApplication(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="org.mozzo.Navigator", flags=Gio.ApplicationFlags.FLAGS_NONE)
+        super().__init__(
+            application_id="org.mozzo.Navigator",
+            flags=Gio.ApplicationFlags.HANDLES_OPEN,
+        )
 
     def do_activate(self) -> None:
         win = self.props.active_window
@@ -765,7 +815,18 @@ class MozzoApplication(Gtk.Application):
             win = MozzoNavigatorWindow(self)
         win.present()
 
+    def do_open(self, files, _n_files: int, _hint: str) -> None:
+        win = self.props.active_window
+        if not win:
+            win = MozzoNavigatorWindow(self)
+        if files:
+            uri = files[0].get_uri()
+            if uri:
+                win.open_uri(uri)
+        win.present()
+
 
 if __name__ == "__main__":
+    _verify_webkit_runtime()
     app = MozzoApplication()
     sys.exit(app.run(sys.argv))

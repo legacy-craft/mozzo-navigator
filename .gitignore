@@ -8,3 +8,7 @@ __pycache__/
 *.log
 .env*
 !.env.example
+packaging/arch/src/
+packaging/arch/pkg/
+packaging/arch/mozzo-navigator/
+*.pkg.tar.*

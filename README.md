@@ -47,11 +47,27 @@ Mozzo Navigator non richiede pacchetti `pip` esterni: utilizza esclusivamente la
 
 ### Arch Linux / Manjaro / EndeavourOS
 ```bash
-sudo pacman -S --needed git python python-gobject gtk3 webkit2gtk-4.1
+sudo pacman -Syu --needed git python python-gobject gtk3 webkit2gtk-4.1
 git clone https://github.com/legacy-craft/mozzo-navigator.git
 cd mozzo-navigator/mozzo-navigator
 python3 mozzo_navigator.py
 ```
+
+#### Installazione come pacchetto pacman (Arch / AUR)
+Puoi compilare e installare un vero pacchetto `.pkg.tar.zst` gestito da `pacman` (con lanciatore nel menu e comando `mozzo-navigator`):
+
+- **Da cartella locale (anche offline, dopo aver scaricato/clonato il repo):**
+  ```bash
+  cd mozzo-navigator/packaging/arch
+  makepkg -p PKGBUILD.local -si
+  ```
+- **Da GitHub / pronto per AUR (`mozzo-navigator-git`):**
+  ```bash
+  cd mozzo-navigator/packaging/arch
+  makepkg -si
+  # Per pubblicare su AUR, genera anche il metadata file:
+  makepkg --printsrcinfo > .SRCINFO
+  ```
 
 ### Debian / Ubuntu / antiX / MX Linux
 ```bash

@@ -81,6 +81,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const [locationInput, setLocationInput] = useState<string>(ROUTE_URLS['about:mozzo']);
   const [openMenu, setOpenMenu] = useState<MenuName>(null);
   const [bookmarksOpen, setBookmarksOpen] = useState<boolean>(false);
+  const [locationHistoryOpen, setLocationHistoryOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('Document: Done.');
 
@@ -100,7 +101,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const [chatMessages, setChatMessages] = useState<ChatMsg[]>([
     {
       role: 'assistant',
-      text: 'Sessione AI attiva tramite WebKit2GTK con cookie persistenti. Comprimi le barre con le maniglie [▼] a sinistra per avere più spazio di lettura su schermi piccoli.',
+      text: 'WebKit2GTK AI session ready with persistent local cookies. Collapse any horizontal bar via its left [▼] grippy handle to maximize reading space on compact screens.',
     },
   ]);
 
@@ -127,6 +128,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
         setBookmarksOpen(false);
+        setLocationHistoryOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -136,6 +138,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const navigateTo = (route: BrowserRoute) => {
     setOpenMenu(null);
     setBookmarksOpen(false);
+    setLocationHistoryOpen(false);
     setIsLoading(true);
     setStatusMessage(`Transferring data from ${ROUTE_URLS[route]}...`);
 
@@ -203,15 +206,15 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       { role: 'user', text: trimmed },
       {
         role: 'assistant',
-        text: `Risposta simulata in Mozzo Navigator (${isRetro ? 'Tema Anni 90 attivo' : 'Tema GTK3 Moderno'}). Adblock: ${
+        text: `Simulated response in Mozzo Navigator (${isRetro ? 'Classic 90s CSS active' : 'Modern GTK3 theme'}). Adblock: ${
           adblockOn ? 'ON' : 'OFF'
-        } · Processo WebKit2 condiviso: ${lowRamOn ? 'ON' : 'OFF'}.`,
+        } · Shared WebKit2 process: ${lowRamOn ? 'ON' : 'OFF'}.`,
       },
     ]);
     setChatInput('');
   };
 
-  // Open-bar left vertical grippy handle (▼)
+  // Open-bar left vertical grippy handle (▼) — slim 10px Netscape 4.06 proportions
   const renderVerticalGrippy = (bar: ToolbarKey, label: string) => {
     if (isRetro) {
       return (
@@ -220,11 +223,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           onClick={() => toggleBar(bar)}
           title={`Collapse ${label}`}
           aria-label={`Collapse ${label}`}
-          className="w-3 self-stretch shrink-0 retro-grippy-v mr-1.5 flex flex-col items-center pt-0.5 cursor-pointer focus:outline-none hover:brightness-95"
+          className="w-[10px] self-stretch shrink-0 retro-grippy-v mr-1.5 flex flex-col items-center pt-[2px] cursor-pointer focus:outline-none hover:brightness-95"
         >
           <span
             aria-hidden="true"
-            className="w-0 h-0 border-l-[3.5px] border-l-transparent border-r-[3.5px] border-r-transparent border-t-[4px] border-t-[#202060]"
+            className="w-0 h-0 border-l-[2.5px] border-l-transparent border-r-[2.5px] border-r-transparent border-t-[3.5px] border-t-[#1d2b53]"
           />
         </button>
       );
@@ -234,9 +237,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       <button
         type="button"
         onClick={() => toggleBar(bar)}
-        title={`Comprimi ${label}`}
-        aria-label={`Comprimi ${label}`}
-        className="w-3.5 self-stretch shrink-0 flex items-center justify-center rounded hover:bg-slate-200/80 mr-1.5 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600"
+        title={`Collapse ${label}`}
+        aria-label={`Collapse ${label}`}
+        className="w-3 self-stretch shrink-0 flex items-center justify-center rounded hover:bg-slate-200/80 mr-1.5 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         <span className="flex flex-col gap-0.5" aria-hidden="true">
           <span className="w-1 h-1 rounded-full bg-current" />
@@ -257,11 +260,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           onClick={() => toggleBar(bar)}
           title={`Expand ${fullLabel}`}
           aria-label={`Expand ${fullLabel}`}
-          className="h-3.5 w-[72px] shrink-0 retro-grippy-h flex items-center pl-1 cursor-pointer focus:outline-none hover:brightness-95"
+          className="h-[13px] w-[76px] shrink-0 retro-grippy-h flex items-center pl-[3px] cursor-pointer focus:outline-none hover:brightness-95"
         >
           <span
             aria-hidden="true"
-            className="w-0 h-0 border-t-[3.5px] border-t-transparent border-b-[3.5px] border-b-transparent border-l-[4px] border-l-[#202060]"
+            className="w-0 h-0 border-t-[2.5px] border-t-transparent border-b-[2.5px] border-b-transparent border-l-[3.5px] border-l-[#1d2b53]"
           />
         </button>
       );
@@ -272,8 +275,8 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
         key={bar}
         type="button"
         onClick={() => toggleBar(bar)}
-        title={`Espandi ${fullLabel}`}
-        aria-label={`Espandi ${fullLabel}`}
+        title={`Expand ${fullLabel}`}
+        aria-label={`Expand ${fullLabel}`}
         className="h-5 px-2 shrink-0 inline-flex items-center gap-1 rounded bg-white border border-slate-300 text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
       >
         <span className="text-[9px] text-slate-500">▸</span>
@@ -561,7 +564,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
     Help: [
       { label: 'About Mozzo Navigator', action: () => navigateTo('about:mozzo') },
       {
-        label: 'Confronta Netscape 4.06 (Finestra)',
+        label: 'Compare Netscape 4.06 (Main Window)',
         divider: true,
         action: () => {
           setOpenMenu(null);
@@ -570,7 +573,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
         },
       },
       {
-        label: 'Confronta Netscape 4.06 (Menu View)',
+        label: 'Compare Netscape 4.06 (View Menu)',
         action: () => {
           setOpenMenu(null);
           setRefImgError(false);
@@ -940,7 +943,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               title="Mozzo Navigator"
               className={
                 isRetro
-                  ? 'w-10 h-10 p-0.5 shrink-0 flex items-center justify-center bg-[#093B42] border-t-2 border-l-2 border-[#808080] border-r-2 border-b-2 border-r-white border-b-white overflow-hidden'
+                  ? 'w-10 h-10 p-0 shrink-0 flex items-center justify-center bg-[#093B42] border-t border-l border-[#808080] border-r border-b border-white overflow-hidden'
                   : 'w-8 h-8 p-0.5 shrink-0 rounded-md flex items-center justify-center bg-[#093B42] hover:opacity-90 transition-opacity overflow-hidden'
               }
             >
@@ -971,11 +974,12 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   onClick={() => setBookmarksOpen((v) => !v)}
                   className={
                     isRetro
-                      ? 'retro-btn px-2 py-0.5 text-xs flex items-center gap-1'
+                      ? 'retro-btn px-1.5 py-0.5 text-xs flex items-center gap-1'
                       : 'px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 flex items-center gap-1'
                   }
                 >
                   {isRetro ? <NetscapeBookmarksFolderIcon /> : <Bookmark className="w-3.5 h-3.5 text-amber-600" />}
+                  {isRetro && <span className="text-[8px] text-[#404040] leading-none">▼</span>}
                   <span>Bookmarks</span>
                 </button>
                 {bookmarksOpen && (
@@ -1034,7 +1038,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                 )}
               </div>
 
-              <form onSubmit={handleLocationSubmit} className="flex-1 flex items-center gap-1.5 min-w-0">
+              <form onSubmit={handleLocationSubmit} className="relative flex-1 flex items-center gap-1.5 min-w-0">
                 <label
                   htmlFor="mozzo-location-input"
                   className="text-xs shrink-0 text-slate-700 inline-flex items-center gap-1"
@@ -1042,18 +1046,57 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   {isRetro && <NetscapeLocationPageIcon />}
                   <span>Location:</span>
                 </label>
-                <input
-                  id="mozzo-location-input"
-                  ref={locationInputRef}
-                  type="text"
-                  value={locationInput}
-                  onChange={(e) => setLocationInput(e.target.value)}
-                  className={
-                    isRetro
-                      ? 'w-full px-2 py-0.5 text-xs font-mono retro-bevel-in text-black focus:outline-none'
-                      : 'w-full px-3 py-1 text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600'
-                  }
-                />
+                <div className="relative flex-1 flex items-center min-w-0">
+                  <input
+                    id="mozzo-location-input"
+                    ref={locationInputRef}
+                    type="text"
+                    value={locationInput}
+                    onChange={(e) => setLocationInput(e.target.value)}
+                    className={
+                      isRetro
+                        ? 'w-full pl-1.5 pr-5 py-[2px] text-xs font-sans retro-bevel-in text-black focus:outline-none'
+                        : 'w-full pl-3 pr-7 py-1 text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600'
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setLocationHistoryOpen((v) => !v)}
+                    title="Location History"
+                    aria-label="Location History"
+                    className={
+                      isRetro
+                        ? 'absolute right-[2px] top-[2px] bottom-[2px] w-4 bg-[#c0c0c0] border-t border-l border-white border-r border-b border-[#404040] flex items-center justify-center text-[8px] text-black'
+                        : 'absolute right-1.5 top-1 bottom-1 px-1 text-[10px] text-slate-500 hover:text-slate-800 rounded'
+                    }
+                  >
+                    ▼
+                  </button>
+                  {locationHistoryOpen && (
+                    <div
+                      className={
+                        isRetro
+                          ? 'absolute left-0 right-0 top-full z-30 py-0.5 retro-bevel-out shadow-lg'
+                          : 'absolute left-0 right-0 top-full mt-1 z-30 py-1 bg-white border border-slate-200 rounded-md shadow-lg'
+                      }
+                    >
+                      {(Object.keys(ROUTE_URLS) as BrowserRoute[]).map((route) => (
+                        <button
+                          key={route}
+                          type="button"
+                          onClick={() => navigateTo(route)}
+                          className={
+                            isRetro
+                              ? 'w-full text-left px-2 py-0.5 text-xs text-black hover:bg-[#000080] hover:text-white'
+                              : 'w-full text-left px-3 py-1 text-xs font-mono text-slate-700 hover:bg-blue-50'
+                          }
+                        >
+                          {ROUTE_URLS[route]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </form>
 
               <button
@@ -1196,11 +1239,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
 
                 <div className="flex flex-col sm:flex-row gap-6 items-start">
                   <div className="shrink-0 flex flex-col items-center">
-                    <div className="w-24 h-24 p-1 bg-[#093B42] border-2 border-[#404040] flex items-center justify-center overflow-hidden">
+                    <div className="w-[88px] h-[88px] p-0 bg-[#093B42] border border-black flex items-center justify-center overflow-hidden">
                       <img
                         src="/assets/mozzo-navigator-icon.svg"
                         alt="Mozzo Navigator Logo"
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="tracking-[0.25em] text-sm mt-2 font-normal">MOZZO</div>
@@ -1211,12 +1254,13 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                       Built for older Linux PCs with limited RAM where SeaMonkey no longer renders modern JavaScript or AI chat interfaces.
                     </p>
                     <p>
-                      Click any left grippy handle [║] to collapse toolbars, or open <strong>View</strong> to switch back to Modern GTK3 style at any time.
+                      Click any left grippy handle [▼] to collapse toolbars, or open <strong>View</strong> to switch back to Modern GTK3 style at any time.
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#808080] text-[11px] leading-snug">
+                <hr className="border-0 border-t border-[#808080] border-b border-white my-2" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-[11px] leading-snug">
                   <div className="flex items-start gap-3">
                     <span className="px-2 py-1 bg-white border border-black font-mono font-bold shrink-0">
                       WebKit2
@@ -1357,7 +1401,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Scrivi un messaggio di test nella chat AI..."
+                  placeholder="Type a test message in AI chat..."
                   className={
                     isRetro
                       ? 'flex-1 px-2 py-1 text-xs retro-bevel-in focus:outline-none'
@@ -1373,7 +1417,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   }
                 >
                   <Send className="w-3.5 h-3.5" />
-                  Invia
+                  Send
                 </button>
               </form>
             </div>
@@ -1392,15 +1436,15 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   </div>
                 </div>
                 <div className={isRetro ? 'p-2 border border-[#808080] bg-[#f0f0f0]' : 'p-3 border border-slate-200 rounded-lg bg-slate-50'}>
-                  <div className="text-slate-500">RAM a riposo</div>
+                  <div className="text-slate-500">Idle RAM</div>
                   <div className="font-mono font-bold text-sm mt-1 tabular-nums">{estimate.idleRamRange}</div>
                 </div>
                 <div className={isRetro ? 'p-2 border border-[#808080] bg-[#f0f0f0]' : 'p-3 border border-slate-200 rounded-lg bg-slate-50'}>
-                  <div className="text-slate-500">RAM Chat AI</div>
+                  <div className="text-slate-500">AI Chat RAM</div>
                   <div className="font-mono font-bold text-sm mt-1 tabular-nums">{estimate.aiChatRamRange}</div>
                 </div>
                 <div className={isRetro ? 'p-2 border border-[#808080] bg-[#f0f0f0]' : 'p-3 border border-slate-200 rounded-lg bg-slate-50'}>
-                  <div className="text-slate-500">Traffico salvato</div>
+                  <div className="text-slate-500">Traffic Saved</div>
                   <div className="font-mono font-bold text-sm mt-1 tabular-nums text-emerald-700">
                     -{estimate.estimatedSavingsPct}%
                   </div>
@@ -1418,7 +1462,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                 </div>
               </div>
               <p className="text-xs text-slate-600 mt-3 leading-relaxed">
-                Confronto indicativo su Linux x86_64: browser completi (Firefox/Chromium) superano spesso 700–950 MB con poche schede, mentre SeaMonkey non supporta correttamente le moderne web app AI. Mozzo Navigator isola WebKit2GTK in processo condiviso per girare anche su macchine da 1–2 GB di RAM.
+                Linux x86_64 benchmark estimate: full browsers (Firefox/Chromium) often exceed 700–950 MB with just a few tabs, while legacy SeaMonkey cannot render modern AI web apps. Mozzo Navigator isolates WebKit2GTK in a shared process to run smoothly on 1–2 GB RAM machines.
               </p>
             </div>
           )}
@@ -1428,21 +1472,21 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
         <div
           className={
             isRetro
-              ? 'flex items-center justify-between px-2 py-0.5 bg-[#c0c0c0] border-t border-[#808080] text-[11px] text-black'
+              ? 'flex items-center justify-between gap-1 px-1 py-0.5 bg-[#c0c0c0] border-t border-white text-[11px] text-black'
               : 'flex items-center justify-between px-3 py-1 bg-[#EBEAE8] border-t border-[#D5D3CF] text-[11px] text-slate-600'
           }
         >
-          <div className="flex items-center gap-2 truncate">
+          <div className={isRetro ? 'flex items-center gap-1.5 flex-1 min-w-0 px-1.5 py-[1px] retro-bevel-in-thin' : 'flex items-center gap-2 truncate'}>
             <Lock className="w-3 h-3 shrink-0" />
             <span className="truncate">{statusMessage}</span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className={isRetro ? 'flex items-center gap-1.5 shrink-0 px-1.5 py-[1px] retro-bevel-in-thin' : 'flex items-center gap-2 shrink-0'}>
             <button
               type="button"
               onClick={() => setBlockImagesOn((v) => !v)}
-              title="Toggle blocco immagini pesanti"
-              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] ${
+              title="Toggle heavy image blocking"
+              className={`inline-flex items-center gap-1 px-1 py-0 rounded text-[10px] ${
                 blockImagesOn ? 'text-amber-800 font-semibold' : ''
               }`}
             >
@@ -1453,7 +1497,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               type="button"
               onClick={() => setAdblockOn((v) => !v)}
               title="Toggle Adblock"
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px]"
+              className="inline-flex items-center gap-1 px-1 py-0 rounded text-[10px]"
             >
               <ShieldCheck className="w-3 h-3 text-emerald-700" />
               <span>{adblockOn ? 'Adblock' : 'Raw'}</span>
@@ -1461,8 +1505,8 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
             <button
               type="button"
               onClick={() => onToggleTheme(isRetro ? 'modernGtk' : 'retro90s')}
-              title="Cambia stile GTK3 / 90s CSS"
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono"
+              title="Switch GTK3 / 90s CSS theme"
+              className="inline-flex items-center gap-1 px-1 py-0 rounded text-[10px] font-mono"
             >
               <span>{isRetro ? '90s CSS' : 'GTK3'}</span>
             </button>
@@ -1476,15 +1520,15 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           <div className="bg-white border border-slate-200 rounded-lg max-w-3xl w-full overflow-hidden shadow-xl">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200">
               <div className="text-sm font-semibold text-slate-900">
-                {activeModal === 'refMain' && 'Riferimento originale: Netscape Communicator 4.06'}
-                {activeModal === 'refView' && 'Riferimento originale: Menu View & Maniglie Dock'}
+                {activeModal === 'refMain' && 'Original Reference: Netscape Communicator 4.06'}
+                {activeModal === 'refView' && 'Original Reference: View Menu & Docked Grippy Chips'}
                 {activeModal === 'pageSource' && `Page Source — ${ROUTE_URLS[currentRoute]}`}
                 {activeModal === 'pageInfo' && `Page Info & Security — ${ROUTE_URLS[currentRoute]}`}
               </div>
               <button
                 type="button"
                 onClick={() => setActiveModal('none')}
-                aria-label="Chiudi finestra"
+                aria-label="Close dialog"
                 className="p-1 text-slate-500 hover:text-slate-900 rounded"
               >
                 <X className="w-4 h-4" />
@@ -1496,7 +1540,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                 <>
                   {refImgError ? (
                     <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded">
-                      Immagine di riferimento Netscape 4.06 non disponibile.
+                      Netscape 4.06 reference screenshot unavailable.
                     </div>
                   ) : (
                     <img
@@ -1505,7 +1549,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                           ? '/assets/aistudio/Screenshot_3_cc3828ec.png'
                           : '/assets/aistudio/Screenshot_2_63c3a3db.png'
                       }
-                      alt="Netscape Communicator 4.06 riferimento originale"
+                      alt="Netscape Communicator 4.06 original reference"
                       referrerPolicy="no-referrer"
                       onError={() => setRefImgError(true)}
                       className="max-h-[70vh] mx-auto w-auto rounded border border-slate-300"
@@ -1513,8 +1557,8 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   )}
                   <p className="text-xs text-slate-600 mt-3">
                     {activeModal === 'refView'
-                      ? 'Le barre chiuse si affiancano come piccole maniglie orizzontali [▶] in un’unica riga sottile sotto la barra aperta, con le voci classiche del menu View.'
-                      : 'Nota le maniglie verticali sul bordo sinistro delle barre, il menu Help allineato a destra e la barra di stato inferiore.'}
+                      ? 'Collapsed toolbars dock side-by-side as slim horizontal [▶] grippy chips in one row beneath active bars, alongside classic View menu items.'
+                      : 'Notice the slim vertical grippy handles along the left edge of each bar, the right-aligned Help menu, and the recessed bottom status bar panels.'}
                   </p>
                 </>
               )}

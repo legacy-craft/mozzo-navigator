@@ -60,11 +60,19 @@
   border-bottom: 1px solid #ffffff;
 }
 
+.retro-bevel-in-thin {
+  background-color: #c0c0c0;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
 .retro-grippy-v {
   background-color: #c0c0c0;
-  background-image: radial-gradient(#808080 1px, transparent 1px), radial-gradient(#ffffff 1px, transparent 1px);
-  background-size: 4px 4px;
-  background-position: 1px 1px, 2px 2px;
+  background-image: radial-gradient(#808080 0.75px, transparent 0.75px), radial-gradient(#ffffff 0.75px, transparent 0.75px);
+  background-size: 3px 3px;
+  background-position: 0 0, 1.5px 1.5px;
   border-top: 1px solid #ffffff;
   border-left: 1px solid #ffffff;
   border-right: 1px solid #808080;
@@ -73,13 +81,13 @@
 
 .retro-grippy-h {
   background-color: #c0c0c0;
-  background-image: radial-gradient(#808080 1px, transparent 1px), radial-gradient(#ffffff 1px, transparent 1px);
-  background-size: 4px 4px;
-  background-position: 1px 1px, 2px 2px;
+  background-image: radial-gradient(#808080 0.75px, transparent 0.75px), radial-gradient(#ffffff 0.75px, transparent 0.75px);
+  background-size: 3px 3px;
+  background-position: 0 0, 1.5px 1.5px;
   border-top: 1px solid #ffffff;
   border-left: 1px solid #ffffff;
-  border-right: 1px solid #404040;
-  border-bottom: 1px solid #404040;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
 }
 
 .retro-serif {

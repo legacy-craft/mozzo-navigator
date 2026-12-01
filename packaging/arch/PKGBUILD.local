@@ -1,0 +1,40 @@
+# Local offline Arch Linux package builder:
+#   cd packaging/arch && makepkg -p PKGBUILD.local -si
+pkgname=mozzo-navigator
+_pkgname=mozzo-navigator
+pkgver=1.0.local
+pkgrel=1
+pkgdesc="Lightweight Python + GTK3 + WebKit2GTK browser for older PCs with classic 90s CSS option"
+arch=('any')
+url="https://github.com/legacy-craft/mozzo-navigator"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk3' 'webkit2gtk-4.1')
+provides=("$_pkgname")
+conflicts=("mozzo-navigator-git")
+
+package() {
+  local _root
+  _root="$(cd "$startdir/../.." && pwd)"
+
+  install -d "$pkgdir/usr/share/$_pkgname"
+  install -m755 "$_root/mozzo-navigator/mozzo_navigator.py" "$pkgdir/usr/share/$_pkgname/mozzo_navigator.py"
+  install -m644 "$_root/mozzo-navigator/navigator_90s.css" "$pkgdir/usr/share/$_pkgname/navigator_90s.css"
+  install -m644 "$_root/mozzo-navigator/filters.json" "$pkgdir/usr/share/$_pkgname/filters.json"
+  install -m644 "$_root/mozzo-navigator/mozzo-icon.svg" "$pkgdir/usr/share/$_pkgname/mozzo-icon.svg"
+  python3 -m compileall -q "$pkgdir/usr/share/$_pkgname"
+
+  install -d "$pkgdir/usr/bin"
+  cat <<'EOF' > "$pkgdir/usr/bin/$_pkgname"
+#!/bin/sh
+exec python3 /usr/share/mozzo-navigator/mozzo_navigator.py "$@"
+EOF
+  chmod 755 "$pkgdir/usr/bin/$_pkgname"
+
+  install -Dm644 "$_root/mozzo-navigator/mozzo-navigator.desktop" \
+    "$pkgdir/usr/share/applications/$_pkgname.desktop"
+  install -Dm644 "$_root/mozzo-navigator/mozzo-icon.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_pkgname.svg"
+  if [ -f "$_root/LICENSE" ]; then
+    install -Dm644 "$_root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  fi
+}
