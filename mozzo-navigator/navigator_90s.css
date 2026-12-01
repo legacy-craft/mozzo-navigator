@@ -1,5 +1,6 @@
 /* navigator_90s.css — Mozzo Navigator Classic 1998 Theme (GTK3 CssProvider) */
-window, .background {
+window,
+.background {
   background-color: #c0c0c0;
   color: #000000;
   font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
@@ -9,8 +10,14 @@ window, .background {
 .mozzo-menubar-row,
 menubar {
   background-color: #c0c0c0;
+  color: #000000;
   border-bottom: 1px solid #808080;
   padding: 1px 2px;
+}
+
+menubar > menuitem,
+menubar > menuitem label {
+  color: #000000;
 }
 
 menubar > menuitem {
@@ -22,15 +29,51 @@ menubar > menuitem:hover {
   color: #ffffff;
 }
 
+menubar > menuitem:hover label {
+  color: #ffffff;
+}
+
+menu {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  border-radius: 0;
+  padding: 2px;
+}
+
+menu > menuitem {
+  color: #000000;
+  padding: 3px 10px;
+  border-radius: 0;
+}
+
+menu > menuitem:hover {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+menu > menuitem:hover label {
+  color: #ffffff;
+}
+
 .mozzo-bar {
   background-color: #c0c0c0;
+  color: #000000;
   border-top: 1px solid #ffffff;
   border-bottom: 1px solid #808080;
   padding: 2px 4px;
 }
 
+.mozzo-bar label {
+  color: #000000;
+}
+
 .mozzo-dock-row {
   background-color: #c0c0c0;
+  color: #000000;
   border-top: 1px solid #ffffff;
   border-bottom: 1px solid #808080;
   padding: 1px 4px;
@@ -42,9 +85,27 @@ menubar > menuitem:hover {
   padding: 1px 0;
   margin-right: 4px;
   background-color: #c0c0c0;
-  background-image: radial-gradient(#808080 1px, transparent 1px), radial-gradient(#ffffff 1px, transparent 1px);
-  background-size: 3px 3px;
-  background-position: 0 0, 1px 1px;
+  background-image: linear-gradient(to right, #d6d6d6, #b4b4b4);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  border-radius: 0;
+  opacity: 1.0;
+  font-size: 8px;
+  color: #1d2b53;
+}
+
+.mozzo-grippy-v:hover {
+  background-image: linear-gradient(to right, #e2e2e2, #c4c4c4);
+}
+
+.mozzo-grippy-h {
+  min-width: 68px;
+  min-height: 13px;
+  padding: 0 4px;
+  background-color: #c0c0c0;
+  background-image: linear-gradient(to bottom, #d6d6d6, #b4b4b4);
   border-top: 1px solid #ffffff;
   border-left: 1px solid #ffffff;
   border-right: 1px solid #808080;
@@ -54,21 +115,8 @@ menubar > menuitem:hover {
   color: #1d2b53;
 }
 
-.mozzo-grippy-h {
-  min-width: 68px;
-  min-height: 13px;
-  padding: 0 4px;
-  background-color: #c0c0c0;
-  background-image: radial-gradient(#808080 1px, transparent 1px), radial-gradient(#ffffff 1px, transparent 1px);
-  background-size: 3px 3px;
-  background-position: 0 0, 1px 1px;
-  border-top: 1px solid #ffffff;
-  border-left: 1px solid #ffffff;
-  border-right: 1px solid #808080;
-  border-bottom: 1px solid #808080;
-  border-radius: 0;
-  font-size: 8px;
-  color: #1d2b53;
+.mozzo-grippy-h:hover {
+  background-image: linear-gradient(to bottom, #e2e2e2, #c4c4c4);
 }
 
 .mozzo-toolbtn {
@@ -77,11 +125,18 @@ menubar > menuitem:hover {
   color: #000000;
   border: 1px solid transparent;
   border-radius: 0;
-  padding: 2px 6px;
+  padding: 2px 5px;
   box-shadow: none;
+  font-size: 10px;
+}
+
+.mozzo-toolbtn label,
+.mozzo-toolbtn image {
+  color: #000000;
 }
 
 .mozzo-toolbtn:hover {
+  background-color: #c0c0c0;
   border-top-color: #ffffff;
   border-left-color: #ffffff;
   border-right-color: #404040;
@@ -98,11 +153,14 @@ menubar > menuitem:hover {
 entry.mozzo-location {
   background-color: #ffffff;
   color: #000000;
+  caret-color: #000000;
   border-radius: 0;
   border-top: 2px solid #808080;
   border-left: 2px solid #808080;
   border-right: 2px solid #ffffff;
   border-bottom: 2px solid #ffffff;
+  min-height: 22px;
+  padding: 1px 6px;
 }
 
 .mozzo-throbber {
@@ -119,6 +177,20 @@ entry.mozzo-location {
 
 .mozzo-statusbar {
   background-color: #c0c0c0;
+  color: #000000;
+  border-top: 1px solid #ffffff;
+  padding: 2px 4px;
+}
+
+.mozzo-statusbar label {
+  color: #000000;
+}
+
+.mozzo-status-panel {
+  background-color: #c0c0c0;
   border-top: 1px solid #808080;
-  padding: 2px 6px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  padding: 1px 6px;
 }

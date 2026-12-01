@@ -307,7 +307,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       },
       {
         label: 'Open Page...',
-        shortcut: 'Ctrl+O',
+        shortcut: 'Ctrl+O / L',
         action: () => {
           setOpenMenu(null);
           if (collapsedBars.location) toggleBar('location');
@@ -384,6 +384,15 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
         },
       },
       {
+        label: 'Find Again',
+        shortcut: 'Ctrl+G',
+        action: () => {
+          setOpenMenu(null);
+          setFindBarOpen(true);
+          setTimeout(() => findInputRef.current?.focus(), 40);
+        },
+      },
+      {
         label: 'Clear Page Cache (Free RAM)',
         divider: true,
         action: () => {
@@ -429,7 +438,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       },
       {
         label: `Increase Font (${fontScale}%)`,
-        shortcut: 'Alt++',
+        shortcut: 'Ctrl++',
         action: () => {
           setOpenMenu(null);
           setFontScale((s) => Math.min(130, s + 10));
@@ -437,7 +446,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       },
       {
         label: `Decrease Font (${fontScale}%)`,
-        shortcut: 'Alt+-',
+        shortcut: 'Ctrl+-',
         action: () => {
           setOpenMenu(null);
           setFontScale((s) => Math.max(80, s - 10));
@@ -445,7 +454,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       },
       {
         label: 'Reload',
-        shortcut: 'Alt+R',
+        shortcut: 'Ctrl+R',
         divider: true,
         action: () => {
           setOpenMenu(null);

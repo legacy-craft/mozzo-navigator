@@ -70,16 +70,33 @@ Puoi compilare e installare un vero pacchetto `.pkg.tar.zst` gestito da `pacman`
   ```
 
 ### Debian / Ubuntu / antiX / MX Linux
-```bash
-sudo apt update
-sudo apt install -y git python3 python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
-git clone https://github.com/legacy-craft/mozzo-navigator.git
-cd mozzo-navigator/mozzo-navigator
-python3 mozzo_navigator.py
-```
-*(Su versioni di Debian/Ubuntu meno recenti, sostituisci `gir1.2-webkit2-4.1` con `gir1.2-webkit2-4.0`.)*
+
+Puoi installare direttamente il pacchetto `.deb` (`Architecture: all`, compatibile con PC **64-bit, 32-bit x86 e ARM**, e sia con Debian 12/antiX 23 `webkit2-4.1` sia con Debian 11/antiX 21 `webkit2-4.0`) dalla pagina **GitHub Releases**, oppure compilarlo o eseguirlo dai sorgenti:
+
+- **Installazione da pacchetto `.deb` (scaricato da GitHub Releases o compilato in locale):**
+  ```bash
+  sudo apt update
+  sudo apt install ./mozzo-navigator_*_all.deb
+  ```
+- **Oppure compila il `.deb` in locale dal repository:**
+  ```bash
+  git clone https://github.com/legacy-craft/mozzo-navigator.git
+  cd mozzo-navigator
+  bash packaging/debian/build-deb.sh 1.0.0
+  sudo apt install ./packaging/debian/mozzo-navigator_1.0.0_all.deb
+  ```
+- **Oppure avvio diretto senza pacchetto:**
+  ```bash
+  sudo apt update
+  sudo apt install -y git python3 python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+  git clone https://github.com/legacy-craft/mozzo-navigator.git
+  cd mozzo-navigator/mozzo-navigator
+  python3 mozzo_navigator.py
+  ```
+*(Su antiX 21 / Debian 11 sostituisci `gir1.2-webkit2-4.1` con `gir1.2-webkit2-4.0`.)*
 
 ### Fedora
+Puoi installare il pacchetto `.rpm` (`noarch`) da **GitHub Releases** (`sudo dnf install ./mozzo-navigator-*.rpm`) oppure avviare dai sorgenti:
 ```bash
 sudo dnf install -y git python3 python3-gobject gtk3 webkit2gtk4.1
 git clone https://github.com/legacy-craft/mozzo-navigator.git
@@ -87,19 +104,23 @@ cd mozzo-navigator/mozzo-navigator
 python3 mozzo_navigator.py
 ```
 
-### Opzionale: GPU datate o avvio dal menu applicazioni
-Su schede video molto vecchie dove il compositing hardware causa rallentamenti o artefatti:
-```bash
-WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 mozzo_navigator.py
-```
-
-Per aggiungere il lanciatore al menu di sistema (`~/.local/share/applications/`), puoi copiare e adattare i percorsi nel file `mozzo-navigator/mozzo-navigator.desktop`.
+### Opzionale: GPU datate / antiX kernel senza user namespaces
+- Su schede video molto vecchie dove il compositing hardware o DMABuf causa rallentamenti o schermo bianco:
+  ```bash
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 mozzo-navigator
+  ```
+- Su kernel Debian/antiX molto datati con *unprivileged user namespaces* disattivati (se la pagina resta bianca all'avvio):
+  ```bash
+  MOZZO_NO_SANDBOX=1 mozzo-navigator
+  ```
 
 ---
 
 ## Struttura del repository
 
 - `mozzo-navigator/` — Codice sorgente Linux (`mozzo_navigator.py`, `navigator_90s.css`, `filters.json`, `mozzo-icon.svg`, `mozzo-navigator.desktop`).
+- `packaging/` — Ricette di pacchettizzazione per **Arch** (`PKGBUILD`, `PKGBUILD.local`), **Debian/antiX** (`build-deb.sh`) e **Fedora** (`mozzo-navigator.spec`).
+- `.github/workflows/release.yml` — Workflow automatico che genera e allega `.deb`, `.rpm` e `.pkg.tar.zst` a ogni release tag (`v*`) su GitHub.
 - `src/` — Anteprima web interattiva e workbench di configurazione (React + Vite).
 
 ## Licenza

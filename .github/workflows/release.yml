@@ -1,0 +1,105 @@
+name: Build Release Packages (.deb, .rpm, Arch)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version (e.g. 1.0.0)'
+        required: false
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Determine version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="${{ github.event.inputs.version }}"
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Build .deb package (all architectures)
+        run: |
+          chmod +x packaging/debian/build-deb.sh
+          packaging/debian/build-deb.sh "${{ steps.ver.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-deb
+          path: packaging/debian/*.deb
+
+  build-rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install rpm-build
+        run: dnf install -y rpm-build
+      - name: Determine version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="${{ github.event.inputs.version }}"
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Build .rpm package (noarch)
+        run: |
+          mkdir -p /root/rpmbuild/{RPMS,SRPMS,BUILD,SOURCES,SPECS}
+          cp -r mozzo-navigator LICENSE /root/rpmbuild/SOURCES/
+          rpmbuild -bb packaging/fedora/mozzo-navigator.spec \
+            --define "_sourcedir /root/rpmbuild/SOURCES" \
+            --define "_version ${{ steps.ver.outputs.version }}"
+          mkdir -p dist-rpm
+          cp /root/rpmbuild/RPMS/noarch/*.rpm dist-rpm/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-rpm
+          path: dist-rpm/*.rpm
+
+  build-arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm base-devel git python
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build Arch .pkg.tar.zst package
+        run: |
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su - builder -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg -p PKGBUILD.local --noconfirm"
+          mkdir -p dist-arch
+          cp packaging/arch/*.pkg.tar.* dist-arch/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-arch
+          path: dist-arch/*.pkg.tar.*
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-deb, build-rpm, build-arch]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Attach packages to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/pkg-deb/*.deb
+            artifacts/pkg-rpm/*.rpm
+            artifacts/pkg-arch/*.pkg.tar.*
