@@ -1,0 +1,122 @@
+/* navigator_90s.css — Mozzo Navigator Classic 1998 Theme (GTK3 CssProvider) */
+window, .background {
+  background-color: #c0c0c0;
+  color: #000000;
+  font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+  font-size: 11px;
+}
+
+.mozzo-menubar-row,
+menubar {
+  background-color: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  padding: 1px 2px;
+}
+
+menubar > menuitem {
+  padding: 2px 6px;
+}
+
+menubar > menuitem:hover {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.mozzo-bar {
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #808080;
+  padding: 2px 4px;
+}
+
+.mozzo-dock-row {
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #808080;
+  padding: 1px 4px;
+}
+
+.mozzo-grippy-v {
+  min-width: 11px;
+  min-height: 24px;
+  padding: 2px 0;
+  margin-right: 4px;
+  background-color: #c0c0c0;
+  background-image: radial-gradient(#808080 1px, transparent 1px);
+  background-size: 4px 4px;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  border-radius: 0;
+  font-size: 9px;
+  color: #202060;
+}
+
+.mozzo-grippy-h {
+  min-width: 68px;
+  min-height: 14px;
+  padding: 0 4px;
+  background-color: #c0c0c0;
+  background-image: radial-gradient(#808080 1px, transparent 1px);
+  background-size: 4px 4px;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  border-radius: 0;
+  font-size: 9px;
+  color: #202060;
+}
+
+.mozzo-toolbtn {
+  background-image: none;
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid transparent;
+  border-radius: 0;
+  padding: 2px 6px;
+  box-shadow: none;
+}
+
+.mozzo-toolbtn:hover {
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #404040;
+  border-bottom-color: #404040;
+}
+
+.mozzo-toolbtn:active {
+  border-top-color: #404040;
+  border-left-color: #404040;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+entry.mozzo-location {
+  background-color: #ffffff;
+  color: #000000;
+  border-radius: 0;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.mozzo-throbber {
+  background-image: none;
+  background-color: #093B42;
+  color: #ffffff;
+  border-radius: 0;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 2px;
+}
+
+.mozzo-statusbar {
+  background-color: #c0c0c0;
+  border-top: 1px solid #808080;
+  padding: 2px 6px;
+}

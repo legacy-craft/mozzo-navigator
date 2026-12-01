@@ -1,0 +1,6 @@
+{
+  "name": "Mozzo Navigator",
+  "description": "Workbench interattivo e generatore di prompt compatto per Craft Anything: progetta Mozzo Navigator, browser Linux Python + GTK3 + WebKit2GTK per vecchi PC con tema anni 90 attivabile da menu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
