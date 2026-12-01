@@ -47,5 +47,5 @@ fi
 %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
-* Mon Dec 01 2026 legacy-craft <https://github.com/legacy-craft/mozzo-navigator> - 1.0.0-1
+* Tue Dec 01 2026 legacy-craft <https://github.com/legacy-craft/mozzo-navigator> - 1.0.0-1
 - Initial noarch RPM package for Fedora
