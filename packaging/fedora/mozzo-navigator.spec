@@ -33,14 +33,18 @@ chmod 755 %{buildroot}%{_bindir}/%{name}
 
 install -Dm 644 %{_sourcedir}/mozzo-navigator/mozzo-navigator.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -Dm 644 %{_sourcedir}/mozzo-navigator/mozzo-icon.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+install -Dm 644 %{_sourcedir}/mozzo-navigator/README.md %{buildroot}%{_docdir}/%{name}/README.md
+if [ -f "%{_sourcedir}/LICENSE" ]; then
+  install -Dm 644 %{_sourcedir}/LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
+fi
 
 %files
-%license LICENSE
-%doc mozzo-navigator/README.md
 %{_bindir}/%{name}
 %{_datadir}/%{name}/
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+%{_docdir}/%{name}/README.md
+%{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
 * Mon Dec 01 2026 legacy-craft <https://github.com/legacy-craft/mozzo-navigator> - 1.0.0-1
