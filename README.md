@@ -21,7 +21,7 @@ Non essendo soddisfatto dei browser attualmente disponibili per i PC antichi —
   - Avvio pulito in **GTK3 moderno**; attivazione immediata di `navigator_90s.css` dal menu **View**.
   - Menu completi e utilizzabili (`File`, `Edit`, `View`, `Go`, `Communicator`, `Help`).
   - **Maniglie richiudibili** sulle tre barre orizzontali: le barre aperte hanno la maniglia verticale `▾` a sinistra, mentre quelle chiuse si affiancano come piccole linguelle `▶` in un'unica riga sottile per recuperare spazio sui monitor piccoli.
-- **Sicurezza e identità HTTP:** sandbox WebKit abilitata, validazione rigorosa HTTPS (`TLSErrorsPolicy.FAIL`), blocco cookie di terza parte, WebRTC disattivato e permessi hardware negati di default. Invia uno User-Agent standard **Safari/WebKit Linux** (commutabile a **Firefox 128 Linux** dal menu `View`).
+- **Sicurezza e identità HTTP:** sandbox WebKit abilitata, validazione rigorosa HTTPS (`TLSErrorsPolicy.FAIL`), WebRTC disattivato e permessi hardware negati di default; cookie di terze parti gestibili da `View → Block Third-Party Cookies` (disattivati solo su richiesta per compatibilità SSO con Office 365/Gmail, con tracker bloccati da `filters.json`). Invia uno User-Agent standard **Firefox 136 Linux** (commutabile a **Safari 18 WebKit** dal menu `View`).
 
 ## Risorse minime stimate
 

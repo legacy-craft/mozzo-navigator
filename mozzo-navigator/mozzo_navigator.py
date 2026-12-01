@@ -72,12 +72,12 @@ FILTERS_FILE = APP_DIR / "filters.json"
 ICON_FILE = APP_DIR / "mozzo-icon.svg"
 BOOKMARKS_FILE = DATA_DIR / "bookmarks.json"
 
-UA_SAFARI_LINUX = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 "
+UA_SAFARI_WEBKIT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
     "(KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 )
 UA_FIREFOX_LINUX = (
-    "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
 )
 
 DEFAULT_BOOKMARKS = [
@@ -172,7 +172,12 @@ entry.mozzo-location {
 
 
 class MozzoNavigatorWindow(Gtk.ApplicationWindow):
-    def __init__(self, app: Gtk.Application):
+    def __init__(
+        self,
+        app: Gtk.Application,
+        related_view: WebKit2.WebView | None = None,
+        load_initial: bool = True,
+    ):
         super().__init__(application=app, title="Mozzo Navigator")
         win_w, win_h = 1040, 700
         try:
@@ -198,10 +203,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.adblock_enabled = True
         self.images_enabled = True
         self.webgl_enabled = False
-        self.firefox_ua_enabled = False
+        self.firefox_ua_enabled = True
+        self.block_third_party_cookies = False
         self.is_loading = False
         self._loading_internal = False
-        self.current_uri = "about:mozzo"
+        self.current_uri = "about:mozzo" if load_initial else ""
 
         self.base_css_provider = Gtk.CssProvider()
         self.base_css_provider.load_from_data(MODERN_GTK_CSS)
@@ -216,13 +222,25 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         self._ensure_data_dir()
         self.bookmarks = self._load_bookmarks()
-        self.web_context = self._build_web_context()
-        self.user_content = WebKit2.UserContentManager()
-        self.webview = self._build_webview()
+        self.cookie_manager = None
+        if related_view is not None:
+            self.web_context = related_view.get_context()
+            self.user_content = (
+                related_view.get_user_content_manager()
+                if hasattr(related_view, "get_user_content_manager")
+                else WebKit2.UserContentManager()
+            )
+            self.webview = self._build_webview(related_view=related_view)
+        else:
+            self.web_context = self._build_web_context()
+            self.user_content = WebKit2.UserContentManager()
+            self.webview = self._build_webview()
 
         self._build_ui()
-        self._compile_content_filter()
-        self._load_about_mozzo()
+        if related_view is None:
+            self._compile_content_filter()
+        if load_initial:
+            self._load_about_mozzo()
 
         GLib.timeout_add_seconds(120, self._periodic_gc)
 
@@ -275,27 +293,38 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             except Exception:
                 cookies = None
         if cookies is not None:
+            self.cookie_manager = cookies
             try:
                 cookies.set_persistent_storage(
                     str(DATA_DIR / "cookies.sqlite"),
                     WebKit2.CookiePersistentStorage.SQLITE,
                 )
-                cookies.set_accept_policy(WebKit2.CookieAcceptPolicy.NO_THIRD_PARTY)
+                cookies.set_accept_policy(
+                    WebKit2.CookieAcceptPolicy.NO_THIRD_PARTY
+                    if self.block_third_party_cookies
+                    else WebKit2.CookieAcceptPolicy.ALWAYS
+                )
             except Exception:
                 pass
         return ctx
 
-    def _build_webview(self) -> WebKit2.WebView:
-        try:
-            wv = WebKit2.WebView(
-                web_context=self.web_context,
-                user_content_manager=self.user_content,
-            )
-        except TypeError:
-            wv = WebKit2.WebView.new_with_context(self.web_context)
+    def _build_webview(self, related_view: WebKit2.WebView | None = None) -> WebKit2.WebView:
+        if related_view is not None:
+            try:
+                wv = WebKit2.WebView.new_with_related_view(related_view)
+            except Exception:
+                wv = WebKit2.WebView(related_view=related_view)
+        else:
+            try:
+                wv = WebKit2.WebView(
+                    web_context=self.web_context,
+                    user_content_manager=self.user_content,
+                )
+            except TypeError:
+                wv = WebKit2.WebView.new_with_context(self.web_context)
 
         s = wv.get_settings()
-        s.set_user_agent(UA_SAFARI_LINUX)
+        s.set_user_agent(UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT)
         s.set_enable_javascript(True)
         s.set_enable_page_cache(False)
         if hasattr(s, "set_enable_offline_web_application_cache"):
@@ -319,6 +348,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         wv.connect("load-failed-with-tls-errors", self._on_tls_error)
         wv.connect("load-failed", self._on_load_failed)
         wv.connect("decide-policy", self._on_decide_policy)
+        wv.connect("create", self._on_create_webview)
+        wv.connect("ready-to-show", lambda *_: self.present())
+        wv.connect("close", lambda *_: self.close())
         return wv
 
     def _compile_content_filter(self) -> None:
@@ -423,13 +455,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.url_entry.set_width_chars(10)
         self.url_entry.get_style_context().add_class("mozzo-location")
         self.url_entry.connect("activate", self._on_url_activate)
+        self.url_entry.connect("button-press-event", self._on_url_button_press)
         self.location_bar.pack_start(self.url_entry, True, True, 0)
-
-        ai_btn = Gtk.Button(label="AI Chats")
-        ai_btn.set_relief(Gtk.ReliefStyle.NONE)
-        ai_btn.get_style_context().add_class("mozzo-toolbtn")
-        ai_btn.connect("clicked", lambda *_: self.open_uri("https://gemini.google.com/app"))
-        self.location_bar.pack_end(ai_btn, False, False, 0)
         root.pack_start(self.location_bar, False, False, 0)
 
         # Bar 3: Personal / AI Quick Toolbar (customizable shortcuts)
@@ -624,6 +651,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         # Edit
         edit_m = Gtk.Menu()
+        self._add_mi(edit_m, "Copy Selection (Ctrl+C)", lambda *_: self.webview.execute_editing_command(WebKit2.EDITING_COMMAND_COPY))
         self._add_mi(edit_m, "Copy Location", self._on_copy_url)
         self._add_mi(edit_m, "Find in Page... (Ctrl+F)", lambda *_: self._toggle_find_bar(True))
         self._add_mi(edit_m, "Find Again (Ctrl+G)", lambda *_: self._find_next())
@@ -651,8 +679,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._add_mi(view_m, "Page Info & Security (Ctrl+I)", self._on_page_info)
         view_m.append(Gtk.SeparatorMenuItem())
         self._add_check(view_m, "Built-in Adblock Filter", True, self._on_toggle_adblock)
+        self._add_check(view_m, "Block Third-Party Cookies", False, self._on_toggle_third_party_cookies)
         self._add_check(view_m, "Enable WebGL (Higher RAM)", False, self._on_toggle_webgl)
-        self._add_check(view_m, "User-Agent: Firefox 128 Linux", False, self._on_toggle_ua)
+        self._add_check(view_m, "User-Agent: Firefox 136 Linux", True, self._on_toggle_ua)
         mb.append(self._wrap_menu("View", view_m))
 
         # Go
@@ -732,12 +761,35 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.webview.get_settings().set_enable_webgl(self.webgl_enabled)
         self._refresh_status_badge()
 
+    def _on_toggle_third_party_cookies(self, widget: Gtk.CheckMenuItem) -> None:
+        self.block_third_party_cookies = widget.get_active()
+        cm = self.cookie_manager
+        if cm is None:
+            try:
+                cm = self.web_context.get_cookie_manager()
+            except Exception:
+                cm = None
+        if cm is not None:
+            try:
+                cm.set_accept_policy(
+                    WebKit2.CookieAcceptPolicy.NO_THIRD_PARTY
+                    if self.block_third_party_cookies
+                    else WebKit2.CookieAcceptPolicy.ALWAYS
+                )
+            except Exception:
+                pass
+        self.status_label.set_text(
+            "Third-party cookies blocked."
+            if self.block_third_party_cookies
+            else "Cross-site SSO cookies allowed (Adblock active)."
+        )
+
     def _on_toggle_ua(self, widget: Gtk.CheckMenuItem) -> None:
         self.firefox_ua_enabled = widget.get_active()
-        ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_LINUX
+        ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT
         self.webview.get_settings().set_user_agent(ua)
         self.status_label.set_text(
-            "User-Agent: Firefox 128 Linux" if self.firefox_ua_enabled else "User-Agent: Safari/WebKit Linux"
+            "User-Agent: Firefox 136 Linux" if self.firefox_ua_enabled else "User-Agent: Safari 18 WebKit"
         )
 
     def _zoom_delta(self, delta: float) -> None:
@@ -754,6 +806,18 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._set_bar_visible("location", True)
         self.url_entry.grab_focus()
         self.url_entry.select_region(0, -1)
+
+    def _on_url_button_press(self, entry: Gtk.Entry, event) -> bool:
+        dbl = getattr(Gdk.EventType, "_2BUTTON_PRESS", 5)
+        dbl_alias = getattr(Gdk.EventType, "DOUBLE_BUTTON_PRESS", 5)
+        tpl = getattr(Gdk.EventType, "_3BUTTON_PRESS", 6)
+        tpl_alias = getattr(Gdk.EventType, "TRIPLE_BUTTON_PRESS", 6)
+        if event.button == 1 and event.type in (dbl, dbl_alias, tpl, tpl_alias):
+            entry.grab_focus()
+            entry.select_region(0, -1)
+            GLib.idle_add(entry.select_region, 0, -1)
+            return True
+        return False
 
     def _toggle_find_bar(self, show: bool) -> None:
         if show:
@@ -1138,7 +1202,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.current_uri = "about:memory"
         if self.url_entry.get_text() != "about:memory":
             self.url_entry.set_text("about:memory")
-        ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_LINUX
+        ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT
+        cookie_mode = "No-Third-Party" if self.block_third_party_cookies else "SSO-Compatible (Adblock Active)"
         html = f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>Mozzo Memory &amp; Security</title></head>
 <body style="background:#ffffff;color:#0f172a;font-family:system-ui,sans-serif;max-width:700px;margin:24px auto;padding:0 16px;">
@@ -1148,11 +1213,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     <tr><td><strong>Cache Model</strong></td><td>DOCUMENT_VIEWER (page cache disabled)</td></tr>
     <tr><td><strong>Adblock Filter</strong></td><td>{"Active (filters.json)" if self.adblock_enabled else "Paused"}</td></tr>
     <tr><td><strong>Images / WebGL</strong></td><td>Images {"ON" if self.images_enabled else "Blocked"} · WebGL {"ON" if self.webgl_enabled else "OFF"}</td></tr>
-    <tr><td><strong>TLS &amp; Sandbox</strong></td><td>TLSErrorsPolicy.FAIL · Sandbox Enabled · No-Third-Party Cookies</td></tr>
+    <tr><td><strong>TLS &amp; Sandbox</strong></td><td>TLSErrorsPolicy.FAIL · Sandbox Enabled · Cookies: {cookie_mode}</td></tr>
     <tr><td><strong>HTTP User-Agent</strong></td><td style="font-family:monospace;font-size:12px;">{GLib.markup_escape_text(ua)}</td></tr>
   </table>
 </body></html>"""
         self.webview.load_html(html, "about:blank")
+
+    def _on_create_webview(self, wv: WebKit2.WebView, _navigation_action) -> WebKit2.WebView:
+        popup = MozzoNavigatorWindow(
+            self.get_application(),
+            related_view=wv,
+            load_initial=False,
+        )
+        return popup.webview
 
     def _on_decide_policy(self, _wv, decision, decision_type) -> bool:
         if decision_type == WebKit2.PolicyDecisionType.NAVIGATION_ACTION and not self._loading_internal:
@@ -1270,7 +1343,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 self.status_label.set_text(f"Save error: {exc}")
 
     def _on_page_info(self, *_) -> None:
-        ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_LINUX
+        ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT
+        cookie_mode = "3rd-party cookies blocked" if self.block_third_party_cookies else "SSO cookies allowed"
         dlg = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
@@ -1281,7 +1355,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         dlg.format_secondary_text(
             f"Location: {self.current_uri}\n"
             f"TLS Policy: STRICT FAIL\n"
-            f"Sandbox: Enabled · 3rd-party cookies blocked\n"
+            f"Sandbox: Enabled · {cookie_mode}\n"
             f"Adblock: {'ON' if self.adblock_enabled else 'OFF'}\n"
             f"User-Agent: {ua}"
         )

@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
-  Bot,
   Check,
   Cpu,
   Home,
@@ -28,7 +27,6 @@ import {
   NetscapeMozzoIcon,
   NetscapePenIcon,
   NetscapePrintIcon,
-  NetscapeRelatedGlobeIcon,
   NetscapeReloadIcon,
   NetscapeSearchIcon,
   NetscapeSecurityIcon,
@@ -1062,6 +1060,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                     type="text"
                     value={locationInput}
                     onChange={(e) => setLocationInput(e.target.value)}
+                    onDoubleClick={(e) => e.currentTarget.select()}
                     className={
                       isRetro
                         ? 'w-full pl-1.5 pr-5 py-[2px] text-xs font-sans retro-bevel-in text-black focus:outline-none'
@@ -1107,19 +1106,6 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   )}
                 </div>
               </form>
-
-              <button
-                type="button"
-                onClick={() => navigateTo('ai:gemini')}
-                className={
-                  isRetro
-                    ? 'retro-btn px-2 py-0.5 text-xs shrink-0 hidden sm:inline-flex items-center gap-1'
-                    : 'px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 shrink-0 hidden sm:inline-flex items-center gap-1'
-                }
-              >
-                {isRetro ? <NetscapeRelatedGlobeIcon /> : <Bot className="w-3.5 h-3.5 text-blue-700" />}
-                <span>AI Chats</span>
-              </button>
             </div>
           </div>
         )}
