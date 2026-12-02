@@ -3,15 +3,16 @@ name: Build Release Packages (.deb, .rpm, Arch)
 on:
   release:
     types: [published]
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       version:
         description: 'Package version (e.g. 1.0.0)'
         required: false
         default: '1.0.0'
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
