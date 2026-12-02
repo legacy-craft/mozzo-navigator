@@ -44,4 +44,4 @@ WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 mozzo_navigator.py
 ## Estimated Minimum Resources
 - **Minimum RAM:** 1 GB (with swap or ZRAM enabled; ~90–140 MB idle/light HTML, ~220–350 MB on modern AI web chats).
 - **Recommended RAM for older PCs:** 2 GB.
-- **CPU:** x86_64 or ARM with SSE2/NEON.
+- **CPU:** 32-bit x86 (`i386`/`i686`), 64-bit `x86_64`, or `ARM` with SSE2 / NEON support.

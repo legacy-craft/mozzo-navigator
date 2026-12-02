@@ -26,7 +26,7 @@ Dissatisfied with existing browsers on older PCs — modern browsers consume far
 
 - **Minimum RAM:** `1 GB` (with swap or ZRAM enabled; ~90–140 MB idle or on light HTML pages, ~220–350 MB on heavy JS AI chats).
 - **Recommended RAM on older PCs:** `2 GB`.
-- **CPU:** Any `x86_64` or `ARM` processor with SSE2 / NEON support.
+- **CPU:** Any `32-bit x86 (i386/i686)`, `64-bit x86_64`, or `ARM` processor with SSE2 / NEON support (on distros providing 32-bit `WebKit2GTK`, such as Debian, antiX, MX Linux, or Alpine).
 - **Disk Space:** ~80 MB for system libraries (`WebKit2GTK` + `GTK3`).
 
 ---
