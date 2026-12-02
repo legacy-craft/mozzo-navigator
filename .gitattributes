@@ -1,3 +1,6 @@
-# Mark companion React/Vite preview workbench as documentation so GitHub displays Python as the primary browser language.
-src/** linguist-documentation
-index.html linguist-documentation
+# Exclude companion React/Vite preview workbench from GitHub Linguist stats
+# so Python is shown as the primary language of Mozzo Navigator.
+src/* linguist-vendored
+src/**/* linguist-vendored
+vite.config.ts linguist-vendored
+index.html linguist-vendored
