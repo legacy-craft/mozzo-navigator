@@ -380,7 +380,6 @@ MODERN_GTK_CSS = b"""
   box-shadow: none;
   border-radius: 5px;
   padding: 3px 6px;
-  font-size: 11px;
 }
 .mozzo-toolbtn:hover {
   background-color: alpha(currentColor, 0.10);
@@ -400,7 +399,7 @@ MODERN_GTK_CSS = b"""
   padding: 0 2px;
   margin-right: 2px;
   opacity: 0.55;
-  font-size: 10px;
+  font-size: 0.85em;
 }
 .mozzo-grippy-v:hover {
   opacity: 1.0;
@@ -414,7 +413,7 @@ MODERN_GTK_CSS = b"""
   border-radius: 4px;
   min-height: 18px;
   padding: 1px 7px;
-  font-size: 11px;
+  font-size: 0.9em;
 }
 .mozzo-grippy-h:hover {
   background-color: alpha(currentColor, 0.12);
@@ -439,7 +438,7 @@ entry.mozzo-location {
 .mozzo-statusbar {
   padding: 3px 8px;
   border-top: 1px solid alpha(currentColor, 0.12);
-  font-size: 11px;
+  font-size: 0.92em;
 }
 .mozzo-status-panel {
   padding: 0 4px;
