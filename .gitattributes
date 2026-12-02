@@ -1,0 +1,3 @@
+# Mark companion React/Vite preview workbench as documentation so GitHub displays Python as the primary browser language.
+src/** linguist-documentation
+index.html linguist-documentation

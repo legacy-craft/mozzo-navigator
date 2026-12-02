@@ -1,0 +1,18 @@
+pkgbase = mozzo-navigator-git
+	pkgdesc = Lightweight Python + GTK3 + WebKit2GTK browser for older PCs with classic 90s CSS option
+	pkgver = r1.0000000
+	pkgrel = 1
+	url = https://github.com/legacy-craft/mozzo-navigator
+	arch = any
+	license = GPL-3.0-or-later
+	makedepends = git
+	depends = python
+	depends = python-gobject
+	depends = gtk3
+	depends = webkit2gtk-4.1
+	provides = mozzo-navigator
+	conflicts = mozzo-navigator
+	source = mozzo-navigator::git+https://github.com/legacy-craft/mozzo-navigator.git
+	sha256sums = SKIP
+
+pkgname = mozzo-navigator-git
