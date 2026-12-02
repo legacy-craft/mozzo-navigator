@@ -1,48 +1,48 @@
 # Mozzo Navigator
 
-Non essendo soddisfatto dei browser attualmente disponibili per i PC antichi — troppo pesanti su poca RAM nel caso dei browser moderni, oppure ormai incapaci di aprire i siti attuali e le chat AI nel caso dei browser legacy come SeaMonkey — ho creato **Mozzo Navigator** con il supporto dell'AI.
+Dissatisfied with existing browsers on older PCs — modern browsers consume far too much RAM, while legacy browsers like SeaMonkey can no longer open modern websites or AI chats — I created **Mozzo Navigator** with AI assistance.
 
-**Mozzo Navigator** è un browser web per Linux scritto in **Python 3 + GTK3 + WebKit2GTK**, progettato per consumare poca memoria su macchine datate offrendo allo stesso tempo piena compatibilità con il web moderno, avvio predefinito in stile **GTK3 moderno** e un foglio di stile anni 90 ispirato a Netscape Navigator 4.06 attivabile e disattivabile da menu (`View → Classic 90s Navigator CSS`).
+**Mozzo Navigator** is a lightweight Linux web browser written in **Python 3 + GTK3 + WebKit2GTK**, engineered for low memory usage on older hardware while preserving full modern web compatibility. It starts in a clean **Modern GTK3** theme by default and includes an optional **Classic 90s Netscape Navigator 4.06** CSS theme toggleable anytime from the menu (`View → Classic 90s Navigator CSS`).
 
-## Screenshot
+## Screenshots
 
-| Aspetto Moderno (GTK3 — Avvio predefinito) | Stile Anni 90 (Attivabile dal menu View) |
+| Modern Look (GTK3 — Default Startup) | Classic 90s Style (Toggleable from View Menu) |
 | :---: | :---: |
-| ![Mozzo Navigator — Aspetto Moderno GTK3](a.png) | ![Mozzo Navigator — Stile Anni 90](b.png) |
+| ![Mozzo Navigator — Modern GTK3](a.png) | ![Mozzo Navigator — Classic 90s Style](b.png) |
 
-## Caratteristiche principali
+## Key Features
 
-- **Motore moderno leggero (`WebKit2GTK`):** esegue siti moderni e chat AI (Gemini, ChatGPT, Claude) con cookie e sessioni persistenti salvati localmente in `~/.local/share/mozzo-navigator/`.
-- **Ottimizzato per vecchi PC con poca RAM:** processo web condiviso (`SHARED_SECONDARY_PROCESS`), cache `DOCUMENT_VIEWER` ridotta, `MemoryPressureSettings` + `gc.collect()`, WebGL e smooth-scrolling disattivati di default (riattivabili da `View`).
-- **Risparmio traffico e banda:** blocco annunci/tracker nativo (`UserContentFilterStore` + `filters.json`) e toggle rapido `Show Images` (`Alt+I`) nel menu `View`.
-- **Ergonomia classica anni 90 su richiesta:**
-  - Avvio pulito in **GTK3 moderno**; attivazione immediata di `navigator_90s.css` dal menu **View**.
-  - Menu completi e utilizzabili (`File`, `Edit`, `View`, `Go`, `Communicator`, `Help`).
-  - **Maniglie richiudibili** sulle tre barre orizzontali: le barre aperte hanno la maniglia verticale `▾` a sinistra, mentre quelle chiuse si affiancano come piccole linguelle `▶` in un'unica riga sottile per recuperare spazio sui monitor piccoli.
-- **Sicurezza e identità HTTP:** sandbox WebKit abilitata, validazione rigorosa HTTPS (`TLSErrorsPolicy.FAIL`), WebRTC disattivato e permessi hardware negati di default; cookie di terze parti gestibili da `View → Block Third-Party Cookies` (disattivati solo su richiesta per compatibilità SSO con Office 365/Gmail, con tracker bloccati da `filters.json`). Invia uno User-Agent standard **Firefox 136 Linux** (commutabile a **Safari 18 WebKit** dal menu `View`).
-- **Funzionalità essenziali a zero consumo extra:** **Finestra anonima** effimera (`File → New Private Window`, `Ctrl+Shift+N`), **download file** nativi (`~/Downloads`), **Home personalizzata** (`Edit → Set Custom Home Page...`), **Preferiti organizzabili in cartelle** con **Importa/Esporta HTML** compatibile con Firefox e Chromium (`Bookmarks` / `Communicator`), **cronologia di sessione in RAM** (ultime 15 pagine nel menu `Go`) e **pulizia cookie/dati dei siti** (`Edit → Clear Cookies & Site Data...`).
+- **Lightweight Modern Engine (`WebKit2GTK`):** Runs modern websites, webmail (Gmail, Office 365, Telegram Web), and AI chats (Gemini, ChatGPT, Claude) with persistent local cookies/sessions stored in `~/.local/share/mozzo-navigator/`.
+- **Optimized for Low-RAM PCs:** Single shared web process (`SHARED_SECONDARY_PROCESS`), minimal `DOCUMENT_VIEWER` cache, `MemoryPressureSettings` + periodic `gc.collect()`, and WebGL/smooth-scrolling disabled by default (re-enableable from `View`).
+- **Bandwidth & Traffic Saver:** Native ad/tracker blocking (`UserContentFilterStore` + `filters.json`) and instant `Show Images` toggle (`Alt+I`) in `View`.
+- **On-Demand 90s Ergonomics:**
+  - Clean **Modern GTK3** appearance on startup; instant toggle to `navigator_90s.css` from **View** (saved automatically across restarts).
+  - Full classic menu bar (`File`, `Edit`, `View`, `Go`, `Communicator`, `Help`).
+  - **Collapsible toolbar grippies** on all three horizontal bars: open bars have a vertical grippy handle on the left, while collapsed bars dock side-by-side as slim chips in one compact row to maximize viewport height on small screens.
+- **Security & HTTP Identity:** WebKit sandbox enabled, strict HTTPS certificate validation (`TLSErrorsPolicy.FAIL`), WebRTC disabled, and sensitive hardware permissions denied by default. Third-party cookies can be toggled via `View → Block Third-Party Cookies` (allowed by default for Gmail/Office 365 SSO compatibility while trackers remain blocked by `filters.json`). Uses a standard **Firefox 136 Linux** User-Agent (switchable to **Safari 18 WebKit** in `View`).
+- **Zero-Idle-Overhead Essentials:** Ephemeral **Private Window** (`File → New Private Window`, `Ctrl+Shift+N`), native file downloads (`~/Downloads`), **Custom Home Page** (`Edit → Set Custom Home Page...`), **Bookmark Folders** with **Firefox/Chromium HTML Import & Export** (`Bookmarks` / `Communicator`), **RAM-only Session History** (last 15 pages in `Go`), and **Clear Cookies & Site Data...** in `Edit`.
 
-## Risorse minime stimate
+## Minimum System Requirements
 
-- **RAM minima:** `1 GB` (con swap o ZRAM attivo; ~90–140 MB a vuoto o su pagine HTML leggere, ~220–350 MB con chat AI JS moderne).
-- **RAM consigliata su vecchi PC:** `2 GB`.
-- **CPU:** qualsiasi processore x86_64 o ARM con supporto SSE2/NEON.
-- **Spazio su disco:** ~80 MB per le librerie di sistema (`WebKit2GTK` + `GTK3`).
+- **Minimum RAM:** `1 GB` (with swap or ZRAM enabled; ~90–140 MB idle or on light HTML pages, ~220–350 MB on heavy JS AI chats).
+- **Recommended RAM on older PCs:** `2 GB`.
+- **CPU:** Any `x86_64` or `ARM` processor with SSE2 / NEON support.
+- **Disk Space:** ~80 MB for system libraries (`WebKit2GTK` + `GTK3`).
 
 ---
 
-## Dipendenze necessarie
+## Dependencies
 
-Mozzo Navigator non richiede pacchetti `pip` esterni: utilizza esclusivamente la libreria standard Python 3 e i binding di sistema **PyGObject (`GTK3`)** e **WebKit2GTK** (`4.1` con fallback automatico a `4.0`).
+Mozzo Navigator requires **no external `pip` packages**: it uses only the Python 3 standard library and system **PyGObject (`GTK3`)** + **WebKit2GTK** bindings (`4.1` with automatic fallback to `4.0`).
 
 - `python3`
-- `python3-gi` / `python-gobject` (binding GObject Introspection)
+- `python3-gi` / `python-gobject` (GObject Introspection bindings)
 - `gtk3` (`gir1.2-gtk-3.0`)
-- `webkit2gtk-4.1` (`gir1.2-webkit2-4.1` o `4.0` su distro meno recenti)
+- `webkit2gtk-4.1` (`gir1.2-webkit2-4.1` or `4.0` on older distros)
 
 ---
 
-## Installazione su Linux
+## Installation on Linux
 
 ### Arch Linux / Manjaro / EndeavourOS
 ```bash
@@ -52,39 +52,37 @@ cd mozzo-navigator/mozzo-navigator
 python3 mozzo_navigator.py
 ```
 
-#### Installazione come pacchetto pacman (Arch / AUR)
-Puoi compilare e installare un vero pacchetto `.pkg.tar.zst` gestito da `pacman` (con lanciatore nel menu e comando `mozzo-navigator`):
+#### Install as a `pacman` package (Arch / AUR)
+You can build and install a native `.pkg.tar.zst` package managed by `pacman` (with desktop menu launcher and `mozzo-navigator` command):
 
-- **Da cartella locale (anche offline, dopo aver scaricato/clonato il repo):**
+- **From local repository (even offline after cloning):**
   ```bash
   cd mozzo-navigator/packaging/arch
   makepkg -p PKGBUILD.local -si
   ```
-- **Da GitHub / pronto per AUR (`mozzo-navigator-git`):**
+- **From GitHub / AUR-ready (`mozzo-navigator-git`):**
   ```bash
   cd mozzo-navigator/packaging/arch
   makepkg -si
-  # Per pubblicare su AUR, genera anche il metadata file:
-  makepkg --printsrcinfo > .SRCINFO
   ```
 
 ### Debian / Ubuntu / antiX / MX Linux
 
-Puoi installare direttamente il pacchetto `.deb` (`Architecture: all`, compatibile con PC **64-bit, 32-bit x86 e ARM**, e sia con Debian 12/antiX 23 `webkit2-4.1` sia con Debian 11/antiX 21 `webkit2-4.0`) dalla pagina **GitHub Releases**, oppure compilarlo o eseguirlo dai sorgenti:
+Install the `.deb` package (`Architecture: all`, compatible with **64-bit, 32-bit x86, and ARM** PCs, and both Debian 12/antiX 23 `webkit2-4.1` and Debian 11/antiX 21 `webkit2-4.0`) from **GitHub Releases**, or build/run from source:
 
-- **Installazione da pacchetto `.deb` (scaricato da GitHub Releases o compilato in locale):**
+- **Install from `.deb` package (downloaded from GitHub Releases or built locally):**
   ```bash
   sudo apt update
   sudo apt install ./mozzo-navigator_*_all.deb
   ```
-- **Oppure compila il `.deb` in locale dal repository:**
+- **Or build the `.deb` locally from the repository:**
   ```bash
   git clone https://github.com/legacy-craft/mozzo-navigator.git
   cd mozzo-navigator
   bash packaging/debian/build-deb.sh 1.0.0
   sudo apt install ./packaging/debian/mozzo-navigator_1.0.0_all.deb
   ```
-- **Oppure avvio diretto senza pacchetto:**
+- **Or run directly without installing a package:**
   ```bash
   sudo apt update
   sudo apt install -y git python3 python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
@@ -92,10 +90,10 @@ Puoi installare direttamente il pacchetto `.deb` (`Architecture: all`, compatibi
   cd mozzo-navigator/mozzo-navigator
   python3 mozzo_navigator.py
   ```
-*(Su antiX 21 / Debian 11 sostituisci `gir1.2-webkit2-4.1` con `gir1.2-webkit2-4.0`.)*
+*(On antiX 21 / Debian 11, replace `gir1.2-webkit2-4.1` with `gir1.2-webkit2-4.0`.)*
 
 ### Fedora
-Puoi installare il pacchetto `.rpm` (`noarch`) da **GitHub Releases** (`sudo dnf install ./mozzo-navigator-*.rpm`) oppure avviare dai sorgenti:
+Install the `.rpm` (`noarch`) package from **GitHub Releases** (`sudo dnf install ./mozzo-navigator-*.rpm`) or run directly from source:
 ```bash
 sudo dnf install -y git python3 python3-gobject gtk3 webkit2gtk4.1
 git clone https://github.com/legacy-craft/mozzo-navigator.git
@@ -103,25 +101,25 @@ cd mozzo-navigator/mozzo-navigator
 python3 mozzo_navigator.py
 ```
 
-### Opzionale: GPU datate / antiX kernel senza user namespaces
-- Su schede video molto vecchie dove il compositing hardware o DMABuf causa rallentamenti o schermo bianco:
+### Optional: Legacy GPUs / Kernels Without User Namespaces
+- On very old GPUs where hardware compositing or DMABuf causes glitches or a blank screen:
   ```bash
   WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 mozzo-navigator
   ```
-- Su kernel Debian/antiX molto datati con *unprivileged user namespaces* disattivati (se la pagina resta bianca all'avvio):
+- On older Debian/antiX kernels with unprivileged user namespaces disabled (if pages appear blank at startup):
   ```bash
   MOZZO_NO_SANDBOX=1 mozzo-navigator
   ```
 
 ---
 
-## Struttura del repository
+## Repository Structure
 
-- `mozzo-navigator/` — Codice sorgente Linux (`mozzo_navigator.py`, `navigator_90s.css`, `filters.json`, `mozzo-icon.svg`, `mozzo-navigator.desktop`).
-- `packaging/` — Ricette di pacchettizzazione per **Arch** (`PKGBUILD`, `PKGBUILD.local`), **Debian/antiX** (`build-deb.sh`) e **Fedora** (`mozzo-navigator.spec`).
-- `.github/workflows/release.yml` — Workflow automatico che genera e allega `.deb`, `.rpm` e `.pkg.tar.zst` a ogni release tag (`v*`) su GitHub.
-- `src/` — Anteprima web interattiva e workbench di configurazione (React + Vite).
+- `mozzo-navigator/` — Linux browser source (`mozzo_navigator.py`, `navigator_90s.css`, `filters.json`, `mozzo-icon.svg`, `mozzo-navigator.desktop`).
+- `packaging/` — Package recipes for **Arch** (`PKGBUILD`, `PKGBUILD.local`, `.SRCINFO`), **Debian/antiX** (`build-deb.sh`), and **Fedora** (`mozzo-navigator.spec`).
+- `.github/workflows/release.yml` — Automated CI workflow building and attaching `.deb`, `.rpm`, and `.pkg.tar.zst` packages on every release tag (`v*`).
+- `src/` — Interactive web preview and configuration workbench (React + Vite).
 
-## Licenza
+## License
 
-Questo progetto è distribuito sotto licenza **GNU General Public License v3.0 (GPLv3)**. Vedi il file [LICENSE](LICENSE) per il testo completo.
+This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) for the full text.

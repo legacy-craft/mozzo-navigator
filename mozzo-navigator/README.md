@@ -1,18 +1,18 @@
 # Mozzo Navigator (Linux · Python + GTK3 + WebKit2GTK)
 
-Browser web leggero per Linux ottimizzato per vecchi PC con poca RAM, siti moderni e chat AI, con stile grafico GTK3 moderno all'avvio e tema anni 90 stile Netscape Navigator attivabile da **View → Classic 90s Navigator CSS**.
+Lightweight Linux web browser optimized for older PCs with limited RAM, modern websites, and AI chats, featuring a Modern GTK3 look on startup and a classic 90s Netscape-style CSS theme toggleable from **View → Classic 90s Navigator CSS**.
 
 Repository: <https://github.com/legacy-craft/mozzo-navigator>
 
-## Dipendenze di sistema (da installare una sola volta)
+## System Dependencies (One-Time Setup)
 
-Non servono pacchetti `pip`: occorrono solo i binding di sistema `PyGObject`, `GTK3` e `WebKit2GTK`.
+No `pip` packages are required — only system `PyGObject`, `GTK3`, and `WebKit2GTK` bindings.
 
 - **Debian / Ubuntu / antiX / MX Linux**
   ```bash
   sudo apt update && sudo apt install -y python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
   ```
-  *(Su distribuzioni Debian/Ubuntu più datate sostituisci `gir1.2-webkit2-4.1` con `gir1.2-webkit2-4.0`.)*
+  *(On older Debian/Ubuntu releases, replace `gir1.2-webkit2-4.1` with `gir1.2-webkit2-4.0`.)*
 
 - **Fedora**
   ```bash
@@ -29,19 +29,19 @@ Non servono pacchetti `pip`: occorrono solo i binding di sistema `PyGObject`, `G
   doas apk add py3-gobject3 gtk+3.0 webkit2gtk-4.1
   ```
 
-## Avvio
+## Launch
 
 ```bash
 cd mozzo-navigator
 python3 mozzo_navigator.py
 ```
 
-Su GPU molto vecchie o senza accelerazione hardware fluida:
+On very old GPUs without smooth hardware acceleration:
 ```bash
 WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 mozzo_navigator.py
 ```
 
-## Risorse minime stimate
-- **RAM minima:** 1 GB (con swap o ZRAM attivo; ~90–140 MB a vuoto/HTML leggero, ~220–350 MB su chat AI moderne).
-- **RAM consigliata vecchi PC:** 2 GB.
-- **CPU:** x86_64 o ARM con SSE2/NEON.
+## Estimated Minimum Resources
+- **Minimum RAM:** 1 GB (with swap or ZRAM enabled; ~90–140 MB idle/light HTML, ~220–350 MB on modern AI web chats).
+- **Recommended RAM for older PCs:** 2 GB.
+- **CPU:** x86_64 or ARM with SSE2/NEON.
