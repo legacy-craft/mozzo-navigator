@@ -7,9 +7,12 @@ from __future__ import annotations
 import base64
 import ctypes
 import gc
+import html
 import json
 import os
 import sys
+import urllib.parse
+from html.parser import HTMLParser
 from pathlib import Path
 
 try:
@@ -71,6 +74,7 @@ CSS_FILE = APP_DIR / "navigator_90s.css"
 FILTERS_FILE = APP_DIR / "filters.json"
 ICON_FILE = APP_DIR / "mozzo-icon.svg"
 BOOKMARKS_FILE = DATA_DIR / "bookmarks.json"
+SETTINGS_FILE = DATA_DIR / "settings.json"
 
 UA_SAFARI_WEBKIT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
@@ -88,6 +92,151 @@ DEFAULT_BOOKMARKS = [
     ("RAM & Traffic", "about:memory"),
     ("About Mozzo", "about:mozzo"),
 ]
+
+RETRO_ICON_SVGS: dict[str, bytes] = {
+    "Back": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<path d="M12 4L3 12l9 8v-5h9V9h-9V4z" fill="#38b858" stroke="#1a3d24" stroke-width="1.4" stroke-linejoin="miter"/>'
+        b'<path d="M11 6.5L5.2 12H11V6.5z" fill="#8ef5a7"/>'
+        b'<path d="M12 10h8v2h-8z" fill="#63db81"/>'
+        b'<path d="M5.5 12L11 17.5V12H5.5z" fill="#1e7d38"/>'
+        b"</svg>"
+    ),
+    "Forward": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<path d="M12 4l9 8-9 8v-5H3V9h9V4z" fill="#38b858" stroke="#1a3d24" stroke-width="1.4" stroke-linejoin="miter"/>'
+        b'<path d="M13 6.5L18.8 12H13V6.5z" fill="#8ef5a7"/>'
+        b'<path d="M4 10h8v2H4z" fill="#63db81"/>'
+        b'<path d="M18.5 12L13 17.5V12h5.5z" fill="#1e7d38"/>'
+        b"</svg>"
+    ),
+    "Reload": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<path d="M6 3h9l4 4v13H6V3z" fill="#ffffff" stroke="#404040" stroke-width="1.2"/>'
+        b'<path d="M15 3v4h4" fill="#d0d0d0" stroke="#404040" stroke-width="1"/>'
+        b'<path d="M16.5 13.5a4.5 4.5 0 1 1-1.3-3.2" fill="none" stroke="#4b47b8" stroke-width="2.4" stroke-linecap="square"/>'
+        b'<path d="M17.5 7.5l-.2 4-3.8-.8 4-3.2z" fill="#4b47b8" stroke="#1e1b66" stroke-width="0.7"/>'
+        b"</svg>"
+    ),
+    "Home": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<rect x="15" y="4" width="3" height="5" fill="#9c4a32" stroke="#301810" stroke-width="1"/>'
+        b'<path d="M2 12L12 3l10 9H2z" fill="#b84a32" stroke="#301810" stroke-width="1.2"/>'
+        b'<path d="M12 4.2L4.2 11.2h15.6L12 4.2z" fill="#d8684e"/>'
+        b'<rect x="5" y="12" width="14" height="8.5" fill="#dcdcf0" stroke="#303850" stroke-width="1.2"/>'
+        b'<rect x="7" y="14" width="4" height="3.5" fill="#f7d560" stroke="#404040" stroke-width="0.9"/>'
+        b'<rect x="13" y="14" width="3.5" height="6.5" fill="#6b5038" stroke="#302010" stroke-width="0.9"/>'
+        b'<rect x="2" y="20" width="20" height="2.2" fill="#3a944a"/>'
+        b"</svg>"
+    ),
+    "Search": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<circle cx="9" cy="10" r="6" fill="#ffdf4d" opacity="0.9"/>'
+        b'<path d="M9 2v2M9 16v2M2 10h2M14 10h2M4 5l1.5 1.5M12.5 13.5L14 15" stroke="#d49300" stroke-width="1.3"/>'
+        b'<circle cx="11" cy="11" r="5.2" fill="#cce8ff" stroke="#1e3c78" stroke-width="1.8"/>'
+        b'<path d="M8.5 9.5a3 3 0 0 1 3-2.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>'
+        b'<path d="M15 15l5.5 5.5" stroke="#404040" stroke-width="3" stroke-linecap="round"/>'
+        b'<path d="M15 15l5.5 5.5" stroke="#8a6030" stroke-width="1.5" stroke-linecap="round"/>'
+        b"</svg>"
+    ),
+    "Mozzo": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<rect x="2" y="3" width="20" height="15" rx="1" fill="#d8d8d8" stroke="#404040" stroke-width="1.3"/>'
+        b'<rect x="4" y="5" width="16" height="11" fill="#0f2537" stroke="#202020" stroke-width="0.8"/>'
+        b'<path d="M12 6.5v6.5M12.5 7l4.2 5.2H12.5z" fill="#ffffff" stroke="#ffffff" stroke-width="0.6"/>'
+        b'<path d="M11.5 7.8L8 12.2h3.5z" fill="#93c5fd"/>'
+        b'<path d="M6.5 13.2h11l-1.5 1.8H8z" fill="#f8fafc"/>'
+        b'<rect x="8" y="18" width="8" height="2" fill="#a0a0a0" stroke="#404040" stroke-width="1"/>'
+        b'<rect x="5" y="20" width="14" height="1.8" fill="#808080"/>'
+        b"</svg>"
+    ),
+    "Print": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<rect x="6" y="3" width="12" height="7" fill="#ffffff" stroke="#404040" stroke-width="1.2"/>'
+        b'<path d="M8 5.5h8M8 7.5h6" stroke="#4b6ea8" stroke-width="1"/>'
+        b'<rect x="2.5" y="9.5" width="19" height="8.5" rx="1" fill="#d6d2c4" stroke="#404040" stroke-width="1.3"/>'
+        b'<rect x="4.5" y="11" width="15" height="2" fill="#8c887c"/>'
+        b'<rect x="6" y="15" width="12" height="5.5" fill="#ffffff" stroke="#404040" stroke-width="1.1"/>'
+        b'<circle cx="17.5" cy="14" r="1" fill="#22a048"/>'
+        b"</svg>"
+    ),
+    "Security": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="#505868" stroke-width="2.4"/>'
+        b'<rect x="5" y="10" width="14" height="10.5" rx="1" fill="#f2c438" stroke="#5c4206" stroke-width="1.3"/>'
+        b'<rect x="6.5" y="11.5" width="4" height="7.5" fill="#ffe680"/>'
+        b'<rect x="5" y="14" width="14" height="2.4" fill="#2c5aa0"/>'
+        b'<circle cx="12" cy="15.2" r="1.4" fill="#c82828" stroke="#400000" stroke-width="0.6"/>'
+        b"</svg>"
+    ),
+    "Stop": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        b'<path d="M8.5 3h7l5.5 5.5v7L15.5 21h-7L3 15.5v-7L8.5 3z" fill="#c92a2a" stroke="#401010" stroke-width="1.4"/>'
+        b'<path d="M9 4.5h6l4.5 4.5v6L15 19.5H9L4.5 15V9L9 4.5z" fill="none" stroke="#ff8a8a" stroke-width="1"/>'
+        b'<rect x="8.5" y="8.5" width="7" height="7" fill="#ffffff" opacity="0.92"/>'
+        b"</svg>"
+    ),
+    "BookmarksFolder": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+        b'<path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13v-9.5z" fill="#7cb3e8" stroke="#284c78" stroke-width="1.1"/>'
+        b'<path d="M2.5 5.5h11v6.5h-11z" fill="#a8d1f7"/>'
+        b'<path d="M10.5 3v6l1.5-1.2 1.5 1.2V3h-3z" fill="#d93838" stroke="#5e1212" stroke-width="0.6"/>'
+        b"</svg>"
+    ),
+    "LocationPage": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+        b'<path d="M3 1.5h7l3 3V14.5H3V1.5z" fill="#ffffff" stroke="#404040" stroke-width="1.1"/>'
+        b'<path d="M10 1.5v3h3" fill="#b8e0a0" stroke="#404040" stroke-width="0.9"/>'
+        b'<path d="M5 7h6M5 9.5h6M5 12h4" stroke="#2f6690" stroke-width="1.1"/>'
+        b"</svg>"
+    ),
+}
+
+
+def _svg_to_pixbuf(svg_bytes: bytes, size: int = 20) -> GdkPixbuf.Pixbuf | None:
+    try:
+        loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
+        loader.set_size(size, size)
+        loader.write(svg_bytes)
+        loader.close()
+        return loader.get_pixbuf()
+    except Exception:
+        return None
+
+
+class _BookmarkHTMLParser(HTMLParser):
+    """Parser for Netscape / Firefox / Chromium exported bookmarks HTML files."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.items: list[tuple[str, str]] = []
+        self._in_a = False
+        self._href = ""
+        self._text_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            attr_map = {k.lower(): (v or "") for k, v in attrs}
+            href = attr_map.get("href", "").strip()
+            if href.startswith(("http://", "https://", "about:", "file://")):
+                self._in_a = True
+                self._href = href
+                self._text_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_a:
+            self._text_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "a" and self._in_a:
+            title = " ".join("".join(self._text_parts).split()).strip()
+            if not title:
+                title = self._href
+            self.items.append((title, self._href))
+            self._in_a = False
+            self._href = ""
+            self._text_parts = []
+
 
 MODERN_GTK_CSS = b"""
 .mozzo-menubar-row {
@@ -154,11 +303,15 @@ entry.mozzo-location {
 }
 .mozzo-throbber {
   background-image: none;
-  background-color: #093B42;
-  border: 1px solid alpha(currentColor, 0.18);
+  background-color: transparent;
+  border: 1px solid transparent;
   box-shadow: none;
   border-radius: 6px;
-  padding: 2px;
+  padding: 1px;
+}
+.mozzo-throbber:hover {
+  background-color: alpha(currentColor, 0.08);
+  border-color: alpha(currentColor, 0.14);
 }
 .mozzo-statusbar {
   padding: 3px 8px;
@@ -207,7 +360,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.block_third_party_cookies = False
         self.is_loading = False
         self._loading_internal = False
-        self.current_uri = "about:mozzo" if load_initial else ""
+        self.nav_icon_widgets: list[tuple[Gtk.Image, str, str]] = []
+
+        self._ensure_data_dir()
+        self.settings = self._load_settings()
+        self.home_url = self._normalize_bookmark_url(str(self.settings.get("home_url", "about:mozzo")))
+        self.current_uri = self.home_url if load_initial else ""
 
         self.base_css_provider = Gtk.CssProvider()
         self.base_css_provider.load_from_data(MODERN_GTK_CSS)
@@ -220,7 +378,6 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.css_provider = Gtk.CssProvider()
         self.content_filter = None
 
-        self._ensure_data_dir()
         self.bookmarks = self._load_bookmarks()
         self.cookie_manager = None
         if related_view is not None:
@@ -233,6 +390,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.webview = self._build_webview(related_view=related_view)
         else:
             self.web_context = self._build_web_context()
+            self.web_context.connect("download-started", self._on_download_started)
             self.user_content = WebKit2.UserContentManager()
             self.webview = self._build_webview()
 
@@ -240,7 +398,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if related_view is None:
             self._compile_content_filter()
         if load_initial:
-            self._load_about_mozzo()
+            self.open_uri(self.home_url)
 
         GLib.timeout_add_seconds(120, self._periodic_gc)
 
@@ -325,6 +483,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         s = wv.get_settings()
         s.set_user_agent(UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT)
+        if hasattr(s, "set_default_charset"):
+            s.set_default_charset("UTF-8")
         s.set_enable_javascript(True)
         s.set_enable_page_cache(False)
         if hasattr(s, "set_enable_offline_web_application_cache"):
@@ -396,15 +556,16 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.nav_bar.pack_start(self._make_v_grippy("nav", "Navigation Toolbar"), False, False, 0)
 
         nav_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        self.btn_back = self._make_tool_btn("Back", "go-previous-symbolic", lambda *_: self.webview.go_back())
-        self.btn_fwd = self._make_tool_btn("Forward", "go-next-symbolic", lambda *_: self.webview.go_forward())
-        self.btn_reload = self._make_tool_btn("Reload", "view-refresh-symbolic", self._on_reload)
-        self.btn_home = self._make_tool_btn("Home", "go-home-symbolic", lambda *_: self.open_uri("about:mozzo"))
-        self.btn_search = self._make_tool_btn("Search", "system-search-symbolic", lambda *_: self.open_uri("https://lite.duckduckgo.com/lite/"))
-        self.btn_mozzo = self._make_tool_btn("Mozzo", "utilities-system-monitor-symbolic", lambda *_: self.open_uri("about:memory"))
-        self.btn_print = self._make_tool_btn("Print", "document-print-symbolic", self._on_print)
-        self.btn_sec = self._make_tool_btn("Security", "security-high-symbolic", self._on_page_info)
-        self.btn_stop = self._make_tool_btn("Stop", "process-stop-symbolic", lambda *_: self.webview.stop_loading())
+        self.btn_back = self._make_tool_btn("Back", "go-previous-symbolic", "Back", lambda *_: self.webview.go_back())
+        self.btn_fwd = self._make_tool_btn("Forward", "go-next-symbolic", "Forward", lambda *_: self.webview.go_forward())
+        self.btn_reload = self._make_tool_btn("Reload", "view-refresh-symbolic", "Reload", self._on_reload)
+        self.btn_home = self._make_tool_btn("Home", "go-home-symbolic", "Home", lambda *_: self.open_uri(self.home_url))
+        self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
+        self.btn_search = self._make_tool_btn("Search", "system-search-symbolic", "Search", lambda *_: self.open_uri("https://lite.duckduckgo.com/lite/"))
+        self.btn_mozzo = self._make_tool_btn("Mozzo", "utilities-system-monitor-symbolic", "Mozzo", lambda *_: self.open_uri("about:memory"))
+        self.btn_print = self._make_tool_btn("Print", "document-print-symbolic", "Print", self._on_print)
+        self.btn_sec = self._make_tool_btn("Security", "security-high-symbolic", "Security", self._on_page_info)
+        self.btn_stop = self._make_tool_btn("Stop", "process-stop-symbolic", "Stop", lambda *_: self.webview.stop_loading())
         for b in (
             self.btn_back,
             self.btn_fwd,
@@ -427,7 +588,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         throbber_btn.connect("clicked", lambda *_: self.open_uri("about:mozzo"))
         if ICON_FILE.exists():
             try:
-                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 24, 24, True)
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 28, 28, True)
                 throbber_btn.add(Gtk.Image.new_from_pixbuf(pb))
             except GLib.Error:
                 throbber_btn.set_label("M")
@@ -441,15 +602,23 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.location_bar.get_style_context().add_class("mozzo-bar")
         self.location_bar.pack_start(self._make_v_grippy("location", "Location Toolbar"), False, False, 0)
 
-        bm_btn = Gtk.MenuButton(label="Bookmarks")
+        bm_btn = Gtk.MenuButton()
         bm_btn.set_relief(Gtk.ReliefStyle.NONE)
         bm_btn.get_style_context().add_class("mozzo-toolbtn")
+        bm_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        self.bm_icon_img = Gtk.Image()
+        bm_box.pack_start(self.bm_icon_img, False, False, 0)
+        bm_box.pack_start(Gtk.Label(label="Bookmarks"), False, False, 0)
+        bm_btn.add(bm_box)
         self.bm_menu = Gtk.Menu()
         bm_btn.set_popup(self.bm_menu)
         self.location_bar.pack_start(bm_btn, False, False, 0)
 
-        loc_lbl = Gtk.Label(label="Location:")
-        self.location_bar.pack_start(loc_lbl, False, False, 2)
+        loc_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        self.loc_icon_img = Gtk.Image()
+        loc_box.pack_start(self.loc_icon_img, False, False, 0)
+        loc_box.pack_start(Gtk.Label(label="Location:"), False, False, 0)
+        self.location_bar.pack_start(loc_box, False, False, 2)
 
         self.url_entry = Gtk.Entry()
         self.url_entry.set_width_chars(10)
@@ -522,6 +691,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         root.pack_end(status_row, False, False, 0)
 
         self.show_all()
+        self._apply_theme_icons()
         self.dock_row.hide()
         for chip in self.dock_chips.values():
             chip.hide()
@@ -564,7 +734,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         # Go
         self._bind_accel(accel, "<Alt>Left", lambda *_: self.webview.go_back())
         self._bind_accel(accel, "<Alt>Right", lambda *_: self.webview.go_forward())
-        self._bind_accel(accel, "<Alt>Home", lambda *_: self.open_uri("about:mozzo"))
+        self._bind_accel(accel, "<Alt>Home", lambda *_: self.open_uri(self.home_url))
         # Bookmarks / Communicator
         self._bind_accel(accel, "<Control>d", self._on_add_bookmark_dialog)
         self._bind_accel(accel, "<Control>b", self._on_manage_bookmarks_dialog)
@@ -581,17 +751,44 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 return True
             accel.connect(key, mod, Gtk.AccelFlags.VISIBLE, _wrapped)
 
-    def _make_tool_btn(self, label: str, icon_name: str, cb) -> Gtk.Button:
+    def _make_tool_btn(self, label: str, icon_name: str, retro_key: str, cb) -> Gtk.Button:
         btn = Gtk.Button()
         btn.set_relief(Gtk.ReliefStyle.NONE)
         btn.get_style_context().add_class("mozzo-toolbtn")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        box.pack_start(Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.SMALL_TOOLBAR), False, False, 0)
+        img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.SMALL_TOOLBAR)
+        self.nav_icon_widgets.append((img, retro_key, icon_name))
+        box.pack_start(img, False, False, 0)
         lbl = Gtk.Label(label=label)
         box.pack_start(lbl, False, False, 0)
         btn.add(box)
         btn.connect("clicked", cb)
         return btn
+
+    def _apply_theme_icons(self) -> None:
+        for img, retro_key, sym_name in self.nav_icon_widgets:
+            if self.retro_mode and retro_key in RETRO_ICON_SVGS:
+                pb = _svg_to_pixbuf(RETRO_ICON_SVGS[retro_key], 20)
+                if pb is not None:
+                    img.set_from_pixbuf(pb)
+                    continue
+            img.set_from_icon_name(sym_name, Gtk.IconSize.SMALL_TOOLBAR)
+
+        if self.retro_mode:
+            bm_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["BookmarksFolder"], 16)
+            if bm_pb is not None:
+                self.bm_icon_img.set_from_pixbuf(bm_pb)
+            else:
+                self.bm_icon_img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
+            loc_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["LocationPage"], 14)
+            if loc_pb is not None:
+                self.loc_icon_img.set_from_pixbuf(loc_pb)
+                self.loc_icon_img.show()
+            else:
+                self.loc_icon_img.hide()
+        else:
+            self.bm_icon_img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
+            self.loc_icon_img.hide()
 
     def _make_v_grippy(self, key: str, tooltip: str) -> Gtk.Button:
         btn = Gtk.Button(label="▾")
@@ -656,6 +853,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._add_mi(edit_m, "Find in Page... (Ctrl+F)", lambda *_: self._toggle_find_bar(True))
         self._add_mi(edit_m, "Find Again (Ctrl+G)", lambda *_: self._find_next())
         edit_m.append(Gtk.SeparatorMenuItem())
+        self._add_mi(edit_m, "Set Custom Home Page...", self._on_set_home_dialog)
         self._add_mi(edit_m, "Clear Cache (Free RAM)", self._on_clear_cache)
         self._add_mi(edit_m, "Memory & Traffic Info", lambda *_: self.open_uri("about:memory"))
         mb.append(self._wrap_menu("Edit", edit_m))
@@ -688,7 +886,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         go_m = Gtk.Menu()
         self._add_mi(go_m, "Back (Alt+Left)", lambda *_: self.webview.go_back())
         self._add_mi(go_m, "Forward (Alt+Right)", lambda *_: self.webview.go_forward())
-        self._add_mi(go_m, "Home (Alt+Home)", lambda *_: self.open_uri("about:mozzo"))
+        self._add_mi(go_m, "Home (Alt+Home)", lambda *_: self.open_uri(self.home_url))
         go_m.append(Gtk.SeparatorMenuItem())
         self._add_mi(go_m, "Memory & Traffic (about:memory)", lambda *_: self.open_uri("about:memory"))
         mb.append(self._wrap_menu("Go", go_m))
@@ -738,6 +936,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             )
         else:
             Gtk.StyleContext.remove_provider_for_screen(screen, self.css_provider)
+        self._apply_theme_icons()
         self._refresh_status_badge()
         if self.current_uri == "about:mozzo":
             self._load_about_mozzo()
@@ -886,6 +1085,57 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         else:
             self.webview.reload_bypass_cache()
 
+    def _load_settings(self) -> dict[str, str]:
+        if SETTINGS_FILE.exists():
+            try:
+                raw = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    return {str(k): str(v) for k, v in raw.items()}
+            except Exception:
+                pass
+        return {}
+
+    def _save_settings(self) -> None:
+        try:
+            SETTINGS_FILE.write_text(json.dumps(self.settings, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+
+    def _on_set_home_dialog(self, *_) -> None:
+        dlg = Gtk.Dialog(title="Set Custom Home Page", transient_for=self, flags=0)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
+        dlg.set_default_size(460, 150)
+        box = dlg.get_content_area()
+        box.set_spacing(8)
+        box.set_border_width(12)
+
+        box.pack_start(Gtk.Label(label="Home page URL (loaded on startup and when clicking Home):", xalign=0), False, False, 0)
+        entry = Gtk.Entry()
+        entry.set_text(self.home_url)
+        entry.set_hexpand(True)
+        box.pack_start(entry, False, False, 0)
+
+        quick_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        use_curr_btn = Gtk.Button(label="Use Current Page")
+        use_curr_btn.connect("clicked", lambda *_: entry.set_text(self.current_uri or "about:mozzo"))
+        reset_btn = Gtk.Button(label="Reset to about:mozzo")
+        reset_btn.connect("clicked", lambda *_: entry.set_text("about:mozzo"))
+        quick_row.pack_start(use_curr_btn, False, False, 0)
+        quick_row.pack_start(reset_btn, False, False, 0)
+        box.pack_start(quick_row, False, False, 0)
+
+        dlg.show_all()
+        resp = dlg.run()
+        raw_home = entry.get_text().strip()
+        dlg.destroy()
+
+        if resp == Gtk.ResponseType.OK:
+            self.home_url = self._normalize_bookmark_url(raw_home)
+            self.settings["home_url"] = self.home_url
+            self._save_settings()
+            self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
+            self.status_label.set_text(f"Home page set to: {self.home_url}")
+
     def _load_bookmarks(self) -> list[tuple[str, str]]:
         if BOOKMARKS_FILE.exists():
             try:
@@ -950,7 +1200,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         manage_btn = Gtk.Button(label="Edit...")
         manage_btn.set_relief(Gtk.ReliefStyle.NONE)
-        manage_btn.set_tooltip_text("Manage Shortcuts (Add / Delete)")
+        manage_btn.set_tooltip_text("Manage Shortcuts (Add / Delete / Import / Export)")
         manage_btn.get_style_context().add_class("mozzo-toolbtn")
         manage_btn.connect("clicked", self._on_manage_bookmarks_dialog)
         self.personal_bar.pack_end(manage_btn, False, False, 0)
@@ -970,7 +1220,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self._add_mi(self.bm_menu, label, lambda _w, u=uri: self.open_uri(u))
         self.bm_menu.append(Gtk.SeparatorMenuItem())
         self._add_mi(self.bm_menu, "Add Current Page... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.bm_menu, "Manage Shortcuts...", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.bm_menu, "Manage Shortcuts... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.bm_menu, "Import Bookmarks (HTML)...", self._on_import_bookmarks)
+        self._add_mi(self.bm_menu, "Export Bookmarks (HTML)...", self._on_export_bookmarks)
         self.bm_menu.show_all()
 
         # 3. Communicator menu
@@ -978,6 +1230,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.comm_menu.remove(child)
         self._add_mi(self.comm_menu, "Add Shortcut... (Ctrl+D)", self._on_add_bookmark_dialog)
         self._add_mi(self.comm_menu, "Manage Shortcuts... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.comm_menu, "Import Bookmarks (Firefox/Chrome HTML)...", self._on_import_bookmarks)
+        self._add_mi(self.comm_menu, "Export Bookmarks (Firefox/Chrome HTML)...", self._on_export_bookmarks)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
         for label, uri in self.bookmarks:
             self._add_mi(self.comm_menu, label, lambda _w, u=uri: self.open_uri(u))
@@ -1104,6 +1358,15 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         add_row.pack_start(add_btn, False, False, 0)
         area.add(add_row)
 
+        io_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        import_btn = Gtk.Button(label="Import HTML (Firefox / Chromium)...")
+        import_btn.connect("clicked", lambda *_: (self._on_import_bookmarks(parent=dlg), populate_rows()))
+        export_btn = Gtk.Button(label="Export HTML...")
+        export_btn.connect("clicked", lambda *_: self._on_export_bookmarks(parent=dlg))
+        io_row.pack_start(import_btn, False, False, 0)
+        io_row.pack_start(export_btn, False, False, 0)
+        area.add(io_row)
+
         populate_rows()
         dlg.show_all()
         while True:
@@ -1116,6 +1379,85 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             else:
                 break
         dlg.destroy()
+
+    def _on_import_bookmarks(self, *_args, parent: Gtk.Window | None = None) -> None:
+        dlg = Gtk.FileChooserDialog(
+            title="Import Bookmarks (Firefox / Chromium HTML)",
+            transient_for=parent or self,
+            action=Gtk.FileChooserAction.OPEN,
+        )
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        flt = Gtk.FileFilter()
+        flt.set_name("Bookmarks HTML (*.html, *.htm)")
+        flt.add_pattern("*.html")
+        flt.add_pattern("*.htm")
+        dlg.add_filter(flt)
+        resp = dlg.run()
+        filename = dlg.get_filename()
+        dlg.destroy()
+        if resp != Gtk.ResponseType.OK or not filename:
+            return
+        try:
+            raw_html = Path(filename).read_text(encoding="utf-8", errors="replace")
+            parser = _BookmarkHTMLParser()
+            parser.feed(raw_html)
+            parser.close()
+        except OSError as exc:
+            self.status_label.set_text(f"Import failed: {exc}")
+            return
+
+        existing_urls = {uri for _lbl, uri in self.bookmarks}
+        added = 0
+        for lbl, uri in parser.items:
+            norm = self._normalize_bookmark_url(uri)
+            if norm not in existing_urls:
+                self.bookmarks.append((lbl, norm))
+                existing_urls.add(norm)
+                added += 1
+        if added > 0:
+            self._save_bookmarks()
+            self._rebuild_bookmarks_ui()
+        self.status_label.set_text(
+            f"Imported {added} bookmarks from {Path(filename).name}."
+            if added > 0
+            else f"No new bookmarks found in {Path(filename).name}."
+        )
+
+    def _on_export_bookmarks(self, *_args, parent: Gtk.Window | None = None) -> None:
+        dlg = Gtk.FileChooserDialog(
+            title="Export Bookmarks (Firefox / Chromium HTML)",
+            transient_for=parent or self,
+            action=Gtk.FileChooserAction.SAVE,
+        )
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
+        dlg.set_do_overwrite_confirmation(True)
+        dlg.set_current_name("mozzo-bookmarks.html")
+        resp = dlg.run()
+        filename = dlg.get_filename()
+        dlg.destroy()
+        if resp != Gtk.ResponseType.OK or not filename:
+            return
+
+        lines = [
+            "<!DOCTYPE NETSCAPE-Bookmark-file-1>",
+            "<!-- This is an automatically generated file. Compatible with Firefox and Chromium. -->",
+            '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+            "<TITLE>Bookmarks</TITLE>",
+            "<H1>Bookmarks</H1>",
+            "<DL><p>",
+            "    <DT><H3>Mozzo Navigator Bookmarks</H3>",
+            "    <DL><p>",
+        ]
+        for lbl, uri in self.bookmarks:
+            esc_uri = html.escape(uri, quote=True)
+            esc_lbl = html.escape(lbl)
+            lines.append(f'        <DT><A HREF="{esc_uri}">{esc_lbl}</A>')
+        lines.extend(["    </DL><p>", "</DL><p>", ""])
+        try:
+            Path(filename).write_text("\n".join(lines), encoding="utf-8")
+            self.status_label.set_text(f"Exported {len(self.bookmarks)} bookmarks to {Path(filename).name}.")
+        except OSError as exc:
+            self.status_label.set_text(f"Export failed: {exc}")
 
     def _load_about_mozzo(self) -> None:
         self._loading_internal = True
@@ -1239,7 +1581,84 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 decision.ignore()
                 GLib.idle_add(self._load_about_mozzo)
                 return True
+        elif decision_type == WebKit2.PolicyDecisionType.RESPONSE:
+            if hasattr(decision, "is_mime_type_supported") and not decision.is_mime_type_supported():
+                decision.download()
+                return True
         return False
+
+    def _active_window(self) -> "MozzoNavigatorWindow":
+        app = self.get_application()
+        if app is not None:
+            win = app.get_active_window()
+            if isinstance(win, MozzoNavigatorWindow):
+                return win
+        return self
+
+    def _on_download_started(self, _ctx: WebKit2.WebContext, download: WebKit2.Download) -> None:
+        download.connect("decide-destination", self._on_download_decide_destination)
+        download.connect("notify::estimated-progress", self._on_download_progress)
+        download.connect("finished", self._on_download_finished)
+        download.connect("failed", self._on_download_failed)
+
+    def _on_download_decide_destination(self, download: WebKit2.Download, suggested_filename: str) -> bool:
+        win = self._active_window()
+        dl_dir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)
+        if not dl_dir:
+            dl_dir = str(Path.home() / "Downloads")
+        if not Path(dl_dir).is_dir():
+            dl_dir = str(Path.home())
+
+        safe_name = (suggested_filename or "").strip()
+        if not safe_name:
+            try:
+                req_uri = download.get_request().get_uri() or ""
+                tail = Path(urllib.parse.urlparse(req_uri).path).name
+                safe_name = urllib.parse.unquote(tail) or "download"
+            except Exception:
+                safe_name = "download"
+
+        dlg = Gtk.FileChooserDialog(
+            title="Save File",
+            transient_for=win,
+            action=Gtk.FileChooserAction.SAVE,
+        )
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
+        dlg.set_do_overwrite_confirmation(True)
+        dlg.set_current_folder(dl_dir)
+        dlg.set_current_name(safe_name)
+        resp = dlg.run()
+        filename = dlg.get_filename()
+        dlg.destroy()
+
+        if resp == Gtk.ResponseType.OK and filename:
+            dest_uri = Path(filename).resolve().as_uri()
+            download.set_destination(dest_uri)
+            win.status_label.set_text(f"Downloading {Path(filename).name}...")
+            return True
+
+        download.cancel()
+        win.status_label.set_text("Download cancelled.")
+        return True
+
+    def _on_download_progress(self, download: WebKit2.Download, _pspec) -> None:
+        win = self._active_window()
+        pct = int(download.get_estimated_progress() * 100)
+        dest = download.get_destination() or ""
+        name = Path(urllib.parse.unquote(dest)).name or "file"
+        win.status_label.set_text(f"Downloading {name}: {pct}%")
+
+    def _on_download_finished(self, download: WebKit2.Download) -> None:
+        win = self._active_window()
+        dest = download.get_destination() or ""
+        name = Path(urllib.parse.unquote(dest)).name or "file"
+        win.status_label.set_text(f"Download complete: {name}")
+
+    def _on_download_failed(self, _download: WebKit2.Download, error) -> None:
+        win = self._active_window()
+        msg = getattr(error, "message", str(error))
+        if "cancelled" not in msg.lower():
+            win.status_label.set_text(f"Download failed: {msg}")
 
     def _on_load_failed(self, _wv, _event, _failing_uri: str, _error) -> bool:
         self._loading_internal = False

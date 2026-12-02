@@ -9,31 +9,58 @@ window,
 
 .mozzo-menubar-row,
 menubar {
+  background-image: none;
   background-color: #c0c0c0;
   color: #000000;
   border-bottom: 1px solid #808080;
+  box-shadow: none;
   padding: 1px 2px;
 }
 
 menubar > menuitem,
-menubar > menuitem label {
+menubar menuitem,
+menubar > menuitem label,
+menubar menuitem label {
+  background-image: none;
+  background-color: transparent;
   color: #000000;
+  box-shadow: none;
 }
 
 menubar > menuitem {
   padding: 2px 6px;
+  border-radius: 0;
 }
 
-menubar > menuitem:hover {
+menubar > menuitem:hover,
+menubar > menuitem:selected,
+menubar > menuitem:active,
+menubar menuitem:hover,
+menubar menuitem:selected {
+  background-image: none;
   background-color: #000080;
   color: #ffffff;
+  box-shadow: none;
 }
 
-menubar > menuitem:hover label {
+menubar > menuitem:hover label,
+menubar > menuitem:selected label,
+menubar > menuitem:active label,
+menubar menuitem:hover label,
+menubar menuitem:selected label {
   color: #ffffff;
 }
 
-menu {
+window.popup,
+window.popup > decoration,
+window.menu,
+menu,
+.menu,
+.context-menu,
+popover,
+popover.background,
+popover > box {
+  background-image: none;
   background-color: #c0c0c0;
   color: #000000;
   border-top: 1px solid #ffffff;
@@ -41,22 +68,75 @@ menu {
   border-right: 1px solid #404040;
   border-bottom: 1px solid #404040;
   border-radius: 0;
+  box-shadow: none;
   padding: 2px;
 }
 
-menu > menuitem {
+menu > menuitem,
+menu menuitem,
+.menu > menuitem,
+.context-menu > menuitem,
+popover modelbutton,
+menuitem {
+  background-image: none;
+  background-color: #c0c0c0;
   color: #000000;
   padding: 3px 10px;
   border-radius: 0;
+  box-shadow: none;
 }
 
-menu > menuitem:hover {
+menu > menuitem label,
+menu menuitem label,
+menuitem label,
+popover modelbutton label,
+menu > menuitem arrow,
+menu > menuitem check,
+menu > menuitem radio {
+  color: #000000;
+}
+
+menu > menuitem:hover,
+menu > menuitem:selected,
+menu menuitem:hover,
+menu menuitem:selected,
+.menu > menuitem:hover,
+.context-menu > menuitem:hover,
+popover modelbutton:hover,
+menuitem:hover,
+menuitem:selected {
+  background-image: none;
   background-color: #000080;
   color: #ffffff;
+  box-shadow: none;
 }
 
-menu > menuitem:hover label {
+menu > menuitem:hover label,
+menu > menuitem:selected label,
+menu menuitem:hover label,
+menu menuitem:selected label,
+.menu > menuitem:hover label,
+.context-menu > menuitem:hover label,
+popover modelbutton:hover label,
+menuitem:hover label,
+menuitem:selected label,
+menu > menuitem:hover arrow,
+menu > menuitem:selected arrow,
+menu > menuitem:hover check,
+menu > menuitem:selected check,
+menu > menuitem:hover radio,
+menu > menuitem:selected radio {
   color: #ffffff;
+}
+
+menu > separator,
+menu separator,
+.menu separator {
+  background-image: none;
+  background-color: #808080;
+  border-bottom: 1px solid #ffffff;
+  min-height: 1px;
+  margin: 2px 4px;
 }
 
 .mozzo-bar {
