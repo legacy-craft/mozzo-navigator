@@ -151,7 +151,7 @@ export const ConfigSidebar: React.FC<ConfigSidebarProps> = ({ config, onChange, 
         <ToggleRow
           id="cfg-ai-cookies"
           label="Cookie persistenti per Chat AI"
-          hint="Mantiene il login di Gemini, ChatGPT e Claude su disco locale."
+          hint="Mantiene il login di Google AI, Duck.ai, Perplexity, ChatGPT e Claude su disco locale."
           checked={config.persistentAiCookies}
           onToggle={(v) => update('persistentAiCookies', v)}
         />

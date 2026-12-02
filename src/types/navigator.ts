@@ -1,6 +1,6 @@
 export type ThemeMode = 'modernGtk' | 'retro90s';
 
-export type BrowserRoute = 'about:mozzo' | 'ai:gemini' | 'ai:chatgpt' | 'ai:claude' | 'about:memory';
+export type BrowserRoute = 'about:mozzo' | 'ai:gemini' | 'ai:duck' | 'ai:perplexity' | 'ai:chatgpt' | 'ai:claude' | 'about:memory';
 
 export type ToolbarKey = 'nav' | 'location' | 'personal';
 

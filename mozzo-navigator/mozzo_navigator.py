@@ -110,13 +110,44 @@ UA_FIREFOX_LINUX = (
 )
 
 DEFAULT_BOOKMARKS: list[tuple[str, str, str]] = [
-    ("Gemini AI", "https://gemini.google.com/app", ""),
+    ("Google AI", "https://www.google.com/ai", ""),
+    ("Duck.ai", "https://duck.ai/", ""),
+    ("Perplexity", "https://www.perplexity.ai/", ""),
     ("ChatGPT", "https://chatgpt.com/", ""),
     ("Claude AI", "https://claude.ai/new", ""),
     ("DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/", ""),
     ("RAM & Traffic", "about:memory", ""),
     ("About Mozzo", "about:mozzo", ""),
 ]
+
+DEFAULT_SEARCH_ENGINE_KEY = "duckduckgo_lite"
+SEARCH_ENGINES: dict[str, tuple[str, str, str]] = {
+    "duckduckgo_lite": (
+        "DuckDuckGo Lite",
+        "https://lite.duckduckgo.com/lite/",
+        "https://lite.duckduckgo.com/lite/?q={query}",
+    ),
+    "qwant": (
+        "Qwant (EU)",
+        "https://www.qwant.com/",
+        "https://www.qwant.com/?q={query}",
+    ),
+    "ecosia": (
+        "Ecosia (EU)",
+        "https://www.ecosia.org/",
+        "https://www.ecosia.org/search?q={query}",
+    ),
+    "startpage": (
+        "Startpage (EU)",
+        "https://www.startpage.com/",
+        "https://www.startpage.com/sp/search?query={query}",
+    ),
+    "google": (
+        "Google",
+        "https://www.google.com/",
+        "https://www.google.com/search?q={query}",
+    ),
+}
 
 RETRO_ICON_SVGS: dict[str, bytes] = {
     "Back": (
@@ -498,6 +529,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._ensure_data_dir()
         self.settings = self._load_settings()
         self.home_url = self._normalize_bookmark_url(str(self.settings.get("home_url", "about:mozzo")))
+        saved_engine = str(self.settings.get("search_engine", DEFAULT_SEARCH_ENGINE_KEY)).strip()
+        if saved_engine != "custom" and saved_engine not in SEARCH_ENGINES:
+            saved_engine = DEFAULT_SEARCH_ENGINE_KEY
+        self.search_engine = saved_engine
+        self.custom_search_url = str(self.settings.get("custom_search_url", "")).strip()
         self.current_uri = self.home_url if load_initial else ""
 
         if app_ref is not None and not getattr(app_ref, "_base_css_loaded", False):
@@ -704,7 +740,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.btn_reload = self._make_tool_btn("Reload", "view-refresh-symbolic", "Reload", self._on_reload)
         self.btn_home = self._make_tool_btn("Home", "go-home-symbolic", "Home", lambda *_: self.open_uri(self.home_url))
         self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
-        self.btn_search = self._make_tool_btn("Search", "system-search-symbolic", "Search", lambda *_: self.open_uri("https://lite.duckduckgo.com/lite/"))
+        self.btn_search = self._make_tool_btn("Search", "system-search-symbolic", "Search", lambda *_: self.open_uri(self._search_home_url()))
+        self.btn_search.set_tooltip_text(f"Search ({self._search_engine_label()})")
         self.btn_mozzo = self._make_tool_btn("Mozzo", "utilities-system-monitor-symbolic", "Mozzo", lambda *_: self.open_uri("about:memory"))
         self.btn_print = self._make_tool_btn("Print", "document-print-symbolic", "Print", self._on_print)
         self.btn_sec = self._make_tool_btn("Security", "security-high-symbolic", "Security", self._on_page_info)
@@ -731,7 +768,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         throbber_btn.connect("clicked", lambda *_: self.open_uri("about:mozzo"))
         if ICON_FILE.exists():
             try:
-                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 28, 28, True)
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 34, 34, True)
+                if pb.get_width() >= 34 and pb.get_height() >= 34:
+                    pb = pb.new_subpixbuf(3, 3, 28, 28)
                 throbber_btn.add(Gtk.Image.new_from_pixbuf(pb))
             except GLib.Error:
                 throbber_btn.set_label("M")
@@ -785,7 +824,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.dock_chips = {
             "nav": self._make_h_chip("nav", "Nav"),
             "location": self._make_h_chip("location", "Location"),
-            "personal": self._make_h_chip("personal", "AI Bar"),
+            "personal": self._make_h_chip("personal", "Bookmarks"),
         }
         for chip in self.dock_chips.values():
             self.dock_row.pack_start(chip, False, False, 0)
@@ -1046,6 +1085,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._add_mi(edit_m, "Find Again (Ctrl+G)", lambda *_: self._find_next())
         edit_m.append(Gtk.SeparatorMenuItem())
         self._add_mi(edit_m, "Set Custom Home Page...", self._on_set_home_dialog)
+        self._add_mi(edit_m, "Set Search Engine...", self._on_set_search_engine_dialog)
         self._add_mi(edit_m, "Clear Cache (Free RAM)", self._on_clear_cache)
         self._add_mi(edit_m, "Clear Cookies & Site Data...", self._on_clear_site_data)
         self._add_mi(edit_m, "Memory & Traffic Info", lambda *_: self.open_uri("about:memory"))
@@ -1289,7 +1329,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             if "." in text and " " not in text:
                 text = f"https://{text}"
             else:
-                text = f"https://lite.duckduckgo.com/lite/?q={GLib.uri_escape_string(text, None, True)}"
+                text = self._build_search_url(text)
         self.current_uri = text
         self.url_entry.set_text(text)
         self.webview.load_uri(text)
@@ -1348,6 +1388,118 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self._save_settings()
             self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
             self.status_label.set_text(f"Home page set to: {self.home_url}")
+
+    def _search_engine_label(self) -> str:
+        if self.search_engine in SEARCH_ENGINES:
+            return SEARCH_ENGINES[self.search_engine][0]
+        return "Custom"
+
+    def _search_home_url(self) -> str:
+        if self.search_engine in SEARCH_ENGINES:
+            return SEARCH_ENGINES[self.search_engine][1]
+        tpl = self.custom_search_url
+        if tpl:
+            parsed = urllib.parse.urlsplit(tpl)
+            if parsed.scheme and parsed.netloc:
+                return f"{parsed.scheme}://{parsed.netloc}/"
+        return SEARCH_ENGINES[DEFAULT_SEARCH_ENGINE_KEY][1]
+
+    def _build_search_url(self, query: str) -> str:
+        encoded = GLib.uri_escape_string(query, None, True)
+        if self.search_engine in SEARCH_ENGINES:
+            tpl = SEARCH_ENGINES[self.search_engine][2]
+        else:
+            tpl = self.custom_search_url or SEARCH_ENGINES[DEFAULT_SEARCH_ENGINE_KEY][2]
+        if "{query}" in tpl:
+            return tpl.replace("{query}", encoded)
+        sep = "&" if "?" in tpl else "?"
+        return f"{tpl}{sep}q={encoded}"
+
+    def _apply_search_engine_state(self, engine_key: str, custom_url: str) -> None:
+        self.search_engine = engine_key
+        self.custom_search_url = custom_url
+        self.settings["search_engine"] = engine_key
+        self.settings["custom_search_url"] = custom_url
+        self.btn_search.set_tooltip_text(f"Search ({self._search_engine_label()})")
+
+    def _on_set_search_engine_dialog(self, *_) -> None:
+        dlg = Gtk.Dialog(title="Set Default Search Engine", transient_for=self, flags=0)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
+        dlg.set_default_size(480, 190)
+        box = dlg.get_content_area()
+        box.set_spacing(8)
+        box.set_border_width(12)
+
+        box.pack_start(
+            Gtk.Label(label="Choose default search engine for Location Bar queries and Search button:", xalign=0),
+            False,
+            False,
+            0,
+        )
+
+        combo = Gtk.ComboBoxText()
+        keys = list(SEARCH_ENGINES.keys()) + ["custom"]
+        for key in keys:
+            if key == "custom":
+                combo.append("custom", "Custom Search URL ({query})")
+            else:
+                combo.append(key, SEARCH_ENGINES[key][0])
+        active_key = self.search_engine if self.search_engine in keys else DEFAULT_SEARCH_ENGINE_KEY
+        combo.set_active_id(active_key)
+        box.pack_start(combo, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Query URL template (use {query} for search terms):", xalign=0), False, False, 0)
+        entry = Gtk.Entry()
+        entry.set_hexpand(True)
+        if active_key == "custom" and self.custom_search_url:
+            entry.set_text(self.custom_search_url)
+        else:
+            entry.set_text(SEARCH_ENGINES.get(active_key, SEARCH_ENGINES[DEFAULT_SEARCH_ENGINE_KEY])[2])
+        entry.set_sensitive(active_key == "custom")
+        box.pack_start(entry, False, False, 0)
+
+        def _on_combo_changed(_w) -> None:
+            sel = combo.get_active_id() or DEFAULT_SEARCH_ENGINE_KEY
+            if sel == "custom":
+                entry.set_sensitive(True)
+                if self.custom_search_url:
+                    entry.set_text(self.custom_search_url)
+                entry.grab_focus()
+            else:
+                entry.set_sensitive(False)
+                entry.set_text(SEARCH_ENGINES[sel][2])
+
+        combo.connect("changed", _on_combo_changed)
+        dlg.show_all()
+        resp = dlg.run()
+        sel_key = combo.get_active_id() or DEFAULT_SEARCH_ENGINE_KEY
+        raw_tpl = entry.get_text().strip()
+        dlg.destroy()
+
+        if resp == Gtk.ResponseType.OK:
+            if sel_key == "custom":
+                if not raw_tpl:
+                    sel_key = DEFAULT_SEARCH_ENGINE_KEY
+                    custom_tpl = ""
+                else:
+                    if "://" not in raw_tpl:
+                        raw_tpl = f"https://{raw_tpl}"
+                    if "{query}" not in raw_tpl:
+                        sep = "&" if "?" in raw_tpl else "?"
+                        raw_tpl = f"{raw_tpl}{sep}q={{query}}"
+                    custom_tpl = raw_tpl
+            else:
+                custom_tpl = self.custom_search_url
+
+            _save_settings_dict({"search_engine": sel_key, "custom_search_url": custom_tpl})
+            app_ref = self.get_application()
+            if app_ref is not None:
+                for win in app_ref.get_windows():
+                    if isinstance(win, MozzoNavigatorWindow):
+                        win._apply_search_engine_state(sel_key, custom_tpl)
+            else:
+                self._apply_search_engine_state(sel_key, custom_tpl)
+            self.status_label.set_text(f"Default search engine set to: {self._search_engine_label()}")
 
     @staticmethod
     def _normalize_folder(raw: str) -> str:
@@ -1937,7 +2089,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     </div>
     <div style="display:flex;gap:10px;align-items:flex-start;">
       <span style="padding:3px 6px;background:#ffffff;border:1px solid #000000;font-family:monospace;font-weight:bold;">Links</span>
-      <span><a href="https://gemini.google.com/app">Gemini</a> · <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="about:memory">Memory</a></span>
+      <span><a href="https://www.google.com/ai">Google AI</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="about:memory">Memory</a></span>
     </div>
   </div>
 </body></html>"""
@@ -1959,7 +2111,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     <li><strong>90s Theme:</strong> Toggle <em>View &rarr; Classic 90s Navigator CSS</em> anytime.</li>
     <li><strong>Toolbar Grippies:</strong> Click ▾ on any bar to collapse it into the slim ▸ dock row.</li>
   </ul>
-  <p style="font-size:13px;">Quick links: <a href="https://gemini.google.com/app">Gemini</a> · <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="about:memory">Memory &amp; Security</a> · <a href="https://github.com/legacy-craft/mozzo-navigator">GitHub</a></p>
+  <p style="font-size:13px;">Quick links: <a href="https://www.google.com/ai">Google AI</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="about:memory">Memory &amp; Security</a> · <a href="https://github.com/legacy-craft/mozzo-navigator">GitHub</a></p>
 </body></html>"""
         self.webview.load_html(html, "about:blank")
 

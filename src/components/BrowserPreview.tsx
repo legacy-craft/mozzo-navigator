@@ -45,7 +45,9 @@ type MenuName = 'File' | 'Edit' | 'View' | 'Go' | 'Communicator' | 'Help' | null
 
 const ROUTE_URLS: Record<BrowserRoute, string> = {
   'about:mozzo': 'about:mozzo',
-  'ai:gemini': 'https://gemini.google.com/app',
+  'ai:gemini': 'https://www.google.com/ai',
+  'ai:duck': 'https://duck.ai/',
+  'ai:perplexity': 'https://www.perplexity.ai/',
   'ai:chatgpt': 'https://chatgpt.com/',
   'ai:claude': 'https://claude.ai/new',
   'about:memory': 'about:memory',
@@ -184,7 +186,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const handleLocationSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const raw = locationInput.trim().toLowerCase();
-    if (raw.includes('gemini')) return navigateTo('ai:gemini');
+    if (raw.includes('google.com/ai') || raw.includes('google ai') || raw.includes('gemini')) return navigateTo('ai:gemini');
+    if (raw.includes('duck')) return navigateTo('ai:duck');
+    if (raw.includes('perplexity')) return navigateTo('ai:perplexity');
     if (raw.includes('chatgpt') || raw.includes('openai')) return navigateTo('ai:chatgpt');
     if (raw.includes('claude')) return navigateTo('ai:claude');
     if (raw.includes('memory') || raw.includes('ram') || raw.includes('traffic')) return navigateTo('about:memory');
@@ -541,7 +545,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       { label: 'Back', shortcut: 'Alt+←', action: () => { setOpenMenu(null); handleBack(); } },
       { label: 'Forward', shortcut: 'Alt+→', action: () => { setOpenMenu(null); handleForward(); } },
       { label: 'Home', shortcut: 'Alt+Home', divider: true, action: () => navigateTo('about:mozzo') },
-      { label: 'Gemini AI', action: () => navigateTo('ai:gemini') },
+      { label: 'Google AI', action: () => navigateTo('ai:gemini') },
+      { label: 'Duck.ai', action: () => navigateTo('ai:duck') },
+      { label: 'Perplexity', action: () => navigateTo('ai:perplexity') },
       { label: 'ChatGPT', action: () => navigateTo('ai:chatgpt') },
       { label: 'Memory & Traffic', action: () => navigateTo('about:memory') },
     ],
@@ -555,7 +561,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           setBookmarksOpen(true);
         },
       },
-      { label: 'Gemini AI Chat', divider: true, action: () => navigateTo('ai:gemini') },
+      { label: 'Google AI', divider: true, action: () => navigateTo('ai:gemini') },
+      { label: 'Duck.ai', action: () => navigateTo('ai:duck') },
+      { label: 'Perplexity', action: () => navigateTo('ai:perplexity') },
       { label: 'ChatGPT Web', action: () => navigateTo('ai:chatgpt') },
       { label: 'Claude AI', action: () => navigateTo('ai:claude') },
       { label: 'RAM & Traffic Inspector', divider: true, action: () => navigateTo('about:memory') },
@@ -1006,7 +1014,29 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                           : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
                       }
                     >
-                      Gemini Web
+                      Google AI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('ai:duck')}
+                      className={
+                        isRetro
+                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
+                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
+                      }
+                    >
+                      Duck.ai
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('ai:perplexity')}
+                      className={
+                        isRetro
+                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
+                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
+                      }
+                    >
+                      Perplexity
                     </button>
                     <button
                       type="button"
@@ -1123,7 +1153,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               {renderVerticalGrippy('personal', 'Personal Toolbar')}
               <div className="flex items-center gap-1">
                 {[
-                  { label: 'Gemini', route: 'ai:gemini' as BrowserRoute, channel: false },
+                  { label: 'Google AI', route: 'ai:gemini' as BrowserRoute, channel: false },
+                  { label: 'Duck.ai', route: 'ai:duck' as BrowserRoute, channel: false },
+                  { label: 'Perplexity', route: 'ai:perplexity' as BrowserRoute, channel: false },
                   { label: 'ChatGPT', route: 'ai:chatgpt' as BrowserRoute, channel: false },
                   { label: 'Claude', route: 'ai:claude' as BrowserRoute, channel: false },
                   { label: 'RAM & Traffic', route: 'about:memory' as BrowserRoute, channel: true },
@@ -1168,7 +1200,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           >
             {collapsedBars.nav && renderDockedChip('nav', 'Nav', 'Navigation Toolbar')}
             {collapsedBars.location && renderDockedChip('location', 'Location', 'Location Toolbar')}
-            {collapsedBars.personal && renderDockedChip('personal', 'AI Bar', 'Personal Toolbar')}
+            {collapsedBars.personal && renderDockedChip('personal', 'Bookmarks', 'Personal Toolbar')}
           </div>
         )}
 
@@ -1285,7 +1317,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                       AIChats
                     </span>
                     <span>
-                      Persistent local CookieManager SQLite store for Gemini, ChatGPT &amp; Claude logins.
+                      Persistent local CookieManager SQLite store for Google AI, Duck.ai, Perplexity, ChatGPT &amp; Claude logins.
                     </span>
                   </div>
                 </div>
@@ -1322,8 +1354,8 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                     onClick={() => navigateTo('ai:gemini')}
                     className="p-3.5 text-left border border-slate-200 rounded-lg hover:border-blue-600 transition-colors"
                   >
-                    <div className="text-sm font-semibold text-slate-900">Gemini Chat</div>
-                    <div className="text-xs text-slate-500 mt-1">Persistent session ready</div>
+                    <div className="text-sm font-semibold text-slate-900">Google AI</div>
+                    <div className="text-xs text-slate-500 mt-1">Lightweight Google AI Mode</div>
                   </button>
                   <button
                     type="button"
@@ -1352,7 +1384,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
             )
           )}
 
-          {(currentRoute === 'ai:gemini' || currentRoute === 'ai:chatgpt' || currentRoute === 'ai:claude') && (
+          {(currentRoute === 'ai:gemini' ||
+            currentRoute === 'ai:duck' ||
+            currentRoute === 'ai:perplexity' ||
+            currentRoute === 'ai:chatgpt' ||
+            currentRoute === 'ai:claude') && (
             <div
               className={`max-w-2xl mx-auto flex flex-col h-[310px] ${
                 isRetro ? 'bg-white retro-bevel-in p-3 text-black' : 'border border-slate-200 rounded-lg p-4 bg-slate-50/40'
@@ -1361,7 +1397,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 text-xs">
                 <span className="font-semibold">
                   {currentRoute === 'ai:gemini'
-                    ? 'Gemini Web (WebKit2GTK Session)'
+                    ? 'Google AI (WebKit2GTK Session)'
+                    : currentRoute === 'ai:duck'
+                    ? 'Duck.ai (WebKit2GTK Session)'
+                    : currentRoute === 'ai:perplexity'
+                    ? 'Perplexity (WebKit2GTK Session)'
                     : currentRoute === 'ai:chatgpt'
                     ? 'ChatGPT (WebKit2GTK Session)'
                     : 'Claude AI (WebKit2GTK Session)'}

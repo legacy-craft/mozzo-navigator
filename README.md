@@ -12,7 +12,7 @@ Dissatisfied with existing browsers on older PCs — modern browsers consume far
 
 ## Key Features
 
-- **Lightweight Modern Engine (`WebKit2GTK`):** Runs modern websites, webmail (Gmail, Office 365, Telegram Web), and AI chats (Gemini, ChatGPT, Claude) with persistent local cookies/sessions stored in `~/.local/share/mozzo-navigator/`.
+- **Lightweight Modern Engine (`WebKit2GTK`):** Runs modern websites, webmail (Gmail, Office 365, Telegram Web), and AI chats (Google AI, Duck.ai, Perplexity, ChatGPT, Claude) with persistent local cookies/sessions stored in `~/.local/share/mozzo-navigator/`.
 - **Optimized for Low-RAM PCs:** Single shared web process (`SHARED_SECONDARY_PROCESS`), minimal `DOCUMENT_VIEWER` cache, `MemoryPressureSettings` + periodic `gc.collect()`, and WebGL/smooth-scrolling disabled by default (re-enableable from `View`).
 - **Bandwidth & Traffic Saver:** Native ad/tracker blocking (`UserContentFilterStore` + `filters.json`) and instant `Show Images` toggle (`Alt+I`) in `View`.
 - **On-Demand 90s Ergonomics:**
@@ -20,7 +20,7 @@ Dissatisfied with existing browsers on older PCs — modern browsers consume far
   - Full classic menu bar (`File`, `Edit`, `View`, `Go`, `Communicator`, `Help`).
   - **Collapsible toolbar grippies** on all three horizontal bars: open bars have a vertical grippy handle on the left, while collapsed bars dock side-by-side as slim chips in one compact row to maximize viewport height on small screens.
 - **Security & HTTP Identity:** WebKit sandbox enabled, strict HTTPS certificate validation (`TLSErrorsPolicy.FAIL`), WebRTC disabled, and sensitive hardware permissions denied by default. Third-party cookies can be toggled via `View → Block Third-Party Cookies` (allowed by default for Gmail/Office 365 SSO compatibility while trackers remain blocked by `filters.json`). Uses a standard **Firefox 136 Linux** User-Agent (switchable to **Safari 18 WebKit** in `View`).
-- **Zero-Idle-Overhead Essentials:** Ephemeral **Private Window** (`File → New Private Window`, `Ctrl+Shift+N`), native file downloads (`~/Downloads`), **Custom Home Page** (`Edit → Set Custom Home Page...`), **Bookmark Folders** with **Firefox/Chromium HTML Import & Export** (`Bookmarks` / `Communicator`), **RAM-only Session History** (last 15 pages in `Go`), and **Clear Cookies & Site Data...** in `Edit`.
+- **Zero-Idle-Overhead Essentials:** Ephemeral **Private Window** (`File → New Private Window`, `Ctrl+Shift+N`), native file downloads (`~/Downloads`), **Custom Home Page** (`Edit → Set Custom Home Page...`), **Configurable Search Engine** (`Edit → Set Search Engine...` — DuckDuckGo Lite, Qwant EU, Ecosia EU, Startpage EU, Google, or custom URL), **Bookmark Folders** with **Firefox/Chromium HTML Import & Export** (`Bookmarks` / `Communicator`), **RAM-only Session History** (last 15 pages in `Go`), and **Clear Cookies & Site Data...** in `Edit`.
 
 ## Minimum System Requirements
 
