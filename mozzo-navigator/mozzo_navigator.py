@@ -76,6 +76,31 @@ ICON_FILE = APP_DIR / "mozzo-icon.svg"
 BOOKMARKS_FILE = DATA_DIR / "bookmarks.json"
 SETTINGS_FILE = DATA_DIR / "settings.json"
 
+
+def _load_settings_dict() -> dict[str, str]:
+    if SETTINGS_FILE.exists():
+        try:
+            raw = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                return {str(k): str(v) for k, v in raw.items()}
+        except Exception:
+            pass
+    return {}
+
+
+def _save_settings_dict(updates: dict[str, str]) -> None:
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(DATA_DIR, 0o700)
+        except OSError:
+            pass
+        merged = _load_settings_dict()
+        merged.update(updates)
+        SETTINGS_FILE.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
 UA_SAFARI_WEBKIT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
     "(KHTML, like Gecko) Version/18.0 Safari/605.1.15"
@@ -1285,20 +1310,10 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.webview.reload_bypass_cache()
 
     def _load_settings(self) -> dict[str, str]:
-        if SETTINGS_FILE.exists():
-            try:
-                raw = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
-                if isinstance(raw, dict):
-                    return {str(k): str(v) for k, v in raw.items()}
-            except Exception:
-                pass
-        return {}
+        return _load_settings_dict()
 
     def _save_settings(self) -> None:
-        try:
-            SETTINGS_FILE.write_text(json.dumps(self.settings, indent=2), encoding="utf-8")
-        except OSError:
-            pass
+        _save_settings_dict(self.settings)
 
     def _on_set_home_dialog(self, *_) -> None:
         dlg = Gtk.Dialog(title="Set Custom Home Page", transient_for=self, flags=0)
@@ -2265,7 +2280,8 @@ class MozzoApplication(Gtk.Application):
             application_id="org.mozzo.Navigator",
             flags=Gio.ApplicationFlags.HANDLES_OPEN,
         )
-        self.retro_mode = False
+        saved = _load_settings_dict()
+        self.retro_mode = saved.get("retro_mode", "").lower() in ("1", "true", "yes")
         self.retro_css_provider = None
         self._base_css_loaded = False
         self._gc_started = False
@@ -2280,8 +2296,10 @@ class MozzoApplication(Gtk.Application):
         gc.collect()
         return True
 
-    def set_retro_mode(self, active: bool) -> None:
+    def set_retro_mode(self, active: bool, persist: bool = True) -> None:
         self.retro_mode = active
+        if persist:
+            _save_settings_dict({"retro_mode": "1" if active else "0"})
         screen = Gdk.Screen.get_default()
         if screen is not None:
             if self.retro_css_provider is None:
@@ -2299,6 +2317,8 @@ class MozzoApplication(Gtk.Application):
 
     def do_activate(self) -> None:
         self._ensure_gc_timer()
+        if self.retro_mode and self.retro_css_provider is None:
+            self.set_retro_mode(True, persist=False)
         win = self.props.active_window
         if not win:
             win = MozzoNavigatorWindow(self)
@@ -2306,6 +2326,8 @@ class MozzoApplication(Gtk.Application):
 
     def do_open(self, files, _n_files: int, _hint: str) -> None:
         self._ensure_gc_timer()
+        if self.retro_mode and self.retro_css_provider is None:
+            self.set_retro_mode(True, persist=False)
         win = self.props.active_window
         if not win:
             win = MozzoNavigatorWindow(self)

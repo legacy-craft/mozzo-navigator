@@ -6,8 +6,6 @@ Non essendo soddisfatto dei browser attualmente disponibili per i PC antichi —
 
 ## Screenshot
 
-> Carica i tuoi screenshot nella root del repository con i nomi `a.png` e `b.png`.
-
 | Aspetto Moderno (GTK3 — Avvio predefinito) | Stile Anni 90 (Attivabile dal menu View) |
 | :---: | :---: |
 | ![Mozzo Navigator — Aspetto Moderno GTK3](a.png) | ![Mozzo Navigator — Stile Anni 90](b.png) |
