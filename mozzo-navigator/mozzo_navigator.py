@@ -84,96 +84,103 @@ UA_FIREFOX_LINUX = (
     "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
 )
 
-DEFAULT_BOOKMARKS = [
-    ("Gemini AI", "https://gemini.google.com/app"),
-    ("ChatGPT", "https://chatgpt.com/"),
-    ("Claude AI", "https://claude.ai/new"),
-    ("DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/"),
-    ("RAM & Traffic", "about:memory"),
-    ("About Mozzo", "about:mozzo"),
+DEFAULT_BOOKMARKS: list[tuple[str, str, str]] = [
+    ("Gemini AI", "https://gemini.google.com/app", ""),
+    ("ChatGPT", "https://chatgpt.com/", ""),
+    ("Claude AI", "https://claude.ai/new", ""),
+    ("DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/", ""),
+    ("RAM & Traffic", "about:memory", ""),
+    ("About Mozzo", "about:mozzo", ""),
 ]
 
 RETRO_ICON_SVGS: dict[str, bytes] = {
     "Back": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<path d="M12 4L3 12l9 8v-5h9V9h-9V4z" fill="#38b858" stroke="#1a3d24" stroke-width="1.4" stroke-linejoin="miter"/>'
-        b'<path d="M11 6.5L5.2 12H11V6.5z" fill="#8ef5a7"/>'
-        b'<path d="M12 10h8v2h-8z" fill="#63db81"/>'
-        b'<path d="M5.5 12L11 17.5V12H5.5z" fill="#1e7d38"/>'
+        b'<path d="M13 5L4 13l9 8v-5h9v-6h-9V5z" fill="#707070" opacity="0.55"/>'
+        b'<path d="M12 4L3 12l9 8v-5h9V9h-9V4z" fill="#2eb852" stroke="#12381c" stroke-width="1.3" stroke-linejoin="miter"/>'
+        b'<path d="M11 6.2L5 12h6V6.2z" fill="#92f7aa"/>'
+        b'<path d="M11.5 9.8H20v2h-8.5z" fill="#6ae088"/>'
+        b'<path d="M5.2 12L11 17.6V12H5.2z" fill="#1b7834"/>'
         b"</svg>"
     ),
     "Forward": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<path d="M12 4l9 8-9 8v-5H3V9h9V4z" fill="#38b858" stroke="#1a3d24" stroke-width="1.4" stroke-linejoin="miter"/>'
-        b'<path d="M13 6.5L18.8 12H13V6.5z" fill="#8ef5a7"/>'
-        b'<path d="M4 10h8v2H4z" fill="#63db81"/>'
-        b'<path d="M18.5 12L13 17.5V12h5.5z" fill="#1e7d38"/>'
+        b'<path d="M13 5l9 8-9 8v-5H4v-6h9V5z" fill="#707070" opacity="0.55"/>'
+        b'<path d="M12 4l9 8-9 8v-5H3V9h9V4z" fill="#2eb852" stroke="#12381c" stroke-width="1.3" stroke-linejoin="miter"/>'
+        b'<path d="M13 6.2L19 12h-6V6.2z" fill="#92f7aa"/>'
+        b'<path d="M4 9.8h8.5v2H4z" fill="#6ae088"/>'
+        b'<path d="M18.8 12L13 17.6V12h5.8z" fill="#1b7834"/>'
         b"</svg>"
     ),
     "Reload": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<path d="M6 3h9l4 4v13H6V3z" fill="#ffffff" stroke="#404040" stroke-width="1.2"/>'
-        b'<path d="M15 3v4h4" fill="#d0d0d0" stroke="#404040" stroke-width="1"/>'
-        b'<path d="M16.5 13.5a4.5 4.5 0 1 1-1.3-3.2" fill="none" stroke="#4b47b8" stroke-width="2.4" stroke-linecap="square"/>'
-        b'<path d="M17.5 7.5l-.2 4-3.8-.8 4-3.2z" fill="#4b47b8" stroke="#1e1b66" stroke-width="0.7"/>'
+        b'<path d="M5.5 3.5h8.5l4 4v13h-12.5v-17z" fill="#ffffff" stroke="#404040" stroke-width="1.2"/>'
+        b'<path d="M14 3.5v4h4" fill="#d8d8d8" stroke="#404040" stroke-width="1"/>'
+        b'<path d="M7.5 10h5M7.5 13h4" stroke="#90a8c8" stroke-width="1.1"/>'
+        b'<path d="M18.2 14.2a4.8 4.8 0 1 1-1.6-3.9" fill="none" stroke="#1a2268" stroke-width="3.4" stroke-linecap="round"/>'
+        b'<path d="M18.2 14.2a4.8 4.8 0 1 1-1.6-3.9" fill="none" stroke="#4452cc" stroke-width="2.0" stroke-linecap="round"/>'
+        b'<path d="M18.8 7.5l-.4 4.3-4.2-.9 4.6-3.4z" fill="#4452cc" stroke="#1a2268" stroke-width="0.9"/>'
         b"</svg>"
     ),
     "Home": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<rect x="15" y="4" width="3" height="5" fill="#9c4a32" stroke="#301810" stroke-width="1"/>'
-        b'<path d="M2 12L12 3l10 9H2z" fill="#b84a32" stroke="#301810" stroke-width="1.2"/>'
-        b'<path d="M12 4.2L4.2 11.2h15.6L12 4.2z" fill="#d8684e"/>'
-        b'<rect x="5" y="12" width="14" height="8.5" fill="#dcdcf0" stroke="#303850" stroke-width="1.2"/>'
-        b'<rect x="7" y="14" width="4" height="3.5" fill="#f7d560" stroke="#404040" stroke-width="0.9"/>'
-        b'<rect x="13" y="14" width="3.5" height="6.5" fill="#6b5038" stroke="#302010" stroke-width="0.9"/>'
-        b'<rect x="2" y="20" width="20" height="2.2" fill="#3a944a"/>'
+        b'<rect x="15.5" y="4.5" width="2.8" height="5" fill="#a84c38" stroke="#381810" stroke-width="1"/>'
+        b'<rect x="5" y="12" width="14" height="8.5" fill="#d2daf6" stroke="#2c3558" stroke-width="1.2"/>'
+        b'<path d="M2 12.2L12 3.2l10 9H2z" fill="#4c5e9e" stroke="#1e284d" stroke-width="1.2"/>'
+        b'<path d="M12 4.4L4.4 11.4h15.2L12 4.4z" fill="#6d82c8"/>'
+        b'<rect x="7" y="13.8" width="4" height="3.6" fill="#ffe066" stroke="#3c4258" stroke-width="0.9"/>'
+        b'<rect x="13" y="14" width="3.5" height="6.5" fill="#80583a" stroke="#302010" stroke-width="0.9"/>'
+        b'<rect x="2" y="20" width="20" height="2.4" fill="#349648" stroke="#1d5c2a" stroke-width="0.6"/>'
         b"</svg>"
     ),
     "Search": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<circle cx="9" cy="10" r="6" fill="#ffdf4d" opacity="0.9"/>'
-        b'<path d="M9 2v2M9 16v2M2 10h2M14 10h2M4 5l1.5 1.5M12.5 13.5L14 15" stroke="#d49300" stroke-width="1.3"/>'
-        b'<circle cx="11" cy="11" r="5.2" fill="#cce8ff" stroke="#1e3c78" stroke-width="1.8"/>'
-        b'<path d="M8.5 9.5a3 3 0 0 1 3-2.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>'
-        b'<path d="M15 15l5.5 5.5" stroke="#404040" stroke-width="3" stroke-linecap="round"/>'
-        b'<path d="M15 15l5.5 5.5" stroke="#8a6030" stroke-width="1.5" stroke-linecap="round"/>'
+        b'<circle cx="8.8" cy="9.5" r="5.5" fill="#ffe14d"/>'
+        b'<path d="M8.8 1.5v2.2M8.8 15.2v2.2M1.2 9.5h2.2M14.2 9.5h2.2M3.2 4l1.8 1.8M12.5 13.2l1.8 1.8M3.2 15l1.8-1.8" stroke="#d99400" stroke-width="1.4" stroke-linecap="round"/>'
+        b'<circle cx="11.5" cy="11.2" r="5.1" fill="#cce9ff" stroke="#1d3c7a" stroke-width="1.8"/>'
+        b'<path d="M9 9.5a2.8 2.8 0 0 1 2.8-2.3" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>'
+        b'<path d="M15.4 15.2l5.4 5.4" stroke="#382410" stroke-width="3.2" stroke-linecap="round"/>'
+        b'<path d="M15.4 15.2l5.4 5.4" stroke="#9e6d38" stroke-width="1.6" stroke-linecap="round"/>'
         b"</svg>"
     ),
     "Mozzo": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<rect x="2" y="3" width="20" height="15" rx="1" fill="#d8d8d8" stroke="#404040" stroke-width="1.3"/>'
-        b'<rect x="4" y="5" width="16" height="11" fill="#0f2537" stroke="#202020" stroke-width="0.8"/>'
-        b'<path d="M12 6.5v6.5M12.5 7l4.2 5.2H12.5z" fill="#ffffff" stroke="#ffffff" stroke-width="0.6"/>'
-        b'<path d="M11.5 7.8L8 12.2h3.5z" fill="#93c5fd"/>'
-        b'<path d="M6.5 13.2h11l-1.5 1.8H8z" fill="#f8fafc"/>'
-        b'<rect x="8" y="18" width="8" height="2" fill="#a0a0a0" stroke="#404040" stroke-width="1"/>'
-        b'<rect x="5" y="20" width="14" height="1.8" fill="#808080"/>'
+        b'<rect x="2.5" y="2.8" width="19" height="14.5" rx="1" fill="#dcd8cc" stroke="#404040" stroke-width="1.2"/>'
+        b'<path d="M3.5 3.8h17" stroke="#ffffff" stroke-width="0.9"/>'
+        b'<rect x="4.5" y="4.8" width="15" height="10.5" fill="#093B42" stroke="#1d2830" stroke-width="0.9"/>'
+        b'<path d="M12 6v6.5M12.4 6.5l4 5h-4z" fill="#ffffff" stroke="#ffffff" stroke-width="0.5"/>'
+        b'<path d="M11.6 7.4L8.2 11.5h3.4z" fill="#7dd3fc"/>'
+        b'<path d="M6.8 12.6h10.4l-1.4 1.6H8.2z" fill="#f8fafc"/>'
+        b'<rect x="8.5" y="17.3" width="7" height="2" fill="#b4b0a4" stroke="#404040" stroke-width="1"/>'
+        b'<rect x="5" y="19.3" width="14" height="2.2" fill="#9a968a" stroke="#404040" stroke-width="0.9"/>'
         b"</svg>"
     ),
     "Print": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<rect x="6" y="3" width="12" height="7" fill="#ffffff" stroke="#404040" stroke-width="1.2"/>'
-        b'<path d="M8 5.5h8M8 7.5h6" stroke="#4b6ea8" stroke-width="1"/>'
-        b'<rect x="2.5" y="9.5" width="19" height="8.5" rx="1" fill="#d6d2c4" stroke="#404040" stroke-width="1.3"/>'
-        b'<rect x="4.5" y="11" width="15" height="2" fill="#8c887c"/>'
-        b'<rect x="6" y="15" width="12" height="5.5" fill="#ffffff" stroke="#404040" stroke-width="1.1"/>'
-        b'<circle cx="17.5" cy="14" r="1" fill="#22a048"/>'
+        b'<rect x="6" y="2.8" width="12" height="7" fill="#ffffff" stroke="#404040" stroke-width="1.2"/>'
+        b'<path d="M8 5.2h8M8 7.2h5.5" stroke="#486ca8" stroke-width="1.1"/>'
+        b'<rect x="2.5" y="9.5" width="19" height="8.5" rx="1" fill="#d8d4c8" stroke="#404040" stroke-width="1.2"/>'
+        b'<path d="M3.5 10.5h17" stroke="#ffffff" stroke-width="0.8"/>'
+        b'<rect x="4.5" y="11.5" width="15" height="2" fill="#888478"/>'
+        b'<rect x="6" y="15.2" width="12" height="5.5" fill="#ffffff" stroke="#404040" stroke-width="1.1"/>'
+        b'<circle cx="17.8" cy="14.2" r="1.1" fill="#24a84a"/>'
         b"</svg>"
     ),
     "Security": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="#505868" stroke-width="2.4"/>'
-        b'<rect x="5" y="10" width="14" height="10.5" rx="1" fill="#f2c438" stroke="#5c4206" stroke-width="1.3"/>'
-        b'<rect x="6.5" y="11.5" width="4" height="7.5" fill="#ffe680"/>'
-        b'<rect x="5" y="14" width="14" height="2.4" fill="#2c5aa0"/>'
-        b'<circle cx="12" cy="15.2" r="1.4" fill="#c82828" stroke="#400000" stroke-width="0.6"/>'
+        b'<path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="#505868" stroke-width="2.6"/>'
+        b'<path d="M8 9.8V7.6a4 4 0 0 1 8 0v2.2" fill="none" stroke="#b8c2d0" stroke-width="1"/>'
+        b'<rect x="5" y="10" width="14" height="10.5" rx="0.8" fill="#f0c030" stroke="#5c4004" stroke-width="1.3"/>'
+        b'<rect x="6.4" y="11.2" width="3.8" height="8" fill="#ffe880"/>'
+        b'<rect x="5" y="13.8" width="14" height="2.6" fill="#2858a8"/>'
+        b'<circle cx="12" cy="15.1" r="1.5" fill="#d02424" stroke="#480000" stroke-width="0.7"/>'
         b"</svg>"
     ),
     "Stop": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-        b'<path d="M8.5 3h7l5.5 5.5v7L15.5 21h-7L3 15.5v-7L8.5 3z" fill="#c92a2a" stroke="#401010" stroke-width="1.4"/>'
-        b'<path d="M9 4.5h6l4.5 4.5v6L15 19.5H9L4.5 15V9L9 4.5z" fill="none" stroke="#ff8a8a" stroke-width="1"/>'
-        b'<rect x="8.5" y="8.5" width="7" height="7" fill="#ffffff" opacity="0.92"/>'
+        b'<path d="M8.5 3h7l5.5 5.5v7L15.5 21h-7L3 15.5v-7L8.5 3z" fill="#d42c2c" stroke="#4a0c0c" stroke-width="1.4"/>'
+        b'<path d="M9 4.4h6l4.6 4.6v6L15 19.6H9L4.4 15V9L9 4.4z" fill="none" stroke="#ff8888" stroke-width="1.1"/>'
+        b'<rect x="8.2" y="8.2" width="7.6" height="7.6" fill="#ffffff"/>'
         b"</svg>"
     ),
     "BookmarksFolder": (
@@ -190,13 +197,66 @@ RETRO_ICON_SVGS: dict[str, bytes] = {
         b'<path d="M5 7h6M5 9.5h6M5 12h4" stroke="#2f6690" stroke-width="1.1"/>'
         b"</svg>"
     ),
+    "Pen": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+        b'<path d="M11.5 2L14 4.5 6 12.5 2.5 13.5 3.5 10 11.5 2z" fill="#2c9e8b" stroke="#144a42" stroke-width="1"/>'
+        b'<path d="M10.5 3l2.5 2.5" stroke="#a6f0e3" stroke-width="1.2"/>'
+        b"</svg>"
+    ),
+    "Channel": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+        b'<rect x="2" y="3" width="12" height="10" rx="1" fill="#88a8d8" stroke="#284068" stroke-width="1.1"/>'
+        b'<path d="M2 6h12" stroke="#284068" stroke-width="1"/>'
+        b'<rect x="4" y="8" width="4" height="3" fill="#ffdf60" stroke="#504010" stroke-width="0.7"/>'
+        b"</svg>"
+    ),
+    "GrippyV": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 24">'
+        b'<rect x="0" y="0" width="10" height="24" fill="#c0c0c0"/>'
+        b'<path d="M2 2h6L5 6z" fill="#1d2b53"/>'
+        b'<rect x="2" y="8" width="1" height="1" fill="#ffffff"/><rect x="3" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="6" y="8" width="1" height="1" fill="#ffffff"/><rect x="7" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="2" y="12" width="1" height="1" fill="#ffffff"/><rect x="3" y="13" width="1" height="1" fill="#808080"/>'
+        b'<rect x="6" y="12" width="1" height="1" fill="#ffffff"/><rect x="7" y="13" width="1" height="1" fill="#808080"/>'
+        b'<rect x="2" y="16" width="1" height="1" fill="#ffffff"/><rect x="3" y="17" width="1" height="1" fill="#808080"/>'
+        b'<rect x="6" y="16" width="1" height="1" fill="#ffffff"/><rect x="7" y="17" width="1" height="1" fill="#808080"/>'
+        b'<rect x="2" y="20" width="1" height="1" fill="#ffffff"/><rect x="3" y="21" width="1" height="1" fill="#808080"/>'
+        b'<rect x="6" y="20" width="1" height="1" fill="#ffffff"/><rect x="7" y="21" width="1" height="1" fill="#808080"/>'
+        b"</svg>"
+    ),
+    "GrippyH": (
+        b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 13">'
+        b'<rect x="0" y="0" width="72" height="13" fill="#c0c0c0"/>'
+        b'<path d="M3 3v7l4-3.5z" fill="#1d2b53"/>'
+        b'<rect x="11" y="3" width="1" height="1" fill="#ffffff"/><rect x="12" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="11" y="8" width="1" height="1" fill="#ffffff"/><rect x="12" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="17" y="3" width="1" height="1" fill="#ffffff"/><rect x="18" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="17" y="8" width="1" height="1" fill="#ffffff"/><rect x="18" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="23" y="3" width="1" height="1" fill="#ffffff"/><rect x="24" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="23" y="8" width="1" height="1" fill="#ffffff"/><rect x="24" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="29" y="3" width="1" height="1" fill="#ffffff"/><rect x="30" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="29" y="8" width="1" height="1" fill="#ffffff"/><rect x="30" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="35" y="3" width="1" height="1" fill="#ffffff"/><rect x="36" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="35" y="8" width="1" height="1" fill="#ffffff"/><rect x="36" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="41" y="3" width="1" height="1" fill="#ffffff"/><rect x="42" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="41" y="8" width="1" height="1" fill="#ffffff"/><rect x="42" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="47" y="3" width="1" height="1" fill="#ffffff"/><rect x="48" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="47" y="8" width="1" height="1" fill="#ffffff"/><rect x="48" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="53" y="3" width="1" height="1" fill="#ffffff"/><rect x="54" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="53" y="8" width="1" height="1" fill="#ffffff"/><rect x="54" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="59" y="3" width="1" height="1" fill="#ffffff"/><rect x="60" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="59" y="8" width="1" height="1" fill="#ffffff"/><rect x="60" y="9" width="1" height="1" fill="#808080"/>'
+        b'<rect x="65" y="3" width="1" height="1" fill="#ffffff"/><rect x="66" y="4" width="1" height="1" fill="#808080"/>'
+        b'<rect x="65" y="8" width="1" height="1" fill="#ffffff"/><rect x="66" y="9" width="1" height="1" fill="#808080"/>'
+        b"</svg>"
+    ),
 }
 
 
-def _svg_to_pixbuf(svg_bytes: bytes, size: int = 20) -> GdkPixbuf.Pixbuf | None:
+def _svg_to_pixbuf(svg_bytes: bytes, width: int = 22, height: int | None = None) -> GdkPixbuf.Pixbuf | None:
     try:
         loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
-        loader.set_size(size, size)
+        loader.set_size(width, height if height is not None else width)
         loader.write(svg_bytes)
         loader.close()
         return loader.get_pixbuf()
@@ -205,17 +265,44 @@ def _svg_to_pixbuf(svg_bytes: bytes, size: int = 20) -> GdkPixbuf.Pixbuf | None:
 
 
 class _BookmarkHTMLParser(HTMLParser):
-    """Parser for Netscape / Firefox / Chromium exported bookmarks HTML files."""
+    """Parser for Netscape / Firefox / Chromium exported bookmarks HTML files with folder hierarchy."""
+
+    _ROOT_WRAPPERS = {
+        "bookmarks",
+        "bookmarks menu",
+        "bookmarks bar",
+        "bookmarks toolbar",
+        "personal toolbar",
+        "personal toolbar folder",
+        "other bookmarks",
+        "mozzo navigator bookmarks",
+    }
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.items: list[tuple[str, str]] = []
+        self.items: list[tuple[str, str, str]] = []
         self._in_a = False
         self._href = ""
         self._text_parts: list[str] = []
+        self._in_h3 = False
+        self._h3_parts: list[str] = []
+        self._pending_folder = ""
+        self._dl_stack: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() == "a":
+        t = tag.lower()
+        if t == "dl":
+            pending = self._pending_folder.strip()
+            self._pending_folder = ""
+            has_active_parent = any(self._dl_stack)
+            if not pending or (not has_active_parent and pending.lower() in self._ROOT_WRAPPERS):
+                self._dl_stack.append("")
+            else:
+                self._dl_stack.append(pending.replace("/", " - "))
+        elif t == "h3":
+            self._in_h3 = True
+            self._h3_parts = []
+        elif t == "a":
             attr_map = {k.lower(): (v or "") for k, v in attrs}
             href = attr_map.get("href", "").strip()
             if href.startswith(("http://", "https://", "about:", "file://")):
@@ -226,13 +313,24 @@ class _BookmarkHTMLParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._in_a:
             self._text_parts.append(data)
+        elif self._in_h3:
+            self._h3_parts.append(data)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "a" and self._in_a:
+        t = tag.lower()
+        if t == "h3" and self._in_h3:
+            self._pending_folder = " ".join("".join(self._h3_parts).split()).strip()
+            self._in_h3 = False
+            self._h3_parts = []
+        elif t == "dl" and self._dl_stack:
+            self._dl_stack.pop()
+            self._pending_folder = ""
+        elif t == "a" and self._in_a:
             title = " ".join("".join(self._text_parts).split()).strip()
             if not title:
                 title = self._href
-            self.items.append((title, self._href))
+            folder = "/".join(part for part in self._dl_stack if part)
+            self.items.append((title, self._href, folder))
             self._in_a = False
             self._href = ""
             self._text_parts = []
@@ -330,8 +428,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         app: Gtk.Application,
         related_view: WebKit2.WebView | None = None,
         load_initial: bool = True,
+        private_mode: bool = False,
     ):
-        super().__init__(application=app, title="Mozzo Navigator")
+        self.private_mode = private_mode
+        super().__init__(
+            application=app,
+            title="[Private] Mozzo Navigator" if private_mode else "Mozzo Navigator",
+        )
         win_w, win_h = 1040, 700
         try:
             display = Gdk.Display.get_default()
@@ -351,8 +454,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             except GLib.Error:
                 pass
 
-        # Runtime state: starts in Modern GTK3 by default
-        self.retro_mode = False
+        # Runtime state: starts in Modern GTK3 by default (or inherits active app theme)
+        app_ref = self.get_application()
+        self.retro_mode = bool(getattr(app_ref, "retro_mode", False))
         self.adblock_enabled = True
         self.images_enabled = True
         self.webgl_enabled = False
@@ -360,22 +464,28 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.block_third_party_cookies = False
         self.is_loading = False
         self._loading_internal = False
+        self._syncing_retro_menu = False
+        self.session_history: list[tuple[str, str]] = []
         self.nav_icon_widgets: list[tuple[Gtk.Image, str, str]] = []
+        self.grippy_v_widgets: list[Gtk.Button] = []
+        self.grippy_h_widgets: list[tuple[Gtk.Button, str]] = []
+        self.personal_icon_widgets: list[tuple[Gtk.Image, str]] = []
 
         self._ensure_data_dir()
         self.settings = self._load_settings()
         self.home_url = self._normalize_bookmark_url(str(self.settings.get("home_url", "about:mozzo")))
         self.current_uri = self.home_url if load_initial else ""
 
-        self.base_css_provider = Gtk.CssProvider()
-        self.base_css_provider.load_from_data(MODERN_GTK_CSS)
-        screen = Gdk.Screen.get_default()
-        if screen is not None:
-            Gtk.StyleContext.add_provider_for_screen(
-                screen, self.base_css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-            )
+        if app_ref is not None and not getattr(app_ref, "_base_css_loaded", False):
+            base_css = Gtk.CssProvider()
+            base_css.load_from_data(MODERN_GTK_CSS)
+            screen = Gdk.Screen.get_default()
+            if screen is not None:
+                Gtk.StyleContext.add_provider_for_screen(
+                    screen, base_css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+                )
+            app_ref._base_css_loaded = True
 
-        self.css_provider = Gtk.CssProvider()
         self.content_filter = None
 
         self.bookmarks = self._load_bookmarks()
@@ -400,8 +510,6 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if load_initial:
             self.open_uri(self.home_url)
 
-        GLib.timeout_add_seconds(120, self._periodic_gc)
-
     def _ensure_data_dir(self) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         try:
@@ -411,14 +519,24 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
     def _build_web_context(self) -> WebKit2.WebContext:
         ctx = None
-        try:
-            data_mgr = WebKit2.WebsiteDataManager(
-                base_data_directory=str(DATA_DIR / "data"),
-                base_cache_directory=str(DATA_DIR / "cache"),
-            )
-            ctx = WebKit2.WebContext.new_with_website_data_manager(data_mgr)
-        except (TypeError, ValueError, GLib.Error):
-            ctx = WebKit2.WebContext.get_default()
+        if self.private_mode:
+            try:
+                ctx = WebKit2.WebContext.new_ephemeral()
+            except Exception:
+                try:
+                    data_mgr = WebKit2.WebsiteDataManager(is_ephemeral=True)
+                    ctx = WebKit2.WebContext.new_with_website_data_manager(data_mgr)
+                except Exception:
+                    ctx = WebKit2.WebContext.get_default()
+        else:
+            try:
+                data_mgr = WebKit2.WebsiteDataManager(
+                    base_data_directory=str(DATA_DIR / "data"),
+                    base_cache_directory=str(DATA_DIR / "cache"),
+                )
+                ctx = WebKit2.WebContext.new_with_website_data_manager(data_mgr)
+            except (TypeError, ValueError, GLib.Error):
+                ctx = WebKit2.WebContext.get_default()
 
         ctx.set_process_model(WebKit2.ProcessModel.SHARED_SECONDARY_PROCESS)
         ctx.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER)
@@ -453,10 +571,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if cookies is not None:
             self.cookie_manager = cookies
             try:
-                cookies.set_persistent_storage(
-                    str(DATA_DIR / "cookies.sqlite"),
-                    WebKit2.CookiePersistentStorage.SQLITE,
-                )
+                if not self.private_mode:
+                    cookies.set_persistent_storage(
+                        str(DATA_DIR / "cookies.sqlite"),
+                        WebKit2.CookiePersistentStorage.SQLITE,
+                    )
                 cookies.set_accept_policy(
                     WebKit2.CookieAcceptPolicy.NO_THIRD_PARTY
                     if self.block_third_party_cookies
@@ -692,6 +811,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         self.show_all()
         self._apply_theme_icons()
+        self._refresh_status_badge()
         self.dock_row.hide()
         for chip in self.dock_chips.values():
             chip.hide()
@@ -701,7 +821,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         accel = Gtk.AccelGroup()
         self.add_accel_group(accel)
         # File
-        self._bind_accel(accel, "<Control>n", lambda *_: MozzoNavigatorWindow(self.get_application()))
+        self._bind_accel(accel, "<Control><Shift>n", lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=True))
+        self._bind_accel(accel, "<Control>n", lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=False))
         self._bind_accel(accel, "<Control>o", lambda *_: self._focus_location())
         self._bind_accel(accel, "<Control>l", lambda *_: self._focus_location())
         self._bind_accel(accel, "<Control>s", self._on_save_as)
@@ -768,19 +889,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     def _apply_theme_icons(self) -> None:
         for img, retro_key, sym_name in self.nav_icon_widgets:
             if self.retro_mode and retro_key in RETRO_ICON_SVGS:
-                pb = _svg_to_pixbuf(RETRO_ICON_SVGS[retro_key], 20)
+                pb = _svg_to_pixbuf(RETRO_ICON_SVGS[retro_key], 22, 22)
                 if pb is not None:
                     img.set_from_pixbuf(pb)
                     continue
             img.set_from_icon_name(sym_name, Gtk.IconSize.SMALL_TOOLBAR)
 
         if self.retro_mode:
-            bm_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["BookmarksFolder"], 16)
+            bm_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["BookmarksFolder"], 16, 16)
             if bm_pb is not None:
                 self.bm_icon_img.set_from_pixbuf(bm_pb)
             else:
                 self.bm_icon_img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
-            loc_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["LocationPage"], 14)
+            loc_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["LocationPage"], 14, 14)
             if loc_pb is not None:
                 self.loc_icon_img.set_from_pixbuf(loc_pb)
                 self.loc_icon_img.show()
@@ -790,20 +911,66 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.bm_icon_img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
             self.loc_icon_img.hide()
 
+        self._apply_grippy_styles()
+        self._apply_personal_icons()
+
+    def _apply_grippy_styles(self) -> None:
+        v_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["GrippyV"], 10, 24) if self.retro_mode else None
+        for btn in self.grippy_v_widgets:
+            for ch in list(btn.get_children()):
+                btn.remove(ch)
+            if v_pb is not None:
+                img = Gtk.Image.new_from_pixbuf(v_pb)
+                img.show()
+                btn.add(img)
+            else:
+                lbl = Gtk.Label(label="▾")
+                lbl.show()
+                btn.add(lbl)
+
+        h_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["GrippyH"], 72, 13) if self.retro_mode else None
+        for btn, short_label in self.grippy_h_widgets:
+            for ch in list(btn.get_children()):
+                btn.remove(ch)
+            if h_pb is not None:
+                img = Gtk.Image.new_from_pixbuf(h_pb)
+                img.show()
+                btn.add(img)
+            else:
+                lbl = Gtk.Label(label=f"▸ {short_label}")
+                lbl.show()
+                btn.add(lbl)
+
+    def _apply_personal_icons(self) -> None:
+        for img, key in self.personal_icon_widgets:
+            if self.retro_mode and key in RETRO_ICON_SVGS:
+                pb = _svg_to_pixbuf(RETRO_ICON_SVGS[key], 14, 14)
+                if pb is not None:
+                    img.set_from_pixbuf(pb)
+                    img.show()
+                    continue
+            if key == "BookmarksFolder":
+                img.set_from_icon_name("folder-symbolic", Gtk.IconSize.MENU)
+                img.show()
+            else:
+                img.hide()
+
     def _make_v_grippy(self, key: str, tooltip: str) -> Gtk.Button:
-        btn = Gtk.Button(label="▾")
+        btn = Gtk.Button()
         btn.set_relief(Gtk.ReliefStyle.NONE)
         btn.set_tooltip_text(f"Collapse {tooltip}")
         btn.get_style_context().add_class("mozzo-grippy-v")
         btn.connect("clicked", lambda *_: self._set_bar_visible(key, False))
+        self.grippy_v_widgets.append(btn)
         return btn
 
     def _make_h_chip(self, key: str, short_label: str) -> Gtk.Button:
-        btn = Gtk.Button(label=f"▸ {short_label}")
+        btn = Gtk.Button()
         btn.set_relief(Gtk.ReliefStyle.NONE)
         btn.set_tooltip_text(f"Expand {short_label}")
         btn.get_style_context().add_class("mozzo-grippy-h")
         btn.connect("clicked", lambda *_: self._set_bar_visible(key, True))
+        self.grippy_h_widgets.append((btn, short_label))
         return btn
 
     def _set_bar_visible(self, key: str, visible: bool) -> None:
@@ -836,7 +1003,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         # File
         file_m = Gtk.Menu()
-        self._add_mi(file_m, "New Navigator Window (Ctrl+N)", lambda *_: MozzoNavigatorWindow(self.get_application()))
+        self._add_mi(file_m, "New Navigator Window (Ctrl+N)", lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=False))
+        self._add_mi(file_m, "New Private Window (Ctrl+Shift+N)", lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=True))
         self._add_mi(file_m, "Open Page... (Ctrl+O / Ctrl+L)", lambda *_: self._focus_location())
         self._add_mi(file_m, "Save As... (Ctrl+S)", self._on_save_as)
         self._add_mi(file_m, "Print... (Ctrl+P)", self._on_print)
@@ -855,6 +1023,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         edit_m.append(Gtk.SeparatorMenuItem())
         self._add_mi(edit_m, "Set Custom Home Page...", self._on_set_home_dialog)
         self._add_mi(edit_m, "Clear Cache (Free RAM)", self._on_clear_cache)
+        self._add_mi(edit_m, "Clear Cookies & Site Data...", self._on_clear_site_data)
         self._add_mi(edit_m, "Memory & Traffic Info", lambda *_: self.open_uri("about:memory"))
         mb.append(self._wrap_menu("Edit", edit_m))
 
@@ -864,7 +1033,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.mi_show_loc = self._add_check(view_m, "Location Toolbar", True, lambda w: self._set_bar_visible("location", w.get_active()))
         self.mi_show_pers = self._add_check(view_m, "Personal Toolbar", True, lambda w: self._set_bar_visible("personal", w.get_active()))
         view_m.append(Gtk.SeparatorMenuItem())
-        self._add_check(view_m, "Classic 90s Navigator CSS", False, self._on_toggle_retro)
+        self.mi_retro = self._add_check(view_m, "Classic 90s Navigator CSS", self.retro_mode, self._on_toggle_retro)
         self._add_mi(view_m, "Increase Font (Ctrl++)", lambda *_: self._zoom_delta(0.1))
         self._add_mi(view_m, "Decrease Font (Ctrl+-)", lambda *_: self._zoom_delta(-0.1))
         self._add_mi(view_m, "Normal Font Size (Ctrl+0)", lambda *_: self.webview.set_zoom_level(1.0))
@@ -882,20 +1051,43 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._add_check(view_m, "User-Agent: Firefox 136 Linux", True, self._on_toggle_ua)
         mb.append(self._wrap_menu("View", view_m))
 
-        # Go
-        go_m = Gtk.Menu()
-        self._add_mi(go_m, "Back (Alt+Left)", lambda *_: self.webview.go_back())
-        self._add_mi(go_m, "Forward (Alt+Right)", lambda *_: self.webview.go_forward())
-        self._add_mi(go_m, "Home (Alt+Home)", lambda *_: self.open_uri(self.home_url))
-        go_m.append(Gtk.SeparatorMenuItem())
-        self._add_mi(go_m, "Memory & Traffic (about:memory)", lambda *_: self.open_uri("about:memory"))
-        mb.append(self._wrap_menu("Go", go_m))
+        # Go (dynamic in-RAM session history)
+        self.go_menu = Gtk.Menu()
+        self._rebuild_go_menu()
+        mb.append(self._wrap_menu("Go", self.go_menu))
 
         # Communicator
         self.comm_menu = Gtk.Menu()
         mb.append(self._wrap_menu("Communicator", self.comm_menu))
 
         return mb
+
+    def _rebuild_go_menu(self) -> None:
+        for child in list(self.go_menu.get_children()):
+            self.go_menu.remove(child)
+        self._add_mi(self.go_menu, "Back (Alt+Left)", lambda *_: self.webview.go_back())
+        self._add_mi(self.go_menu, "Forward (Alt+Right)", lambda *_: self.webview.go_forward())
+        self._add_mi(self.go_menu, "Home (Alt+Home)", lambda *_: self.open_uri(self.home_url))
+        self.go_menu.append(Gtk.SeparatorMenuItem())
+        self._add_mi(self.go_menu, "Memory & Traffic (about:memory)", lambda *_: self.open_uri("about:memory"))
+        if self.session_history:
+            self.go_menu.append(Gtk.SeparatorMenuItem())
+            hdr = Gtk.MenuItem(label="Session History (RAM only)")
+            hdr.set_sensitive(False)
+            self.go_menu.append(hdr)
+            for title, uri in self.session_history:
+                display = title or uri
+                if len(display) > 46:
+                    display = f"{display[:43]}..."
+                self._add_mi(self.go_menu, display, lambda _w, u=uri: self.open_uri(u))
+            self.go_menu.append(Gtk.SeparatorMenuItem())
+            self._add_mi(self.go_menu, "Clear Session History", self._on_clear_session_history)
+        self.go_menu.show_all()
+
+    def _on_clear_session_history(self, *_) -> None:
+        self.session_history.clear()
+        self._rebuild_go_menu()
+        self.status_label.set_text("Session history cleared.")
 
     def _build_help_menubar(self) -> Gtk.MenuBar:
         mb = Gtk.MenuBar()
@@ -927,15 +1119,21 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         return item
 
     def _on_toggle_retro(self, widget: Gtk.CheckMenuItem) -> None:
-        self.retro_mode = widget.get_active()
-        screen = Gdk.Screen.get_default()
-        if self.retro_mode and CSS_FILE.exists():
-            self.css_provider.load_from_path(str(CSS_FILE))
-            Gtk.StyleContext.add_provider_for_screen(
-                screen, self.css_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
-            )
-        else:
-            Gtk.StyleContext.remove_provider_for_screen(screen, self.css_provider)
+        if self._syncing_retro_menu:
+            return
+        active = widget.get_active()
+        app_ref = self.get_application()
+        if app_ref is not None and hasattr(app_ref, "set_retro_mode"):
+            app_ref.set_retro_mode(active)
+            return
+        self._apply_retro_state(active)
+
+    def _apply_retro_state(self, active: bool) -> None:
+        self.retro_mode = active
+        if hasattr(self, "mi_retro") and self.mi_retro.get_active() != active:
+            self._syncing_retro_menu = True
+            self.mi_retro.set_active(active)
+            self._syncing_retro_menu = False
         self._apply_theme_icons()
         self._refresh_status_badge()
         if self.current_uri == "about:mozzo":
@@ -999,7 +1197,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         theme = "90s CSS" if self.retro_mode else "GTK3"
         adb = "Adblock ON" if self.adblock_enabled else "Adblock OFF"
         img = "Img ON" if self.images_enabled else "NoImg"
-        self.mode_badge.set_text(f"{theme} · {adb} · {img} · LowRAM")
+        mode = "Private" if self.private_mode else "LowRAM"
+        self.mode_badge.set_text(f"{theme} · {adb} · {img} · {mode}")
 
     def _focus_location(self) -> None:
         self._set_bar_visible("location", True)
@@ -1136,16 +1335,30 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
             self.status_label.set_text(f"Home page set to: {self.home_url}")
 
-    def _load_bookmarks(self) -> list[tuple[str, str]]:
+    @staticmethod
+    def _normalize_folder(raw: str) -> str:
+        parts = [p.strip() for p in raw.split("/") if p.strip()]
+        return "/".join(parts)
+
+    def _existing_folders(self) -> list[str]:
+        seen: list[str] = []
+        for _lbl, _uri, folder in self.bookmarks:
+            if folder and folder not in seen:
+                seen.append(folder)
+        return seen
+
+    def _load_bookmarks(self) -> list[tuple[str, str, str]]:
         if BOOKMARKS_FILE.exists():
             try:
                 raw = json.loads(BOOKMARKS_FILE.read_text(encoding="utf-8"))
-                items: list[tuple[str, str]] = []
+                items: list[tuple[str, str, str]] = []
                 for entry in raw:
                     if isinstance(entry, dict) and entry.get("label") and entry.get("url"):
-                        items.append((str(entry["label"]), str(entry["url"])))
-                    elif isinstance(entry, (list, tuple)) and len(entry) == 2:
-                        items.append((str(entry[0]), str(entry[1])))
+                        folder = self._normalize_folder(str(entry.get("folder", "")))
+                        items.append((str(entry["label"]), str(entry["url"]), folder))
+                    elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+                        folder = self._normalize_folder(str(entry[2])) if len(entry) >= 3 else ""
+                        items.append((str(entry[0]), str(entry[1]), folder))
                 if items:
                     return items
             except Exception:
@@ -1154,7 +1367,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
     def _save_bookmarks(self) -> None:
         try:
-            payload = [{"label": lbl, "url": uri} for lbl, uri in self.bookmarks]
+            payload = []
+            for lbl, uri, folder in self.bookmarks:
+                row: dict[str, str] = {"label": lbl, "url": uri}
+                if folder:
+                    row["folder"] = folder
+                payload.append(row)
             BOOKMARKS_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         except OSError:
             pass
@@ -1170,6 +1388,46 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             return f"https://{text}"
         return text
 
+    def _populate_bookmark_menu(self, menu: Gtk.Menu, items: list[tuple[str, str, str]], strip_prefix: str = "") -> None:
+        submenus: dict[tuple[str, ...], Gtk.Menu] = {}
+        root_items: list[tuple[str, str]] = []
+        folder_items: list[tuple[str, str, tuple[str, ...]]] = []
+
+        for lbl, uri, folder in items:
+            rel = folder
+            if strip_prefix:
+                if rel == strip_prefix:
+                    rel = ""
+                elif rel.startswith(f"{strip_prefix}/"):
+                    rel = rel[len(strip_prefix) + 1:]
+                else:
+                    continue
+            parts = tuple(p.strip() for p in rel.split("/") if p.strip())
+            if not parts:
+                root_items.append((lbl, uri))
+            else:
+                folder_items.append((lbl, uri, parts))
+
+        for lbl, uri in root_items:
+            self._add_mi(menu, lbl, lambda _w, u=uri: self.open_uri(u))
+
+        if root_items and folder_items:
+            menu.append(Gtk.SeparatorMenuItem())
+
+        for lbl, uri, parts in folder_items:
+            target = menu
+            prefix: tuple[str, ...] = ()
+            for part in parts:
+                prefix = (*prefix, part)
+                if prefix not in submenus:
+                    sub = Gtk.Menu()
+                    item = Gtk.MenuItem(label=part)
+                    item.set_submenu(sub)
+                    target.append(item)
+                    submenus[prefix] = sub
+                target = submenus[prefix]
+            self._add_mi(target, lbl, lambda _w, u=uri: self.open_uri(u))
+
     def _rebuild_bookmarks_ui(self) -> None:
         # 1. Personal toolbar buttons (inside horizontal ScrolledWindow so long lists never widen window)
         for child in list(self.personal_bar.get_children()):
@@ -1184,23 +1442,56 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if hasattr(links_sw, "set_propagate_natural_width"):
             links_sw.set_propagate_natural_width(False)
 
+        self.personal_icon_widgets = []
         links_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        for idx, (label, uri) in enumerate(self.bookmarks):
+        seen_top_folders: list[str] = []
+
+        for idx, (label, uri, folder) in enumerate(self.bookmarks):
+            if folder:
+                top_folder = folder.split("/", 1)[0]
+                if top_folder not in seen_top_folders:
+                    seen_top_folders.append(top_folder)
+                continue
             short_lbl = label if len(label) <= 22 else f"{label[:19]}..."
-            btn = Gtk.Button(label=short_lbl)
+            btn = Gtk.Button()
             btn.set_relief(Gtk.ReliefStyle.NONE)
             btn.set_tooltip_text(f"{uri} (Right-click to remove)")
             btn.get_style_context().add_class("mozzo-toolbtn")
+            btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+            icon_key = "Channel" if uri.startswith("about:") else "Pen"
+            icon_img = Gtk.Image()
+            self.personal_icon_widgets.append((icon_img, icon_key))
+            btn_box.pack_start(icon_img, False, False, 0)
+            btn_box.pack_start(Gtk.Label(label=short_lbl), False, False, 0)
+            btn.add(btn_box)
             btn.connect("clicked", lambda _w, u=uri: self.open_uri(u))
             btn.connect("button-press-event", self._on_shortcut_button_press, idx, label, uri)
             links_box.pack_start(btn, False, False, 0)
+
+        for top_folder in seen_top_folders:
+            short_f = top_folder if len(top_folder) <= 20 else f"{top_folder[:17]}..."
+            fbtn = Gtk.MenuButton()
+            fbtn.set_relief(Gtk.ReliefStyle.NONE)
+            fbtn.set_tooltip_text(f"Folder: {top_folder}")
+            fbtn.get_style_context().add_class("mozzo-toolbtn")
+            fbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+            f_img = Gtk.Image()
+            self.personal_icon_widgets.append((f_img, "BookmarksFolder"))
+            fbox.pack_start(f_img, False, False, 0)
+            fbox.pack_start(Gtk.Label(label=short_f), False, False, 0)
+            fbtn.add(fbox)
+            fmenu = Gtk.Menu()
+            self._populate_bookmark_menu(fmenu, self.bookmarks, strip_prefix=top_folder)
+            fmenu.show_all()
+            fbtn.set_popup(fmenu)
+            links_box.pack_start(fbtn, False, False, 0)
 
         links_sw.add(links_box)
         self.personal_bar.pack_start(links_sw, True, True, 0)
 
         manage_btn = Gtk.Button(label="Edit...")
         manage_btn.set_relief(Gtk.ReliefStyle.NONE)
-        manage_btn.set_tooltip_text("Manage Shortcuts (Add / Delete / Import / Export)")
+        manage_btn.set_tooltip_text("Manage Shortcuts & Folders (Add / Edit / Delete / Import / Export)")
         manage_btn.get_style_context().add_class("mozzo-toolbtn")
         manage_btn.connect("clicked", self._on_manage_bookmarks_dialog)
         self.personal_bar.pack_end(manage_btn, False, False, 0)
@@ -1212,15 +1503,15 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         add_btn.connect("clicked", self._on_add_bookmark_dialog)
         self.personal_bar.pack_end(add_btn, False, False, 0)
         self.personal_bar.show_all()
+        self._apply_personal_icons()
 
-        # 2. Bookmarks dropdown menu
+        # 2. Bookmarks dropdown menu (root links + folder submenus)
         for child in list(self.bm_menu.get_children()):
             self.bm_menu.remove(child)
-        for label, uri in self.bookmarks:
-            self._add_mi(self.bm_menu, label, lambda _w, u=uri: self.open_uri(u))
+        self._populate_bookmark_menu(self.bm_menu, self.bookmarks)
         self.bm_menu.append(Gtk.SeparatorMenuItem())
         self._add_mi(self.bm_menu, "Add Current Page... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.bm_menu, "Manage Shortcuts... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.bm_menu, "Manage Shortcuts & Folders... (Ctrl+B)", self._on_manage_bookmarks_dialog)
         self._add_mi(self.bm_menu, "Import Bookmarks (HTML)...", self._on_import_bookmarks)
         self._add_mi(self.bm_menu, "Export Bookmarks (HTML)...", self._on_export_bookmarks)
         self.bm_menu.show_all()
@@ -1229,12 +1520,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         for child in list(self.comm_menu.get_children()):
             self.comm_menu.remove(child)
         self._add_mi(self.comm_menu, "Add Shortcut... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.comm_menu, "Manage Shortcuts... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.comm_menu, "Manage Shortcuts & Folders... (Ctrl+B)", self._on_manage_bookmarks_dialog)
         self._add_mi(self.comm_menu, "Import Bookmarks (Firefox/Chrome HTML)...", self._on_import_bookmarks)
         self._add_mi(self.comm_menu, "Export Bookmarks (Firefox/Chrome HTML)...", self._on_export_bookmarks)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
-        for label, uri in self.bookmarks:
-            self._add_mi(self.comm_menu, label, lambda _w, u=uri: self.open_uri(u))
+        self._populate_bookmark_menu(self.comm_menu, self.bookmarks)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
         self._add_mi(self.comm_menu, "Security & Cert Info (Ctrl+Shift+I)", self._on_page_info)
         self.comm_menu.show_all()
@@ -1246,22 +1536,40 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._add_mi(menu, f"Open {label}", lambda *_: self.open_uri(uri))
         self._add_mi(menu, f"Remove \"{label}\"", lambda *_: self._remove_bookmark_at(idx))
         menu.append(Gtk.SeparatorMenuItem())
-        self._add_mi(menu, "Manage Shortcuts...", self._on_manage_bookmarks_dialog)
+        self._add_mi(menu, "Manage Shortcuts & Folders...", self._on_manage_bookmarks_dialog)
         menu.show_all()
         menu.popup_at_pointer(event)
         return True
 
     def _remove_bookmark_at(self, idx: int) -> None:
         if 0 <= idx < len(self.bookmarks):
-            removed_label, _ = self.bookmarks.pop(idx)
+            removed_label, _uri, _folder = self.bookmarks.pop(idx)
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
             self.status_label.set_text(f"Shortcut removed: {removed_label}")
 
+    @staticmethod
+    def _combo_entry_text(combo: Gtk.ComboBoxText) -> str:
+        child = combo.get_child()
+        if isinstance(child, Gtk.Entry):
+            return child.get_text()
+        return combo.get_active_text() or ""
+
+    def _make_folder_combo(self, initial: str = "") -> Gtk.ComboBoxText:
+        combo = Gtk.ComboBoxText.new_with_entry()
+        combo.append_text("")
+        for f in self._existing_folders():
+            combo.append_text(f)
+        entry = combo.get_child()
+        if isinstance(entry, Gtk.Entry):
+            entry.set_placeholder_text("Toolbar root (leave blank) or Folder / Subfolder")
+            entry.set_text(initial)
+        return combo
+
     def _on_add_bookmark_dialog(self, *_) -> None:
         dlg = Gtk.Dialog(title="Add Shortcut", transient_for=self, flags=0)
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, "Add", Gtk.ResponseType.OK)
-        dlg.set_default_size(400, 140)
+        dlg.set_default_size(430, 175)
         box = dlg.get_content_area()
         box.set_spacing(8)
         box.set_border_width(12)
@@ -1282,23 +1590,74 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         url_entry.set_hexpand(True)
         grid.attach(url_entry, 1, 1, 1, 1)
 
+        grid.attach(Gtk.Label(label="Folder:", xalign=0), 0, 2, 1, 1)
+        folder_combo = self._make_folder_combo("")
+        folder_combo.set_hexpand(True)
+        grid.attach(folder_combo, 1, 2, 1, 1)
+
         box.add(grid)
         dlg.show_all()
         resp = dlg.run()
         label = name_entry.get_text().strip()
         uri = self._normalize_bookmark_url(url_entry.get_text())
+        folder = self._normalize_folder(self._combo_entry_text(folder_combo))
         dlg.destroy()
 
         if resp == Gtk.ResponseType.OK and label and uri:
-            self.bookmarks.append((label, uri))
+            self.bookmarks.append((label, uri, folder))
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
-            self.status_label.set_text(f"Shortcut added: {label}")
+            target_msg = f"{label} ({folder})" if folder else label
+            self.status_label.set_text(f"Shortcut added: {target_msg}")
+
+    def _edit_bookmark_dialog(self, parent: Gtk.Window, idx: int) -> bool:
+        if not (0 <= idx < len(self.bookmarks)):
+            return False
+        cur_lbl, cur_uri, cur_folder = self.bookmarks[idx]
+        dlg = Gtk.Dialog(title="Edit Shortcut", transient_for=parent, flags=0)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
+        dlg.set_default_size(430, 175)
+        box = dlg.get_content_area()
+        box.set_spacing(8)
+        box.set_border_width(12)
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8)
+        grid.attach(Gtk.Label(label="Name:", xalign=0), 0, 0, 1, 1)
+        name_entry = Gtk.Entry()
+        name_entry.set_text(cur_lbl)
+        name_entry.set_hexpand(True)
+        grid.attach(name_entry, 1, 0, 1, 1)
+
+        grid.attach(Gtk.Label(label="URL:", xalign=0), 0, 1, 1, 1)
+        url_entry = Gtk.Entry()
+        url_entry.set_text(cur_uri)
+        url_entry.set_hexpand(True)
+        grid.attach(url_entry, 1, 1, 1, 1)
+
+        grid.attach(Gtk.Label(label="Folder:", xalign=0), 0, 2, 1, 1)
+        folder_combo = self._make_folder_combo(cur_folder)
+        folder_combo.set_hexpand(True)
+        grid.attach(folder_combo, 1, 2, 1, 1)
+
+        box.add(grid)
+        dlg.show_all()
+        resp = dlg.run()
+        new_lbl = name_entry.get_text().strip()
+        new_uri = self._normalize_bookmark_url(url_entry.get_text())
+        new_folder = self._normalize_folder(self._combo_entry_text(folder_combo))
+        dlg.destroy()
+
+        if resp == Gtk.ResponseType.OK and new_lbl and new_uri:
+            self.bookmarks[idx] = (new_lbl, new_uri, new_folder)
+            self._save_bookmarks()
+            self._rebuild_bookmarks_ui()
+            return True
+        return False
 
     def _on_manage_bookmarks_dialog(self, *_) -> None:
-        dlg = Gtk.Dialog(title="Manage Shortcuts", transient_for=self, flags=0)
+        dlg = Gtk.Dialog(title="Manage Shortcuts & Folders", transient_for=self, flags=0)
         dlg.add_buttons("Reset Defaults", Gtk.ResponseType.APPLY, "Close", Gtk.ResponseType.CLOSE)
-        dlg.set_default_size(480, 360)
+        dlg.set_default_size(560, 390)
 
         area = dlg.get_content_area()
         area.set_spacing(8)
@@ -1311,27 +1670,53 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         sw.add(listbox)
         area.add(sw)
 
+        def refresh_folder_choices() -> None:
+            cur_text = self._combo_entry_text(new_folder)
+            new_folder.remove_all()
+            new_folder.append_text("")
+            for f in self._existing_folders():
+                new_folder.append_text(f)
+            entry = new_folder.get_child()
+            if isinstance(entry, Gtk.Entry):
+                entry.set_text(cur_text)
+
         def populate_rows() -> None:
             for child in list(listbox.get_children()):
                 listbox.remove(child)
-            for idx, (lbl, uri) in enumerate(self.bookmarks):
-                row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            for idx, (lbl, uri, folder) in enumerate(self.bookmarks):
+                row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
                 row_box.set_border_width(4)
                 txt = Gtk.Label(xalign=0)
-                txt.set_markup(f"<b>{GLib.markup_escape_text(lbl)}</b>  <small>{GLib.markup_escape_text(uri)}</small>")
+                folder_tag = f"<i>[{GLib.markup_escape_text(folder)}]</i>  " if folder else ""
+                txt.set_markup(
+                    f"{folder_tag}<b>{GLib.markup_escape_text(lbl)}</b>  <small>{GLib.markup_escape_text(uri)}</small>"
+                )
                 txt.set_ellipsize(3)  # Pango.EllipsizeMode.END
                 row_box.pack_start(txt, True, True, 0)
                 del_btn = Gtk.Button(label="Delete")
                 del_btn.connect("clicked", lambda _w, i=idx: on_delete(i))
+                edit_btn = Gtk.Button(label="Edit")
+                edit_btn.connect("clicked", lambda _w, i=idx: on_edit(i))
                 row_box.pack_end(del_btn, False, False, 0)
+                row_box.pack_end(edit_btn, False, False, 0)
                 listbox.add(row_box)
             listbox.show_all()
+            refresh_folder_choices()
+
+        def on_edit(idx: int) -> None:
+            if self._edit_bookmark_dialog(dlg, idx):
+                populate_rows()
 
         def on_delete(idx: int) -> None:
             self._remove_bookmark_at(idx)
             populate_rows()
 
         add_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        new_folder = Gtk.ComboBoxText.new_with_entry()
+        f_entry = new_folder.get_child()
+        if isinstance(f_entry, Gtk.Entry):
+            f_entry.set_placeholder_text("Folder (opt.)")
+            f_entry.set_width_chars(12)
         new_name = Gtk.Entry()
         new_name.set_placeholder_text("Shortcut name")
         new_url = Gtk.Entry()
@@ -1345,7 +1730,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             if not lbl or not raw_u:
                 return
             uri = self._normalize_bookmark_url(raw_u)
-            self.bookmarks.append((lbl, uri))
+            folder = self._normalize_folder(self._combo_entry_text(new_folder))
+            self.bookmarks.append((lbl, uri, folder))
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
             new_name.set_text("")
@@ -1353,6 +1739,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             populate_rows()
 
         add_btn.connect("clicked", on_add)
+        add_row.pack_start(new_folder, False, False, 0)
         add_row.pack_start(new_name, False, False, 0)
         add_row.pack_start(new_url, True, True, 0)
         add_row.pack_start(add_btn, False, False, 0)
@@ -1406,13 +1793,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.status_label.set_text(f"Import failed: {exc}")
             return
 
-        existing_urls = {uri for _lbl, uri in self.bookmarks}
+        existing_keys = {(uri, folder) for _lbl, uri, folder in self.bookmarks}
         added = 0
-        for lbl, uri in parser.items:
+        for lbl, uri, folder in parser.items:
             norm = self._normalize_bookmark_url(uri)
-            if norm not in existing_urls:
-                self.bookmarks.append((lbl, norm))
-                existing_urls.add(norm)
+            norm_folder = self._normalize_folder(folder)
+            if (norm, norm_folder) not in existing_keys:
+                self.bookmarks.append((lbl, norm, norm_folder))
+                existing_keys.add((norm, norm_folder))
                 added += 1
         if added > 0:
             self._save_bookmarks()
@@ -1438,6 +1826,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if resp != Gtk.ResponseType.OK or not filename:
             return
 
+        tree: dict[str, object] = {"links": [], "subs": {}}
+        for lbl, uri, folder in self.bookmarks:
+            node = tree
+            for part in [p.strip() for p in folder.split("/") if p.strip()]:
+                subs = node["subs"]  # type: ignore[index]
+                assert isinstance(subs, dict)
+                if part not in subs:
+                    subs[part] = {"links": [], "subs": {}}
+                node = subs[part]
+            links = node["links"]  # type: ignore[index]
+            assert isinstance(links, list)
+            links.append((lbl, uri))
+
         lines = [
             "<!DOCTYPE NETSCAPE-Bookmark-file-1>",
             "<!-- This is an automatically generated file. Compatible with Firefox and Chromium. -->",
@@ -1448,10 +1849,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             "    <DT><H3>Mozzo Navigator Bookmarks</H3>",
             "    <DL><p>",
         ]
-        for lbl, uri in self.bookmarks:
-            esc_uri = html.escape(uri, quote=True)
-            esc_lbl = html.escape(lbl)
-            lines.append(f'        <DT><A HREF="{esc_uri}">{esc_lbl}</A>')
+
+        def emit_node(node_obj: dict[str, object], indent: str) -> None:
+            for lbl, uri in node_obj["links"]:  # type: ignore[index]
+                esc_uri = html.escape(uri, quote=True)
+                esc_lbl = html.escape(lbl)
+                lines.append(f'{indent}<DT><A HREF="{esc_uri}">{esc_lbl}</A>')
+            for sub_name, sub_node in node_obj["subs"].items():  # type: ignore[index]
+                lines.append(f"{indent}<DT><H3>{html.escape(sub_name)}</H3>")
+                lines.append(f"{indent}<DL><p>")
+                emit_node(sub_node, indent + "    ")
+                lines.append(f"{indent}</DL><p>")
+
+        emit_node(tree, "        ")
         lines.extend(["    </DL><p>", "</DL><p>", ""])
         try:
             Path(filename).write_text("\n".join(lines), encoding="utf-8")
@@ -1551,7 +1961,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 <body style="background:#ffffff;color:#0f172a;font-family:system-ui,sans-serif;max-width:700px;margin:24px auto;padding:0 16px;">
   <h2>Memory, Traffic &amp; Security Status</h2>
   <table border="1" cellspacing="0" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:13px;border-color:#cbd5e1;">
-    <tr><td><strong>Process Model</strong></td><td>SHARED_SECONDARY_PROCESS (1 WebKit process)</td></tr>
+    <tr><td><strong>Process Model</strong></td><td>{"Ephemeral Private (RAM only, 0 disk writes)" if self.private_mode else "SHARED_SECONDARY_PROCESS (1 WebKit process)"}</td></tr>
     <tr><td><strong>Cache Model</strong></td><td>DOCUMENT_VIEWER (page cache disabled)</td></tr>
     <tr><td><strong>Adblock Filter</strong></td><td>{"Active (filters.json)" if self.adblock_enabled else "Paused"}</td></tr>
     <tr><td><strong>Images / WebGL</strong></td><td>Images {"ON" if self.images_enabled else "Blocked"} · WebGL {"ON" if self.webgl_enabled else "OFF"}</td></tr>
@@ -1566,6 +1976,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.get_application(),
             related_view=wv,
             load_initial=False,
+            private_mode=self.private_mode,
         )
         return popup.webview
 
@@ -1677,7 +2088,16 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self._loading_internal = False
             self.is_loading = False
             self.btn_stop.set_sensitive(False)
-            self.status_label.set_text("Document: Done.")
+            self.status_label.set_text(
+                "Private: Done (not saved to disk)." if self.private_mode else "Document: Done."
+            )
+            uri = self.webview.get_uri() or self.current_uri
+            if uri and uri.startswith(("http://", "https://")):
+                title = (self.webview.get_title() or "").strip() or uri
+                self.session_history = [(t, u) for t, u in self.session_history if u != uri]
+                self.session_history.insert(0, (title, uri))
+                self.session_history = self.session_history[:15]
+                self._rebuild_go_menu()
 
     def _on_uri_changed(self, wv, _pspec) -> None:
         uri = wv.get_uri()
@@ -1690,7 +2110,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         title = (wv.get_title() or "").strip()
         if len(title) > 90:
             title = f"{title[:87]}..."
-        self.set_title(f"{title} — Mozzo Navigator" if title else "Mozzo Navigator")
+        prefix = "[Private] " if self.private_mode else ""
+        self.set_title(f"{prefix}{title} — Mozzo Navigator" if title else f"{prefix}Mozzo Navigator")
 
     def _on_permission_request(self, _wv, request) -> bool:
         request.deny()
@@ -1725,6 +2146,38 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         )
         gc.collect()
         self.status_label.set_text("Cache cleared and gc.collect() completed.")
+
+    def _on_clear_site_data(self, *_) -> None:
+        dlg = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text="Clear Cookies & Site Data?",
+        )
+        dlg.format_secondary_text(
+            "This will remove cookies, local storage, and cache in this profile (signed-in sessions will be logged out)."
+        )
+        resp = dlg.run()
+        dlg.destroy()
+        if resp != Gtk.ResponseType.YES:
+            return
+        types = getattr(
+            WebKit2.WebsiteDataTypes,
+            "ALL",
+            WebKit2.WebsiteDataTypes.COOKIES
+            | WebKit2.WebsiteDataTypes.LOCAL_STORAGE
+            | WebKit2.WebsiteDataTypes.SESSION_STORAGE
+            | WebKit2.WebsiteDataTypes.INDEXEDDB_DATABASES
+            | WebKit2.WebsiteDataTypes.DISK_CACHE
+            | WebKit2.WebsiteDataTypes.MEMORY_CACHE,
+        )
+        try:
+            self.web_context.get_website_data_manager().clear(types, 0, None, None, None)
+        except Exception:
+            pass
+        gc.collect()
+        self.status_label.set_text("Cleared cookies, site storage, and cache.")
 
     def _on_print(self, *_) -> None:
         op = WebKit2.PrintOperation.new(self.webview)
@@ -1806,26 +2259,53 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         win.add(sw)
         win.show_all()
 
-    @staticmethod
-    def _periodic_gc() -> bool:
-        gc.collect()
-        return True
-
-
 class MozzoApplication(Gtk.Application):
     def __init__(self):
         super().__init__(
             application_id="org.mozzo.Navigator",
             flags=Gio.ApplicationFlags.HANDLES_OPEN,
         )
+        self.retro_mode = False
+        self.retro_css_provider = None
+        self._base_css_loaded = False
+        self._gc_started = False
+
+    def _ensure_gc_timer(self) -> None:
+        if not self._gc_started:
+            self._gc_started = True
+            GLib.timeout_add_seconds(120, self._periodic_gc)
+
+    @staticmethod
+    def _periodic_gc() -> bool:
+        gc.collect()
+        return True
+
+    def set_retro_mode(self, active: bool) -> None:
+        self.retro_mode = active
+        screen = Gdk.Screen.get_default()
+        if screen is not None:
+            if self.retro_css_provider is None:
+                self.retro_css_provider = Gtk.CssProvider()
+            if active and CSS_FILE.exists():
+                self.retro_css_provider.load_from_path(str(CSS_FILE))
+                Gtk.StyleContext.add_provider_for_screen(
+                    screen, self.retro_css_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
+                )
+            else:
+                Gtk.StyleContext.remove_provider_for_screen(screen, self.retro_css_provider)
+        for win in self.get_windows():
+            if isinstance(win, MozzoNavigatorWindow):
+                win._apply_retro_state(active)
 
     def do_activate(self) -> None:
+        self._ensure_gc_timer()
         win = self.props.active_window
         if not win:
             win = MozzoNavigatorWindow(self)
         win.present()
 
     def do_open(self, files, _n_files: int, _hint: str) -> None:
+        self._ensure_gc_timer()
         win = self.props.active_window
         if not win:
             win = MozzoNavigatorWindow(self)

@@ -610,7 +610,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
             type="button"
             onClick={() => {
               setRefImgError(false);
-              setActiveModal('refView');
+              setActiveModal('refMain');
             }}
             className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors whitespace-nowrap"
           >
@@ -1533,6 +1533,36 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
             <div className="p-4 bg-slate-50">
               {(activeModal === 'refMain' || activeModal === 'refView') && (
                 <>
+                  <div className="flex items-center gap-2 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRefImgError(false);
+                        setActiveModal('refMain');
+                      }}
+                      className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+                        activeModal === 'refMain'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      Main Window
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRefImgError(false);
+                        setActiveModal('refView');
+                      }}
+                      className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
+                        activeModal === 'refView'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      View Menu &amp; Grippy Chips
+                    </button>
+                  </div>
                   {refImgError ? (
                     <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded">
                       Netscape 4.06 reference screenshot unavailable.

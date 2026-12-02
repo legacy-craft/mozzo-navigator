@@ -22,6 +22,7 @@ Non essendo soddisfatto dei browser attualmente disponibili per i PC antichi —
   - Menu completi e utilizzabili (`File`, `Edit`, `View`, `Go`, `Communicator`, `Help`).
   - **Maniglie richiudibili** sulle tre barre orizzontali: le barre aperte hanno la maniglia verticale `▾` a sinistra, mentre quelle chiuse si affiancano come piccole linguelle `▶` in un'unica riga sottile per recuperare spazio sui monitor piccoli.
 - **Sicurezza e identità HTTP:** sandbox WebKit abilitata, validazione rigorosa HTTPS (`TLSErrorsPolicy.FAIL`), WebRTC disattivato e permessi hardware negati di default; cookie di terze parti gestibili da `View → Block Third-Party Cookies` (disattivati solo su richiesta per compatibilità SSO con Office 365/Gmail, con tracker bloccati da `filters.json`). Invia uno User-Agent standard **Firefox 136 Linux** (commutabile a **Safari 18 WebKit** dal menu `View`).
+- **Funzionalità essenziali a zero consumo extra:** **Finestra anonima** effimera (`File → New Private Window`, `Ctrl+Shift+N`), **download file** nativi (`~/Downloads`), **Home personalizzata** (`Edit → Set Custom Home Page...`), **Preferiti organizzabili in cartelle** con **Importa/Esporta HTML** compatibile con Firefox e Chromium (`Bookmarks` / `Communicator`), **cronologia di sessione in RAM** (ultime 15 pagine nel menu `Go`) e **pulizia cookie/dati dei siti** (`Edit → Clear Cookies & Site Data...`).
 
 ## Risorse minime stimate
 

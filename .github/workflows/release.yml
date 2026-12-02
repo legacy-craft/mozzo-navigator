@@ -49,6 +49,7 @@ jobs:
         run: |
           RAW="${{ github.event.release.tag_name || github.event.inputs.version || github.ref_name }}"
           V="${RAW#v}"
+          V="${V//-/.}"
           if [[ -z "$V" || "$V" == "main" ]]; then V="1.0.0"; fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - name: Build .rpm package (noarch)

@@ -86,9 +86,17 @@ menuitem {
   box-shadow: none;
 }
 
+menu *,
+.menu *,
+.context-menu *,
+menu > menuitem *,
+menu menuitem *,
+menuitem *,
+popover modelbutton *,
 menu > menuitem label,
 menu menuitem label,
 menuitem label,
+menuitem accel,
 popover modelbutton label,
 menu > menuitem arrow,
 menu > menuitem check,
@@ -111,6 +119,15 @@ menuitem:selected {
   box-shadow: none;
 }
 
+menu > menuitem:hover *,
+menu > menuitem:selected *,
+menu menuitem:hover *,
+menu menuitem:selected *,
+.menu > menuitem:hover *,
+.context-menu > menuitem:hover *,
+popover modelbutton:hover *,
+menuitem:hover *,
+menuitem:selected *,
 menu > menuitem:hover label,
 menu > menuitem:selected label,
 menu menuitem:hover label,
@@ -160,43 +177,45 @@ menu separator,
 }
 
 .mozzo-grippy-v {
-  min-width: 9px;
-  min-height: 22px;
-  padding: 1px 0;
+  min-width: 11px;
+  min-height: 24px;
+  padding: 0;
   margin-right: 4px;
   background-color: #c0c0c0;
-  background-image: linear-gradient(to right, #d6d6d6, #b4b4b4);
+  background-image: none;
   border-top: 1px solid #ffffff;
   border-left: 1px solid #ffffff;
   border-right: 1px solid #808080;
   border-bottom: 1px solid #808080;
   border-radius: 0;
+  box-shadow: none;
   opacity: 1.0;
-  font-size: 8px;
+  font-size: 9px;
   color: #1d2b53;
 }
 
 .mozzo-grippy-v:hover {
-  background-image: linear-gradient(to right, #e2e2e2, #c4c4c4);
+  background-color: #d0d0d0;
 }
 
 .mozzo-grippy-h {
-  min-width: 68px;
-  min-height: 13px;
-  padding: 0 4px;
+  min-width: 72px;
+  min-height: 14px;
+  padding: 0;
   background-color: #c0c0c0;
-  background-image: linear-gradient(to bottom, #d6d6d6, #b4b4b4);
+  background-image: none;
   border-top: 1px solid #ffffff;
   border-left: 1px solid #ffffff;
   border-right: 1px solid #808080;
   border-bottom: 1px solid #808080;
   border-radius: 0;
-  font-size: 8px;
+  box-shadow: none;
+  font-size: 9px;
   color: #1d2b53;
 }
 
 .mozzo-grippy-h:hover {
-  background-image: linear-gradient(to bottom, #e2e2e2, #c4c4c4);
+  background-color: #d0d0d0;
 }
 
 .mozzo-toolbtn {
