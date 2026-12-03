@@ -3,8 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  BookmarkPlus,
   Check,
+  ChevronRight,
   Cpu,
+  Folder,
   Home,
   ImageOff,
   Lock,
@@ -20,7 +23,6 @@ import {
 import {
   NetscapeBackIcon,
   NetscapeBookmarksFolderIcon,
-  NetscapeChannelIcon,
   NetscapeForwardIcon,
   NetscapeHomeIcon,
   NetscapeLocationPageIcon,
@@ -45,18 +47,182 @@ type MenuName = 'File' | 'Edit' | 'View' | 'Go' | 'Communicator' | 'Help' | null
 
 const ROUTE_URLS: Record<BrowserRoute, string> = {
   'about:mozzo': 'about:mozzo',
-  'ai:gemini': 'https://www.google.com/ai',
-  'ai:duck': 'https://duck.ai/',
-  'ai:perplexity': 'https://www.perplexity.ai/',
   'ai:chatgpt': 'https://chatgpt.com/',
-  'ai:claude': 'https://claude.ai/new',
+  'ai:duck': 'https://duck.ai/',
+  'ddg:lite': 'https://lite.duckduckgo.com/lite/',
+  'ai:gemini': 'https://www.google.com/ai',
+  'ai:perplexity': 'https://www.perplexity.ai/',
   'about:memory': 'about:memory',
 };
+
+const SEARCH_ENGINE_PRESETS = {
+  duckduckgo_lite: {
+    label: 'DuckDuckGo Lite',
+    homeUrl: 'https://lite.duckduckgo.com/lite/',
+    template: 'https://lite.duckduckgo.com/lite/?q={query}',
+  },
+  qwant: {
+    label: 'Qwant (EU)',
+    homeUrl: 'https://www.qwant.com/',
+    template: 'https://www.qwant.com/?q={query}',
+  },
+  ecosia: {
+    label: 'Ecosia (EU)',
+    homeUrl: 'https://www.ecosia.org/',
+    template: 'https://www.ecosia.org/search?q={query}',
+  },
+  startpage: {
+    label: 'Startpage (EU)',
+    homeUrl: 'https://www.startpage.com/',
+    template: 'https://www.startpage.com/sp/search?query={query}',
+  },
+  google: {
+    label: 'Google',
+    homeUrl: 'https://www.google.com/',
+    template: 'https://www.google.com/search?q={query}',
+  },
+} as const;
+
+type SearchEngineKey = keyof typeof SEARCH_ENGINE_PRESETS | 'custom';
 
 interface ChatMsg {
   role: 'user' | 'assistant';
   text: string;
 }
+
+interface PreviewBookmarkItem {
+  label: string;
+  url: string;
+  route?: BrowserRoute;
+}
+
+interface PreviewBookmarkFolder {
+  name: string;
+  items: PreviewBookmarkItem[];
+  subfolders?: PreviewBookmarkFolder[];
+}
+
+const INITIAL_PERSONAL_TOOLBAR: PreviewBookmarkItem[] = [
+  { label: 'About Mozzo', url: 'about:mozzo', route: 'about:mozzo' },
+  { label: 'ChatGPT', url: 'https://chatgpt.com/', route: 'ai:chatgpt' },
+  { label: 'Duck.ai', url: 'https://duck.ai/', route: 'ai:duck' },
+  { label: 'DuckDuckGo Lite', url: 'https://lite.duckduckgo.com/lite/', route: 'ddg:lite' },
+  { label: 'Google AI', url: 'https://www.google.com/ai', route: 'ai:gemini' },
+  { label: 'Perplexity', url: 'https://www.perplexity.ai/', route: 'ai:perplexity' },
+  { label: 'RAM & Traffic', url: 'about:memory', route: 'about:memory' },
+];
+
+const NETSCAPE_BOOKMARK_FOLDERS: PreviewBookmarkFolder[] = [
+  {
+    name: 'Search',
+    items: [
+      { label: 'DuckDuckGo Lite', url: 'https://lite.duckduckgo.com/lite/', route: 'ddg:lite' },
+      { label: 'Ecosia (EU)', url: 'https://www.ecosia.org/' },
+      { label: 'FrogFind (Retro HTML)', url: 'http://frogfind.com/' },
+      { label: 'Qwant (EU)', url: 'https://www.qwant.com/' },
+      { label: 'Startpage (EU)', url: 'https://www.startpage.com/' },
+      { label: 'Wiby (Classic Web)', url: 'http://wiby.me/' },
+    ],
+  },
+  { name: 'Business and Finance', items: [] },
+  {
+    name: 'Computers and Internet',
+    items: [
+      { label: 'Archive.org Software', url: 'https://archive.org/details/software' },
+      { label: 'Debian', url: 'https://www.debian.org/' },
+      { label: 'DistroWatch', url: 'https://distrowatch.com/' },
+      { label: 'F-Droid (FOSS Apps)', url: 'https://f-droid.org/' },
+      { label: 'Kernel.org', url: 'https://www.kernel.org/' },
+      { label: 'Mozzo Navigator (GitHub)', url: 'https://github.com/legacy-craft/mozzo-navigator' },
+    ],
+  },
+  {
+    name: 'Directories',
+    items: [
+      { label: 'Internet Archive', url: 'https://archive.org/' },
+      { label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/' },
+      { label: 'Project Gutenberg', url: 'https://www.gutenberg.org/' },
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/' },
+      { label: 'Wiktionary', url: 'https://en.wiktionary.org/' },
+    ],
+  },
+  {
+    name: 'Entertainment and Lifestyle',
+    items: [
+      { label: 'Free Music Archive', url: 'https://freemusicarchive.org/' },
+      { label: 'LibriVox (Free Audiobooks)', url: 'https://librivox.org/' },
+      { label: 'Standard Ebooks', url: 'https://standardebooks.org/' },
+    ],
+  },
+  {
+    name: 'News and Sports',
+    items: [
+      { label: '68k News (Retro HTML)', url: 'http://68k.news/' },
+      { label: 'LWN.net (Linux News)', url: 'https://lwn.net/' },
+      { label: 'Wikinews', url: 'https://en.wikinews.org/' },
+    ],
+  },
+  { name: 'Shopping and Classifieds', items: [] },
+  {
+    name: 'Travel and Leisure',
+    items: [
+      { label: 'OpenTopoMap', url: 'https://opentopomap.org/' },
+      { label: 'Wikivoyage (Free Guides)', url: 'https://en.wikivoyage.org/' },
+    ],
+  },
+  {
+    name: 'Time Capsule',
+    subfolders: [
+      {
+        name: '90s Portals & Hosts',
+        items: [
+          { label: 'AltaVista (1997)', url: 'https://web.archive.org/web/199706id_/http://altavista.digital.com/' },
+          { label: 'Excite (1996)', url: 'https://web.archive.org/web/199610id_/http://www.excite.com/' },
+          { label: 'GeoCities (1996)', url: 'https://web.archive.org/web/199610id_/http://www.geocities.com/' },
+          { label: 'Infoseek (1996)', url: 'https://web.archive.org/web/199605id_/http://www.infoseek.com/' },
+          { label: 'Lycos (1996)', url: 'https://web.archive.org/web/199610id_/http://www.lycos.com/' },
+          { label: 'Prodigy (1996)', url: 'https://web.archive.org/web/199610id_/http://www.prodigy.com/' },
+          { label: 'Tripod (1996)', url: 'https://web.archive.org/web/199610id_/http://www.tripod.com/' },
+          { label: 'Yahoo! (Jun 1997)', url: 'https://web.archive.org/web/199706id_/http://www.yahoo.com/' },
+        ],
+      },
+      {
+        name: 'University Birthplaces',
+        items: [
+          {
+            label: 'Google! BackRub — Stanford (1997)',
+            url: 'https://web.archive.org/web/199712id_/http://backrub.stanford.edu/',
+          },
+          {
+            label: 'Google! Beta — Stanford (1998)',
+            url: 'https://web.archive.org/web/199811id_/http://google.stanford.edu/',
+          },
+          { label: 'MIT AI Lab (1996)', url: 'https://web.archive.org/web/199612id_/http://www.ai.mit.edu/' },
+          { label: 'NCSA Mosaic — UIUC (1996)', url: 'https://web.archive.org/web/199611id_/http://www.ncsa.uiuc.edu/' },
+          {
+            label: 'Stanford Database Group (1997)',
+            url: 'https://web.archive.org/web/199706id_/http://www-db.stanford.edu/',
+          },
+          { label: 'SunSITE UNC (1997)', url: 'https://web.archive.org/web/199706id_/http://sunsite.unc.edu/' },
+          { label: 'UC Berkeley CS (1997)', url: 'https://web.archive.org/web/199706id_/http://www.cs.berkeley.edu/' },
+        ],
+      },
+    ],
+    items: [
+      { label: 'CERN — First Website (HTTP)', url: 'http://info.cern.ch/' },
+      { label: 'Debian GNU/Linux (Jun 1997)', url: 'https://web.archive.org/web/199706id_/http://www.debian.org/' },
+      { label: 'Linux.org (1997)', url: 'https://web.archive.org/web/199706id_/http://www.linux.org/' },
+      { label: 'NASA (Jun 1997)', url: 'https://web.archive.org/web/199706id_/http://www.nasa.gov/' },
+      {
+        label: 'Netscape Communicator 4 (1997)',
+        url: 'https://web.archive.org/web/199706id_/http://home.netscape.com/flash2/comprod/products/communicator/index.html',
+      },
+      { label: 'Netscape Home (Jun 1998)', url: 'https://web.archive.org/web/199806id_/http://home.netscape.com/' },
+      { label: 'Wikipedia (May 2001)', url: 'https://web.archive.org/web/200105id_/http://www.wikipedia.com/' },
+    ],
+  },
+  { name: 'Personal Bookmarks', items: [] },
+];
 
 export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   config,
@@ -81,8 +247,14 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const [locationInput, setLocationInput] = useState<string>(ROUTE_URLS['about:mozzo']);
   const [openMenu, setOpenMenu] = useState<MenuName>(null);
   const [bookmarksOpen, setBookmarksOpen] = useState<boolean>(false);
+  const [hoveredFolder, setHoveredFolder] = useState<string | null>(null);
+  const [hoveredSubfolder, setHoveredSubfolder] = useState<string | null>(null);
+  const [personalToolbarItems, setPersonalToolbarItems] = useState<PreviewBookmarkItem[]>(INITIAL_PERSONAL_TOOLBAR);
+  const [isDropOverPersonal, setIsDropOverPersonal] = useState<boolean>(false);
+  const [externalPreview, setExternalPreview] = useState<{ label: string; url: string; folder?: string } | null>(null);
   const [locationHistoryOpen, setLocationHistoryOpen] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [throbberBw, setThrobberBw] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('Document: Done.');
 
   // Preview runtime View toggles
@@ -93,7 +265,13 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const [fontScale, setFontScale] = useState<number>(100);
   const [findBarOpen, setFindBarOpen] = useState<boolean>(false);
   const [findQuery, setFindQuery] = useState<string>('');
-  const [activeModal, setActiveModal] = useState<'none' | 'refMain' | 'refView' | 'pageSource' | 'pageInfo'>('none');
+  const [activeModal, setActiveModal] = useState<
+    'none' | 'refMain' | 'refView' | 'pageSource' | 'pageInfo' | 'searchEngine'
+  >('none');
+  const [searchEngine, setSearchEngine] = useState<SearchEngineKey>('duckduckgo_lite');
+  const [customSearchUrl, setCustomSearchUrl] = useState<string>('');
+  const [draftEngine, setDraftEngine] = useState<SearchEngineKey>('duckduckgo_lite');
+  const [draftCustomSearchUrl, setDraftCustomSearchUrl] = useState<string>('');
   const [refImgError, setRefImgError] = useState<boolean>(false);
 
   // Simulated AI Chat state
@@ -122,6 +300,18 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
     setLowRamOn(config.sharedSecondaryProcess);
   }, [config.sharedSecondaryProcess]);
 
+  useEffect(() => {
+    if (!isLoading) {
+      setThrobberBw(false);
+      return;
+    }
+    setThrobberBw(true);
+    const id = window.setInterval(() => {
+      setThrobberBw((prev) => !prev);
+    }, 320);
+    return () => window.clearInterval(id);
+  }, [isLoading]);
+
   // Close menus on outside click
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -138,7 +328,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const navigateTo = (route: BrowserRoute) => {
     setOpenMenu(null);
     setBookmarksOpen(false);
+    setHoveredFolder(null);
     setLocationHistoryOpen(false);
+    setExternalPreview(null);
     setIsLoading(true);
     setStatusMessage(`Transferring data from ${ROUTE_URLS[route]}...`);
 
@@ -154,6 +346,48 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       setIsLoading(false);
       setStatusMessage('Document: Done.');
     }, 420);
+  };
+
+  const openPreviewBookmark = (item: PreviewBookmarkItem, folderName?: string) => {
+    if (item.route) {
+      navigateTo(item.route);
+      return;
+    }
+    setOpenMenu(null);
+    setBookmarksOpen(false);
+    setHoveredFolder(null);
+    setLocationHistoryOpen(false);
+    setIsLoading(true);
+    setLocationInput(item.url);
+    setExternalPreview({ label: item.label, url: item.url, folder: folderName });
+    setStatusMessage(`Transferring data from ${item.url}...`);
+    window.setTimeout(() => {
+      setIsLoading(false);
+      setStatusMessage('Document: Done.');
+    }, 420);
+  };
+
+  const addCurrentPageToPersonalToolbar = (customLabel?: string, customUrl?: string) => {
+    const targetUrl = (customUrl || locationInput || ROUTE_URLS[currentRoute]).trim();
+    let label = customLabel?.trim() || '';
+    if (!label) {
+      if (externalPreview && externalPreview.url === targetUrl) {
+        label = externalPreview.label;
+      } else {
+        const matched = INITIAL_PERSONAL_TOOLBAR.find((i) => i.url === targetUrl);
+        label = matched ? matched.label : targetUrl.replace(/^https?:\/\//, '').split('/')[0] || targetUrl;
+      }
+    }
+    if (label.length > 24) label = `${label.slice(0, 21)}...`;
+
+    setPersonalToolbarItems((prev) => {
+      if (prev.some((i) => i.url === targetUrl)) {
+        setStatusMessage(`Already on Personal Toolbar: ${label}`);
+        return prev;
+      }
+      setStatusMessage(`Added to Personal Toolbar: ${label}`);
+      return [...prev, { label, url: targetUrl, route: externalPreview ? undefined : currentRoute }];
+    });
   };
 
   const handleBack = () => {
@@ -183,15 +417,33 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
     }, 450);
   };
 
+  const activeSearchLabel =
+    searchEngine === 'custom' ? 'Custom' : SEARCH_ENGINE_PRESETS[searchEngine].label;
+
+  const activeSearchHomeUrl =
+    searchEngine === 'custom'
+      ? customSearchUrl || SEARCH_ENGINE_PRESETS.duckduckgo_lite.homeUrl
+      : SEARCH_ENGINE_PRESETS[searchEngine].homeUrl;
+
   const handleLocationSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const raw = locationInput.trim().toLowerCase();
     if (raw.includes('google.com/ai') || raw.includes('google ai') || raw.includes('gemini')) return navigateTo('ai:gemini');
-    if (raw.includes('duck')) return navigateTo('ai:duck');
+    if (raw.includes('duck.ai')) return navigateTo('ai:duck');
     if (raw.includes('perplexity')) return navigateTo('ai:perplexity');
     if (raw.includes('chatgpt') || raw.includes('openai')) return navigateTo('ai:chatgpt');
-    if (raw.includes('claude')) return navigateTo('ai:claude');
+    if (raw.includes('lite.duckduckgo') || raw.includes('duckduckgo')) return navigateTo('ddg:lite');
     if (raw.includes('memory') || raw.includes('ram') || raw.includes('traffic')) return navigateTo('about:memory');
+    if (raw && !raw.startsWith('about:') && !raw.includes('.')) {
+      const tpl =
+        searchEngine === 'custom'
+          ? customSearchUrl || SEARCH_ENGINE_PRESETS.duckduckgo_lite.template
+          : SEARCH_ENGINE_PRESETS[searchEngine].template;
+      const targetUrl = tpl.replace('{query}', encodeURIComponent(locationInput.trim()));
+      setLocationInput(targetUrl);
+      setStatusMessage(`Search (${activeSearchLabel}): ${targetUrl}`);
+      return;
+    }
     return navigateTo('about:mozzo');
   };
 
@@ -290,7 +542,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
   const anyCollapsed = collapsedBars.nav || collapsedBars.location || collapsedBars.personal;
 
   const activeUaString = useFirefoxUa
-    ? 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0'
+    ? 'Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0'
     : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 
   // Menu dropdown items definition (modeled closely on Netscape Communicator 4.06)
@@ -392,6 +644,16 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           setOpenMenu(null);
           setFindBarOpen(true);
           setTimeout(() => findInputRef.current?.focus(), 40);
+        },
+      },
+      {
+        label: 'Set Search Engine...',
+        divider: true,
+        action: () => {
+          setOpenMenu(null);
+          setDraftEngine(searchEngine);
+          setDraftCustomSearchUrl(customSearchUrl);
+          setActiveModal('searchEngine');
         },
       },
       {
@@ -523,12 +785,12 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
         },
       },
       {
-        label: 'User-Agent: Firefox 128 Linux',
+        label: 'User-Agent: Firefox 136 Linux',
         checked: useFirefoxUa,
         action: () => {
           setOpenMenu(null);
           setUseFirefoxUa((v) => !v);
-          setStatusMessage(!useFirefoxUa ? 'UA switched to Firefox 128 Linux.' : 'UA switched to Safari/WebKit Linux.');
+          setStatusMessage(!useFirefoxUa ? 'UA switched to Firefox 136 Linux.' : 'UA switched to Safari/WebKit Linux.');
         },
       },
       {
@@ -545,10 +807,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
       { label: 'Back', shortcut: 'Alt+←', action: () => { setOpenMenu(null); handleBack(); } },
       { label: 'Forward', shortcut: 'Alt+→', action: () => { setOpenMenu(null); handleForward(); } },
       { label: 'Home', shortcut: 'Alt+Home', divider: true, action: () => navigateTo('about:mozzo') },
-      { label: 'Google AI', action: () => navigateTo('ai:gemini') },
-      { label: 'Duck.ai', action: () => navigateTo('ai:duck') },
-      { label: 'Perplexity', action: () => navigateTo('ai:perplexity') },
       { label: 'ChatGPT', action: () => navigateTo('ai:chatgpt') },
+      { label: 'Duck.ai', action: () => navigateTo('ai:duck') },
+      { label: 'DuckDuckGo Lite', action: () => navigateTo('ddg:lite') },
+      { label: 'Google AI', action: () => navigateTo('ai:gemini') },
+      { label: 'Perplexity', action: () => navigateTo('ai:perplexity') },
       { label: 'Memory & Traffic', action: () => navigateTo('about:memory') },
     ],
     Communicator: [
@@ -561,11 +824,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           setBookmarksOpen(true);
         },
       },
-      { label: 'Google AI', divider: true, action: () => navigateTo('ai:gemini') },
+      { label: 'ChatGPT Web', divider: true, action: () => navigateTo('ai:chatgpt') },
       { label: 'Duck.ai', action: () => navigateTo('ai:duck') },
+      { label: 'DuckDuckGo Lite', action: () => navigateTo('ddg:lite') },
+      { label: 'Google AI', action: () => navigateTo('ai:gemini') },
       { label: 'Perplexity', action: () => navigateTo('ai:perplexity') },
-      { label: 'ChatGPT Web', action: () => navigateTo('ai:chatgpt') },
-      { label: 'Claude AI', action: () => navigateTo('ai:claude') },
       { label: 'RAM & Traffic Inspector', divider: true, action: () => navigateTo('about:memory') },
       {
         label: 'Security & Certificate Info',
@@ -886,7 +1149,11 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigateTo('ai:gemini')}
+                  title={`Search (${activeSearchLabel})`}
+                  onClick={() => {
+                    setLocationInput(activeSearchHomeUrl);
+                    setStatusMessage(`Search engine (${activeSearchLabel}): ${activeSearchHomeUrl}`);
+                  }}
                   className={
                     isRetro
                       ? 'retro-btn px-2 py-0.5 flex flex-col items-center gap-0.5 text-[10px]'
@@ -965,7 +1232,9 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               <img
                 src="/assets/mozzo-navigator-icon.svg"
                 alt="Mozzo Navigator"
-                className={`w-full h-full object-contain ${isLoading ? 'animate-pulse scale-95' : ''}`}
+                className={`w-full h-full object-contain transition-[filter] duration-100 ${
+                  isLoading && throbberBw ? 'grayscale contrast-125' : ''
+                }`}
               />
             </button>
           </div>
@@ -986,14 +1255,17 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               <div className="relative shrink-0 flex items-center">
                 <button
                   type="button"
-                  onClick={() => setBookmarksOpen((v) => !v)}
+                  onClick={() => {
+                    setBookmarksOpen((v) => !v);
+                    setHoveredFolder(null);
+                  }}
                   className={
                     isRetro
                       ? 'retro-btn px-1.5 py-0.5 text-xs flex items-center gap-1'
                       : 'px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:bg-slate-50 flex items-center gap-1'
                   }
                 >
-                  {isRetro ? <NetscapeBookmarksFolderIcon /> : <Bookmark className="w-3.5 h-3.5 text-amber-600" />}
+                  {isRetro ? <NetscapeBookmarksFolderIcon /> : <Bookmark className="w-3.5 h-3.5 text-teal-700" />}
                   {isRetro && <span className="text-[8px] text-[#404040] leading-none">▼</span>}
                   <span>Bookmarks</span>
                 </button>
@@ -1001,86 +1273,248 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                   <div
                     className={
                       isRetro
-                        ? 'absolute left-0 top-full z-30 min-w-[200px] py-1 retro-bevel-out shadow-lg'
-                        : 'absolute left-0 top-full mt-1 z-30 min-w-[210px] py-1 bg-white border border-slate-200 rounded-lg shadow-lg'
+                        ? 'absolute left-0 top-full z-30 min-w-[230px] py-1 retro-bevel-out shadow-lg'
+                        : 'absolute left-0 top-full mt-1 z-30 min-w-[240px] py-1 bg-white border border-slate-200 rounded-lg shadow-lg'
                     }
                   >
                     <button
                       type="button"
-                      onClick={() => navigateTo('ai:gemini')}
+                      onClick={() => {
+                        addCurrentPageToPersonalToolbar();
+                        setBookmarksOpen(false);
+                      }}
                       className={
                         isRetro
-                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
-                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
+                          ? 'w-full text-left px-3 py-1 text-xs flex items-center justify-between gap-4 hover:bg-[#000080] hover:text-white'
+                          : 'w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-4 hover:bg-blue-50'
                       }
                     >
-                      Google AI
+                      <span>Add Bookmark</span>
+                      <span className="text-[10px] opacity-70 font-mono">Ctrl+D</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigateTo('ai:duck')}
+                      onClick={() => {
+                        setBookmarksOpen(false);
+                        setStatusMessage('bookmarks.html stores Personal Toolbar Folder & Netscape categories.');
+                      }}
                       className={
                         isRetro
-                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
-                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
+                          ? 'w-full text-left px-3 py-1 text-xs flex items-center justify-between gap-4 hover:bg-[#000080] hover:text-white'
+                          : 'w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-4 hover:bg-blue-50'
                       }
                     >
-                      Duck.ai
+                      <span>Edit Bookmarks...</span>
+                      <span className="text-[10px] opacity-70 font-mono">Ctrl+B</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('ai:perplexity')}
-                      className={
-                        isRetro
-                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
-                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
-                      }
+
+                    <div className={isRetro ? 'my-1 border-t border-[#808080] border-b border-b-white' : 'my-1 border-t border-slate-100'} />
+
+                    {/* Personal Toolbar Folder */}
+                    <div
+                      className="relative"
+                      onMouseEnter={() => setHoveredFolder('Personal Toolbar Folder')}
                     >
-                      Perplexity
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('ai:chatgpt')}
-                      className={
-                        isRetro
-                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
-                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
-                      }
-                    >
-                      ChatGPT
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('ai:claude')}
-                      className={
-                        isRetro
-                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
-                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
-                      }
-                    >
-                      Claude AI
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('about:memory')}
-                      className={
-                        isRetro
-                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white'
-                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50'
-                      }
-                    >
-                      RAM &amp; Traffic Monitor
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHoveredFolder((cur) =>
+                            cur === 'Personal Toolbar Folder' ? null : 'Personal Toolbar Folder',
+                          )
+                        }
+                        className={
+                          isRetro
+                            ? 'w-full text-left px-3 py-1 text-xs flex items-center justify-between gap-2 hover:bg-[#000080] hover:text-white'
+                            : 'w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-blue-50'
+                        }
+                      >
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          {isRetro ? <NetscapeBookmarksFolderIcon /> : <Folder className="w-3.5 h-3.5 text-amber-600" />}
+                          <span>Personal Toolbar Folder</span>
+                        </span>
+                        <ChevronRight className="w-3 h-3 opacity-70 shrink-0" />
+                      </button>
+                      {hoveredFolder === 'Personal Toolbar Folder' && (
+                        <div
+                          className={
+                            isRetro
+                              ? 'absolute left-full top-0 z-40 min-w-[205px] py-1 retro-bevel-out shadow-lg'
+                              : 'absolute left-full top-0 z-40 min-w-[215px] py-1 bg-white border border-slate-200 rounded-lg shadow-lg'
+                          }
+                        >
+                          {personalToolbarItems.map((item) => (
+                            <button
+                              key={`${item.label}-${item.url}`}
+                              type="button"
+                              onClick={() => openPreviewBookmark(item, 'Personal Toolbar Folder')}
+                              className={
+                                isRetro
+                                  ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white truncate'
+                                  : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50 truncate'
+                              }
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className={isRetro ? 'my-1 border-t border-[#808080] border-b border-b-white' : 'my-1 border-t border-slate-100'} />
+
+                    {/* Netscape Category Folders (including FOSS resources & Time Capsule Easter Egg) */}
+                    {NETSCAPE_BOOKMARK_FOLDERS.map((folder) => {
+                      const hasSubs = Boolean(folder.subfolders && folder.subfolders.length > 0);
+                      const isEmpty = folder.items.length === 0 && !hasSubs;
+                      const isExpanded = hoveredFolder === folder.name;
+                      return (
+                        <div
+                          key={folder.name}
+                          className="relative"
+                          onMouseEnter={() => {
+                            setHoveredFolder(folder.name);
+                            setHoveredSubfolder(null);
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setHoveredFolder((cur) => (cur === folder.name ? null : folder.name));
+                              setHoveredSubfolder(null);
+                            }}
+                            className={
+                              isRetro
+                                ? 'w-full text-left px-3 py-1 text-xs flex items-center justify-between gap-2 hover:bg-[#000080] hover:text-white'
+                                : 'w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-blue-50'
+                            }
+                          >
+                            <span className="inline-flex items-center gap-1.5 truncate">
+                              {isRetro ? <NetscapeBookmarksFolderIcon /> : <Folder className="w-3.5 h-3.5 text-slate-500" />}
+                              <span className="truncate">{folder.name}</span>
+                            </span>
+                            {!isEmpty && <ChevronRight className="w-3 h-3 opacity-70 shrink-0" />}
+                          </button>
+
+                          {isExpanded && (
+                            <div
+                              className={
+                                isRetro
+                                  ? 'absolute left-full top-0 z-40 min-w-[235px] py-1 retro-bevel-out shadow-lg'
+                                  : 'absolute left-full top-0 z-40 min-w-[245px] py-1 bg-white border border-slate-200 rounded-lg shadow-lg'
+                              }
+                            >
+                              {isEmpty ? (
+                                <div className="px-3 py-1 text-xs italic opacity-60">(Empty)</div>
+                              ) : (
+                                <>
+                                  {folder.subfolders?.map((sub) => (
+                                    <div
+                                      key={sub.name}
+                                      className="relative"
+                                      onMouseEnter={() => setHoveredSubfolder(sub.name)}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setHoveredSubfolder((cur) => (cur === sub.name ? null : sub.name))
+                                        }
+                                        className={
+                                          isRetro
+                                            ? 'w-full text-left px-3 py-1 text-xs flex items-center justify-between gap-2 hover:bg-[#000080] hover:text-white'
+                                            : 'w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-blue-50'
+                                        }
+                                      >
+                                        <span className="inline-flex items-center gap-1.5 truncate">
+                                          {isRetro ? (
+                                            <NetscapeBookmarksFolderIcon />
+                                          ) : (
+                                            <Folder className="w-3.5 h-3.5 text-slate-500" />
+                                          )}
+                                          <span className="truncate">{sub.name}</span>
+                                        </span>
+                                        <ChevronRight className="w-3 h-3 opacity-70 shrink-0" />
+                                      </button>
+                                      {hoveredSubfolder === sub.name && (
+                                        <div
+                                          className={
+                                            isRetro
+                                              ? 'absolute left-full top-0 z-50 min-w-[240px] py-1 retro-bevel-out shadow-lg'
+                                              : 'absolute left-full top-0 z-50 min-w-[250px] py-1 bg-white border border-slate-200 rounded-lg shadow-lg'
+                                          }
+                                        >
+                                          {sub.items.map((subItem) => (
+                                            <button
+                                              key={subItem.url}
+                                              type="button"
+                                              onClick={() => openPreviewBookmark(subItem, `${folder.name} / ${sub.name}`)}
+                                              className={
+                                                isRetro
+                                                  ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white truncate'
+                                                  : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50 truncate'
+                                              }
+                                            >
+                                              {subItem.label}
+                                            </button>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                  {hasSubs && folder.items.length > 0 && (
+                                    <div
+                                      className={
+                                        isRetro
+                                          ? 'my-1 border-t border-[#808080] border-b border-b-white'
+                                          : 'my-1 border-t border-slate-100'
+                                      }
+                                    />
+                                  )}
+                                  {folder.items.map((item) => (
+                                    <button
+                                      key={item.url}
+                                      type="button"
+                                      onClick={() => openPreviewBookmark(item, folder.name)}
+                                      className={
+                                        isRetro
+                                          ? 'w-full text-left px-3 py-1 text-xs hover:bg-[#000080] hover:text-white truncate'
+                                          : 'w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50 truncate'
+                                      }
+                                    >
+                                      {item.label}
+                                    </button>
+                                  ))}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
 
               <form onSubmit={handleLocationSubmit} className="relative flex-1 flex items-center gap-1.5 min-w-0">
+                <span
+                  draggable
+                  title="Drag this to create a link to this page"
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('text/plain', `${locationInput}`);
+                    e.dataTransfer.effectAllowed = 'copy';
+                    setStatusMessage('Drop onto Personal Toolbar to pin this page.');
+                  }}
+                  className="shrink-0 inline-flex items-center cursor-grab active:cursor-grabbing"
+                >
+                  {isRetro ? (
+                    <NetscapeLocationPageIcon />
+                  ) : (
+                    <BookmarkPlus className="w-3.5 h-3.5 text-teal-700 hover:text-teal-900" />
+                  )}
+                </span>
                 <label
                   htmlFor="mozzo-location-input"
                   className="text-xs shrink-0 text-slate-700 inline-flex items-center gap-1"
                 >
-                  {isRetro && <NetscapeLocationPageIcon />}
                   <span>Location:</span>
                 </label>
                 <div className="relative flex-1 flex items-center min-w-0">
@@ -1140,46 +1574,54 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
           </div>
         )}
 
-        {/* BAR 3: Personal / AI Quick Toolbar + Left Vertical Grippy */}
+        {/* BAR 3: Personal Toolbar (renders 'Personal Toolbar Folder' + accepts Drag & Drop from Location icon) */}
         {!collapsedBars.personal && (
           <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              if (!isDropOverPersonal) setIsDropOverPersonal(true);
+            }}
+            onDragLeave={() => setIsDropOverPersonal(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDropOverPersonal(false);
+              const droppedUrl = e.dataTransfer.getData('text/plain') || locationInput;
+              addCurrentPageToPersonalToolbar(undefined, droppedUrl);
+            }}
             className={
               isRetro
-                ? 'flex items-center px-1.5 py-0.5 bg-[#c0c0c0] border-t border-white border-b border-[#808080]'
-                : 'flex items-center px-2 py-1 bg-[#F6F5F4] border-b border-[#D5D3CF]'
+                ? `flex items-center px-1.5 py-0.5 border-t border-white border-b border-[#808080] transition-colors ${
+                    isDropOverPersonal ? 'bg-[#d8d8d8] outline-1 outline-dashed outline-[#000080]' : 'bg-[#c0c0c0]'
+                  }`
+                : `flex items-center px-2 py-1 border-b border-[#D5D3CF] transition-colors ${
+                    isDropOverPersonal ? 'bg-blue-50 outline-1 outline-dashed outline-blue-600' : 'bg-[#F6F5F4]'
+                  }`
             }
           >
             <div className="flex items-stretch w-full overflow-x-auto">
               {renderVerticalGrippy('personal', 'Personal Toolbar')}
               <div className="flex items-center gap-1">
-                {[
-                  { label: 'Google AI', route: 'ai:gemini' as BrowserRoute, channel: false },
-                  { label: 'Duck.ai', route: 'ai:duck' as BrowserRoute, channel: false },
-                  { label: 'Perplexity', route: 'ai:perplexity' as BrowserRoute, channel: false },
-                  { label: 'ChatGPT', route: 'ai:chatgpt' as BrowserRoute, channel: false },
-                  { label: 'Claude', route: 'ai:claude' as BrowserRoute, channel: false },
-                  { label: 'RAM & Traffic', route: 'about:memory' as BrowserRoute, channel: true },
-                  { label: 'About Mozzo', route: 'about:mozzo' as BrowserRoute, channel: true },
-                ].map((link) => {
-                  const active = currentRoute === link.route;
+                {personalToolbarItems.map((link) => {
+                  const active = !externalPreview && (link.route ? currentRoute === link.route : locationInput === link.url);
                   return (
                     <button
-                      key={link.label}
+                      key={`${link.label}-${link.url}`}
                       type="button"
-                      onClick={() => navigateTo(link.route)}
+                      onClick={() => openPreviewBookmark(link, 'Personal Toolbar Folder')}
                       className={
                         isRetro
                           ? `retro-btn px-2 py-0.5 text-[11px] whitespace-nowrap inline-flex items-center gap-1 ${
                               active ? 'retro-btn-active font-bold' : ''
                             }`
-                          : `px-2.5 py-0.5 rounded text-xs whitespace-nowrap transition-colors ${
+                          : `px-2.5 py-0.5 rounded text-xs whitespace-nowrap inline-flex items-center gap-1 transition-colors ${
                               active
                                 ? 'bg-blue-100 text-blue-800 font-medium'
                                 : 'text-slate-700 hover:bg-slate-200/70'
                             }`
                       }
                     >
-                      {isRetro && (link.channel ? <NetscapeChannelIcon /> : <NetscapePenIcon />)}
+                      {isRetro ? <NetscapePenIcon /> : <Bookmark className="w-3 h-3 text-teal-700/80 shrink-0" />}
                       <span>{link.label}</span>
                     </button>
                   );
@@ -1256,7 +1698,52 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
               : 'min-h-[370px] bg-white p-6'
           }
         >
-          {currentRoute === 'about:mozzo' && (
+          {externalPreview && (
+            <div className={`max-w-2xl mx-auto ${isRetro ? 'bg-white retro-bevel-in p-5 text-black retro-serif' : 'p-5 border border-slate-200 rounded-lg bg-slate-50/70'}`}>
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                <div>
+                  {externalPreview.folder && (
+                    <div className="text-[11px] font-mono uppercase tracking-wide text-slate-500 mb-1">
+                      Bookmarks / {externalPreview.folder}
+                    </div>
+                  )}
+                  <h3 className="text-base font-bold text-slate-900">{externalPreview.label}</h3>
+                  <div className="text-xs font-mono text-blue-700 break-all mt-1">{externalPreview.url}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => addCurrentPageToPersonalToolbar(externalPreview.label, externalPreview.url)}
+                  className={
+                    isRetro
+                      ? 'retro-bevel-out-thin px-2.5 py-1 text-xs font-sans shrink-0'
+                      : 'px-2.5 py-1 text-xs font-medium bg-white border border-slate-300 rounded hover:bg-slate-100 shrink-0'
+                  }
+                >
+                  Pin to Personal Toolbar
+                </button>
+              </div>
+              <p className="text-xs text-slate-600 mt-3 leading-relaxed">
+                {externalPreview.url.includes('web.archive.org')
+                  ? 'Wayback Machine pure snapshot mode (YYYYMMid_ — without the heavy Wayback JS toolbar), ideal for testing classic late-90s / early-2000s HTML in Mozzo Navigator.'
+                  : 'External open-web / FOSS bookmark opened cleanly inside WebKit2GTK with built-in ad/tracker filtering and persistent local storage.'}
+              </p>
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => setExternalPreview(null)}
+                  className={
+                    isRetro
+                      ? 'retro-bevel-out-thin px-3 py-1 text-xs font-sans'
+                      : 'px-3 py-1.5 text-xs font-medium bg-slate-900 text-white rounded hover:bg-slate-800'
+                  }
+                >
+                  Back to {ROUTE_URLS[currentRoute]}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!externalPreview && currentRoute === 'about:mozzo' && (
             isRetro ? (
               /* Authentic 1998 Netscape Communicator 4.06 About Page Layout (English) */
               <div className="max-w-3xl mx-auto retro-serif text-black space-y-6">
@@ -1317,7 +1804,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                       AIChats
                     </span>
                     <span>
-                      Persistent local CookieManager SQLite store for Google AI, Duck.ai, Perplexity, ChatGPT &amp; Claude logins.
+                      Persistent local CookieManager SQLite store for ChatGPT, Duck.ai, Google AI &amp; Perplexity logins.
                     </span>
                   </div>
                 </div>
@@ -1384,11 +1871,12 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
             )
           )}
 
-          {(currentRoute === 'ai:gemini' ||
-            currentRoute === 'ai:duck' ||
-            currentRoute === 'ai:perplexity' ||
-            currentRoute === 'ai:chatgpt' ||
-            currentRoute === 'ai:claude') && (
+          {!externalPreview &&
+            (currentRoute === 'ai:gemini' ||
+              currentRoute === 'ai:duck' ||
+              currentRoute === 'ai:perplexity' ||
+              currentRoute === 'ai:chatgpt' ||
+              currentRoute === 'ddg:lite') && (
             <div
               className={`max-w-2xl mx-auto flex flex-col h-[310px] ${
                 isRetro ? 'bg-white retro-bevel-in p-3 text-black' : 'border border-slate-200 rounded-lg p-4 bg-slate-50/40'
@@ -1404,7 +1892,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                     ? 'Perplexity (WebKit2GTK Session)'
                     : currentRoute === 'ai:chatgpt'
                     ? 'ChatGPT (WebKit2GTK Session)'
-                    : 'Claude AI (WebKit2GTK Session)'}
+                    : 'DuckDuckGo Lite (WebKit2GTK Session)'}
                 </span>
                 <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                   {blockImagesOn ? 'Images OFF · ' : ''}
@@ -1458,7 +1946,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
             </div>
           )}
 
-          {currentRoute === 'about:memory' && (
+          {!externalPreview && currentRoute === 'about:memory' && (
             <div className={`max-w-2xl mx-auto ${isRetro ? 'bg-white retro-bevel-in p-4 text-black' : 'space-y-4'}`}>
               <h3 className={`text-sm font-bold ${isRetro ? 'retro-serif text-base mb-2' : 'text-slate-900'}`}>
                 Memory &amp; Traffic Saver Inspector
@@ -1492,7 +1980,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                 <div className="font-mono text-[11px] text-slate-600 break-all">
                   User-Agent:{' '}
                   {config.userAgentProfile === 'firefoxLinux'
-                    ? 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0'
+                    ? 'Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0'
                     : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'}
                 </div>
               </div>
@@ -1559,6 +2047,7 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                 {activeModal === 'refView' && 'Original Reference: View Menu & Docked Grippy Chips'}
                 {activeModal === 'pageSource' && `Page Source — ${ROUTE_URLS[currentRoute]}`}
                 {activeModal === 'pageInfo' && `Page Info & Security — ${ROUTE_URLS[currentRoute]}`}
+                {activeModal === 'searchEngine' && 'Set Default Search Engine'}
               </div>
               <button
                 type="button"
@@ -1661,6 +2150,77 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                     </dd>
                   </div>
                 </dl>
+              )}
+
+              {activeModal === 'searchEngine' && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSearchEngine(draftEngine);
+                    setCustomSearchUrl(draftCustomSearchUrl.trim());
+                    setActiveModal('none');
+                    const lbl =
+                      draftEngine === 'custom'
+                        ? 'Custom'
+                        : SEARCH_ENGINE_PRESETS[draftEngine].label;
+                    setStatusMessage(`Default search engine set to: ${lbl}`);
+                  }}
+                  className="space-y-3 text-xs"
+                >
+                  <div>
+                    <label htmlFor="preview-search-engine" className="block font-medium text-slate-700 mb-1">
+                      Default search engine (Location Bar &amp; Search button):
+                    </label>
+                    <select
+                      id="preview-search-engine"
+                      value={draftEngine}
+                      onChange={(e) => setDraftEngine(e.target.value as SearchEngineKey)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-slate-900"
+                    >
+                      {(Object.keys(SEARCH_ENGINE_PRESETS) as Array<keyof typeof SEARCH_ENGINE_PRESETS>).map((key) => (
+                        <option key={key} value={key}>
+                          {SEARCH_ENGINE_PRESETS[key].label}
+                        </option>
+                      ))}
+                      <option value="custom">Custom Search URL ({'{query}'})</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="preview-search-template" className="block font-medium text-slate-700 mb-1">
+                      Query URL template:
+                    </label>
+                    <input
+                      id="preview-search-template"
+                      type="text"
+                      disabled={draftEngine !== 'custom'}
+                      value={
+                        draftEngine === 'custom'
+                          ? draftCustomSearchUrl
+                          : SEARCH_ENGINE_PRESETS[draftEngine].template
+                      }
+                      onChange={(e) => setDraftCustomSearchUrl(e.target.value)}
+                      placeholder="https://example.com/search?q={query}"
+                      className="w-full px-2.5 py-1.5 bg-white disabled:bg-slate-100 border border-slate-300 rounded font-mono text-slate-800"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal('none')}
+                      className="px-3 py-1.5 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-100"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-3 py-1.5 bg-slate-900 text-white rounded hover:bg-slate-800"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
               )}
             </div>
           </div>

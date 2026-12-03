@@ -100,17 +100,29 @@ jobs:
           path: dist-arch/*.pkg.tar.*
 
   publish-release:
-    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: [build-deb, build-rpm, build-arch]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - name: Determine release tag
+        id: rel
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [[ -z "$TAG" ]]; then
+            RAW="${{ github.event.inputs.version || github.ref_name }}"
+            RAW="${RAW#v}"
+            if [[ -z "$RAW" || "$RAW" == "main" ]]; then RAW="1.0.0"; fi
+            TAG="v${RAW}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Attach packages to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name || github.ref_name }}
+          tag_name: ${{ steps.rel.outputs.tag }}
+          overwrite_files: true
           files: |
             artifacts/pkg-deb/*.deb
             artifacts/pkg-rpm/*.rpm

@@ -151,7 +151,7 @@ export const ConfigSidebar: React.FC<ConfigSidebarProps> = ({ config, onChange, 
         <ToggleRow
           id="cfg-ai-cookies"
           label="Cookie persistenti per Chat AI"
-          hint="Mantiene il login di Google AI, Duck.ai, Perplexity, ChatGPT e Claude su disco locale."
+          hint="Mantiene sessioni e preferenze di ChatGPT, Duck.ai, Google AI e Perplexity su disco locale."
           checked={config.persistentAiCookies}
           onToggle={(v) => update('persistentAiCookies', v)}
         />
@@ -201,12 +201,12 @@ export const ConfigSidebar: React.FC<ConfigSidebarProps> = ({ config, onChange, 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Firefox 128 Linux
+              Firefox 136 Linux
             </button>
           </div>
           <p className="text-[11px] font-mono text-slate-500 mt-1.5 break-all leading-snug">
             {config.userAgentProfile === 'firefoxLinux'
-              ? 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0'
+              ? 'Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0'
               : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'}
           </p>
         </div>

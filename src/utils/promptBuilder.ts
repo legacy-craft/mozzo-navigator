@@ -99,12 +99,12 @@ export function buildCraftAnythingPrompt(config: NavigatorConfig): GeneratedProm
     : 'Single-WebView window with fast bookmark switching to keep RAM minimal on 1 GB PCs.';
 
   const aiBarClause = config.aiQuickBar
-    ? '3) Personal/AI Bar: quick buttons (Gemini, ChatGPT, Claude, DuckDuckGo Lite, About).'
+    ? '3) Personal/Bookmarks Bar: quick buttons (About Mozzo, ChatGPT, Duck.ai, DuckDuckGo Lite, Google AI, Perplexity, RAM & Traffic).'
     : '3) Personal Bar: customizable lightweight bookmark buttons.';
 
   const uaString =
     config.userAgentProfile === 'firefoxLinux'
-      ? 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0'
+      ? 'Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0'
       : 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 
   const securityClause = config.strictSecurity
@@ -118,10 +118,10 @@ export function buildCraftAnythingPrompt(config: NavigatorConfig): GeneratedProm
       'Free-tier traffic rule: Keep response concise. Output ONLY mozzo_navigator.py with zero verbose comments or extra pip dependencies. On ImportError, print exact apt/dnf/pacman install hint for python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1.',
       'Startup & UI:',
       '- Open in clean Modern GTK3 look by default (retro_mode=False).',
-      '- Authentic Netscape-style usable menu bar: File (New Window, Open Page, Save As, Print, Quit), Edit (Copy URL, Find in Page, Clear Cache, Preferences), View (Hide/Show Nav/Location/Personal Toolbars, Classic 90s Navigator CSS, Increase/Decrease Font, Reload, Show Images, Stop Loading, Page Source, Page Info, Adblock, Low-RAM, User-Agent toggle), Go (Back, Forward, Home, History), Communicator (Bookmarks, Gemini/ChatGPT/Claude, RAM & Traffic Info), Help (About Mozzo Navigator).',
+      '- Authentic Netscape-style usable menu bar: File (New Window, Open Page, Save As, Print, Quit), Edit (Copy URL, Find in Page, Clear Cache, Preferences), View (Hide/Show Nav/Location/Personal Toolbars, Classic 90s Navigator CSS, Increase/Decrease Font, Reload, Show Images, Stop Loading, Page Source, Page Info, Adblock, Low-RAM, User-Agent toggle), Go (Back, Forward, Home, History), Communicator (Bookmarks, ChatGPT/Duck.ai/Google AI/Perplexity, RAM & Traffic Info), Help (About Mozzo Navigator).',
       '- Three horizontal bars with authentic Netscape grippy collapse handles: open bars have a slim left vertical ▼ grippy button; collapsed bars hide and dock side-by-side as compact horizontal ▶ grippy chips inside ONE slim tray row below open bars:',
       '  1) Navigation Toolbar: Back, Forward, Reload, Home, Search, Mozzo, Print, Security, Stop + right sailboat/Mozzo loading throbber.',
-      '  2) Location Bar: Bookmarks button, URL Gtk.Entry, AI Chats button.',
+      '  2) Location Bar: Bookmarks button, draggable Location page icon, URL Gtk.Entry.',
       `  3) ${aiBarClause.replace('3) ', '')}`,
       '- Bottom status bar showing load state ("Document: Done."), HTTPS lock, and RAM/adblock mode.',
       `- ${tabClause}`,
@@ -155,7 +155,7 @@ export function buildCraftAnythingPrompt(config: NavigatorConfig): GeneratedProm
     '- Authentic usable menu bar: File (New Window, Open Page, Save As, Print, Quit), Edit (Copy URL, Find in Page, Clear Cache, Preferences), View (Hide/Show Toolbars, Classic 90s CSS, Increase/Decrease Font, Reload, Show Images, Stop, Page Source, Page Info, Adblock/Low-RAM/UA toggles), Go (Back, Forward, Home, History), Communicator (Bookmarks, AI Chats, Memory Info), Help (About).',
     '- 3 horizontal bars with Netscape-style grippy handles: open bars show a left vertical ▼ grippy; collapsed bars dock side-by-side as compact horizontal ▶ grippy chips in a single slim tray row below open bars:',
     '  1) Nav Toolbar: Back, Forward, Reload, Home, Search, Mozzo, Print, Security, Stop + right sailboat/Mozzo loading throbber.',
-    '  2) Location Bar: Bookmarks menu, URL entry, AI Chats button.',
+    '  2) Location Bar: Bookmarks menu, draggable Location page icon, URL entry.',
     `  ${aiBarClause}`,
     '- Bottom status bar: "Document: Done.", HTTPS lock indicator, active Low-RAM/Adblock badge.',
     `- ${tabClause}`,
@@ -163,7 +163,7 @@ export function buildCraftAnythingPrompt(config: NavigatorConfig): GeneratedProm
     `- WebKit2 tuning: ${ramFlags.join('; ')}.`,
     `- Bandwidth & AI Chats: ${netFlags.join('; ')}; disable prefetch/telemetry; hardware acceleration configurable/safe for old GPUs.`,
     `- ${securityClause}`,
-    `- HTTP Identity: NEVER send "Mozzo" in User-Agent. Default User-Agent: "${uaString}" (plus View switcher between Safari/WebKit Linux and Firefox 128 Linux for strict sites).`,
+    `- HTTP Identity: NEVER send "Mozzo" in User-Agent. Default User-Agent: "${uaString}" (plus View switcher between Safari/WebKit Linux and Firefox 136 Linux for strict sites).`,
     '- Built-in offline "about:mozzo" start page in English (Netscape About style when 90s CSS is active).',
   ].join('\n');
 

@@ -133,17 +133,21 @@ export const NetscapeStopIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' })
 
 export const NetscapeBookmarksFolderIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 16 16" className={className}>
-    <path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13v-9.5z" fill="#7cb3e8" stroke="#284c78" strokeWidth="1.1" />
-    <path d="M2.5 5.5h11v6.5h-11z" fill="#a8d1f7" />
-    <path d="M10.5 3v6l1.5-1.2 1.5 1.2V3h-3z" fill="#d93838" stroke="#5e1212" strokeWidth="0.6" />
+    <path d="M1.5 4h4.4l1.3 1.4h7.3v8.4h-13z" fill="#6f7ee6" stroke="#232c6e" strokeWidth="1" />
+    <path d="M10.8 1.2L13.5 3.9 8.8 8.6 6.2 6z" fill="#0d8585" stroke="#043838" strokeWidth="0.95" />
+    <path d="M7 6.2l4-4 .9.9-4 4z" fill="#4ad4ce" />
+    <path d="M1.5 6.2h10.8l2.2 7.6H3.2z" fill="#a2afff" stroke="#232c6e" strokeWidth="1" />
   </svg>
 );
 
-export const NetscapeLocationPageIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
+export const NetscapeLocationPageIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 16 16" className={className}>
-    <path d="M3 1.5h7l3 3V14.5H3V1.5z" fill="#ffffff" stroke="#404040" strokeWidth="1.1" />
-    <path d="M10 1.5v3h3" fill="#b8e0a0" stroke="#404040" strokeWidth="0.9" />
-    <path d="M5 7h6M5 9.5h6M5 12h4" stroke="#2f6690" strokeWidth="1.1" />
+    <rect x="3" y="2.8" width="9.5" height="11.4" fill="#808080" opacity="0.5" />
+    <path d="M2 1.8h7.2l2.3 2.3V13.3H2z" fill="#fffef0" stroke="#404058" strokeWidth="1" />
+    <path d="M9.2 1.8v2.3h2.3" fill="#dcdcc0" stroke="#404058" strokeWidth="0.8" />
+    <path d="M3.8 6.2h5M3.8 8.5h4.2M3.8 10.8h5" stroke="#7c98be" strokeWidth="0.9" />
+    <path d="M11.8 1.4L14.5 4.1 8.2 10.4 5.4 10.9 5.9 8.1z" fill="#0d8585" stroke="#043838" strokeWidth="1" />
+    <path d="M6.7 8.4L12 3.1l1 1-5.3 5.3z" fill="#4ad4ce" />
   </svg>
 );
 
@@ -157,8 +161,9 @@ export const NetscapeRelatedGlobeIcon: React.FC<IconProps> = ({ className = 'w-4
 
 export const NetscapePenIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
   <svg viewBox="0 0 16 16" className={className}>
-    <path d="M11.5 2L14 4.5 6 12.5 2.5 13.5 3.5 10 11.5 2z" fill="#2c9e8b" stroke="#144a42" strokeWidth="1" />
-    <path d="M10.5 3l2.5 2.5" stroke="#a6f0e3" strokeWidth="1.2" />
+    <path d="M11.8 3.6L14.2 6 7 13.2l-2-.4-.4-2z" fill="#808080" opacity="0.65" />
+    <path d="M11.2 2L14 4.8 6.6 12.2 3.2 12.8 3.8 9.4z" fill="#0d8585" stroke="#043838" strokeWidth="1" strokeLinejoin="miter" />
+    <path d="M4.7 9.9L11.4 3.2l1.1 1.1-6.7 6.7z" fill="#4ad4ce" />
   </svg>
 );
 

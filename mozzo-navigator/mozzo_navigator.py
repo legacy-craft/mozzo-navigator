@@ -73,7 +73,9 @@ DATA_DIR = Path.home() / ".local" / "share" / "mozzo-navigator"
 CSS_FILE = APP_DIR / "navigator_90s.css"
 FILTERS_FILE = APP_DIR / "filters.json"
 ICON_FILE = APP_DIR / "mozzo-icon.svg"
-BOOKMARKS_FILE = DATA_DIR / "bookmarks.json"
+BOOKMARKS_FILE = DATA_DIR / "bookmarks.html"
+LEGACY_BOOKMARKS_JSON = DATA_DIR / "bookmarks.json"
+PERSONAL_TOOLBAR_FOLDER = "Personal Toolbar Folder"
 SETTINGS_FILE = DATA_DIR / "settings.json"
 
 
@@ -109,15 +111,87 @@ UA_FIREFOX_LINUX = (
     "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
 )
 
+DEFAULT_BOOKMARK_FOLDERS: list[str] = [
+    PERSONAL_TOOLBAR_FOLDER,
+    "Search",
+    "Business and Finance",
+    "Computers and Internet",
+    "Directories",
+    "Entertainment and Lifestyle",
+    "News and Sports",
+    "Shopping and Classifieds",
+    "Travel and Leisure",
+    "Time Capsule",
+    "Time Capsule/90s Portals & Hosts",
+    "Time Capsule/University Birthplaces",
+    "Personal Bookmarks",
+]
+
 DEFAULT_BOOKMARKS: list[tuple[str, str, str]] = [
-    ("Google AI", "https://www.google.com/ai", ""),
-    ("Duck.ai", "https://duck.ai/", ""),
-    ("Perplexity", "https://www.perplexity.ai/", ""),
-    ("ChatGPT", "https://chatgpt.com/", ""),
-    ("Claude AI", "https://claude.ai/new", ""),
-    ("DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/", ""),
-    ("RAM & Traffic", "about:memory", ""),
-    ("About Mozzo", "about:mozzo", ""),
+    # Personal Toolbar Folder (shown on the 3rd bar; alphabetical)
+    ("About Mozzo", "about:mozzo", PERSONAL_TOOLBAR_FOLDER),
+    ("ChatGPT", "https://chatgpt.com/", PERSONAL_TOOLBAR_FOLDER),
+    ("Duck.ai", "https://duck.ai/", PERSONAL_TOOLBAR_FOLDER),
+    ("DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/", PERSONAL_TOOLBAR_FOLDER),
+    ("Google AI", "https://www.google.com/ai", PERSONAL_TOOLBAR_FOLDER),
+    ("Perplexity", "https://www.perplexity.ai/", PERSONAL_TOOLBAR_FOLDER),
+    ("RAM & Traffic", "about:memory", PERSONAL_TOOLBAR_FOLDER),
+    # Search
+    ("DuckDuckGo Lite", "https://lite.duckduckgo.com/lite/", "Search"),
+    ("Ecosia (EU)", "https://www.ecosia.org/", "Search"),
+    ("FrogFind (Retro HTML)", "http://frogfind.com/", "Search"),
+    ("Qwant (EU)", "https://www.qwant.com/", "Search"),
+    ("Startpage (EU)", "https://www.startpage.com/", "Search"),
+    ("Wiby (Classic Web)", "http://wiby.me/", "Search"),
+    # Computers and Internet
+    ("Archive.org Software", "https://archive.org/details/software", "Computers and Internet"),
+    ("Debian", "https://www.debian.org/", "Computers and Internet"),
+    ("DistroWatch", "https://distrowatch.com/", "Computers and Internet"),
+    ("F-Droid (FOSS Apps)", "https://f-droid.org/", "Computers and Internet"),
+    ("Kernel.org", "https://www.kernel.org/", "Computers and Internet"),
+    ("Mozzo Navigator (GitHub)", "https://github.com/legacy-craft/mozzo-navigator", "Computers and Internet"),
+    # Directories (Free Knowledge & Maps)
+    ("Internet Archive", "https://archive.org/", "Directories"),
+    ("OpenStreetMap", "https://www.openstreetmap.org/", "Directories"),
+    ("Project Gutenberg", "https://www.gutenberg.org/", "Directories"),
+    ("Wikipedia", "https://en.wikipedia.org/", "Directories"),
+    ("Wiktionary", "https://en.wiktionary.org/", "Directories"),
+    # Entertainment and Lifestyle
+    ("Free Music Archive", "https://freemusicarchive.org/", "Entertainment and Lifestyle"),
+    ("LibriVox (Free Audiobooks)", "https://librivox.org/", "Entertainment and Lifestyle"),
+    ("Standard Ebooks", "https://standardebooks.org/", "Entertainment and Lifestyle"),
+    # News and Sports
+    ("68k News (Retro HTML)", "http://68k.news/", "News and Sports"),
+    ("LWN.net (Linux News)", "https://lwn.net/", "News and Sports"),
+    ("Wikinews", "https://en.wikinews.org/", "News and Sports"),
+    # Travel and Leisure
+    ("OpenTopoMap", "https://opentopomap.org/", "Travel and Leisure"),
+    ("Wikivoyage (Free Guides)", "https://en.wikivoyage.org/", "Travel and Leisure"),
+    # Time Capsule -> 90s Portals & Hosts
+    ("AltaVista (1997)", "https://web.archive.org/web/199706id_/http://altavista.digital.com/", "Time Capsule/90s Portals & Hosts"),
+    ("Excite (1996)", "https://web.archive.org/web/199610id_/http://www.excite.com/", "Time Capsule/90s Portals & Hosts"),
+    ("GeoCities (1996)", "https://web.archive.org/web/199610id_/http://www.geocities.com/", "Time Capsule/90s Portals & Hosts"),
+    ("Infoseek (1996)", "https://web.archive.org/web/199605id_/http://www.infoseek.com/", "Time Capsule/90s Portals & Hosts"),
+    ("Lycos (1996)", "https://web.archive.org/web/199610id_/http://www.lycos.com/", "Time Capsule/90s Portals & Hosts"),
+    ("Prodigy (1996)", "https://web.archive.org/web/199610id_/http://www.prodigy.com/", "Time Capsule/90s Portals & Hosts"),
+    ("Tripod (1996)", "https://web.archive.org/web/199610id_/http://www.tripod.com/", "Time Capsule/90s Portals & Hosts"),
+    ("Yahoo! (Jun 1997)", "https://web.archive.org/web/199706id_/http://www.yahoo.com/", "Time Capsule/90s Portals & Hosts"),
+    # Time Capsule -> University Birthplaces
+    ("Google! BackRub — Stanford (1997)", "https://web.archive.org/web/199712id_/http://backrub.stanford.edu/", "Time Capsule/University Birthplaces"),
+    ("Google! Beta — Stanford (1998)", "https://web.archive.org/web/199811id_/http://google.stanford.edu/", "Time Capsule/University Birthplaces"),
+    ("MIT AI Lab (1996)", "https://web.archive.org/web/199612id_/http://www.ai.mit.edu/", "Time Capsule/University Birthplaces"),
+    ("NCSA Mosaic — UIUC (1996)", "https://web.archive.org/web/199611id_/http://www.ncsa.uiuc.edu/", "Time Capsule/University Birthplaces"),
+    ("Stanford Database Group (1997)", "https://web.archive.org/web/199706id_/http://www-db.stanford.edu/", "Time Capsule/University Birthplaces"),
+    ("SunSITE UNC (1997)", "https://web.archive.org/web/199706id_/http://sunsite.unc.edu/", "Time Capsule/University Birthplaces"),
+    ("UC Berkeley CS (1997)", "https://web.archive.org/web/199706id_/http://www.cs.berkeley.edu/", "Time Capsule/University Birthplaces"),
+    # Time Capsule (Easter Egg core milestones)
+    ("CERN — First Website (HTTP)", "http://info.cern.ch/", "Time Capsule"),
+    ("Debian GNU/Linux (Jun 1997)", "https://web.archive.org/web/199706id_/http://www.debian.org/", "Time Capsule"),
+    ("Linux.org (1997)", "https://web.archive.org/web/199706id_/http://www.linux.org/", "Time Capsule"),
+    ("NASA (Jun 1997)", "https://web.archive.org/web/199706id_/http://www.nasa.gov/", "Time Capsule"),
+    ("Netscape Communicator 4 (1997)", "https://web.archive.org/web/199706id_/http://home.netscape.com/flash2/comprod/products/communicator/index.html", "Time Capsule"),
+    ("Netscape Home (Jun 1998)", "https://web.archive.org/web/199806id_/http://home.netscape.com/", "Time Capsule"),
+    ("Wikipedia (May 2001)", "https://web.archive.org/web/200105id_/http://www.wikipedia.com/", "Time Capsule"),
 ]
 
 DEFAULT_SEARCH_ENGINE_KEY = "duckduckgo_lite"
@@ -241,22 +315,27 @@ RETRO_ICON_SVGS: dict[str, bytes] = {
     ),
     "BookmarksFolder": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
-        b'<path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13v-9.5z" fill="#7cb3e8" stroke="#284c78" stroke-width="1.1"/>'
-        b'<path d="M2.5 5.5h11v6.5h-11z" fill="#a8d1f7"/>'
-        b'<path d="M10.5 3v6l1.5-1.2 1.5 1.2V3h-3z" fill="#d93838" stroke="#5e1212" stroke-width="0.6"/>'
+        b'<path d="M1.5 4h4.4l1.3 1.4h7.3v8.4h-13z" fill="#6f7ee6" stroke="#232c6e" stroke-width="1"/>'
+        b'<path d="M10.8 1.2L13.5 3.9 8.8 8.6 6.2 6z" fill="#0d8585" stroke="#043838" stroke-width="0.95"/>'
+        b'<path d="M7 6.2l4-4 .9.9-4 4z" fill="#4ad4ce"/>'
+        b'<path d="M1.5 6.2h10.8l2.2 7.6H3.2z" fill="#a2afff" stroke="#232c6e" stroke-width="1"/>'
         b"</svg>"
     ),
     "LocationPage": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
-        b'<path d="M3 1.5h7l3 3V14.5H3V1.5z" fill="#ffffff" stroke="#404040" stroke-width="1.1"/>'
-        b'<path d="M10 1.5v3h3" fill="#b8e0a0" stroke="#404040" stroke-width="0.9"/>'
-        b'<path d="M5 7h6M5 9.5h6M5 12h4" stroke="#2f6690" stroke-width="1.1"/>'
+        b'<rect x="3" y="2.8" width="9.5" height="11.4" fill="#808080" opacity="0.5"/>'
+        b'<path d="M2 1.8h7.2l2.3 2.3V13.3H2z" fill="#fffef0" stroke="#404058" stroke-width="1"/>'
+        b'<path d="M9.2 1.8v2.3h2.3" fill="#dcdcc0" stroke="#404058" stroke-width="0.8"/>'
+        b'<path d="M3.8 6.2h5M3.8 8.5h4.2M3.8 10.8h5" stroke="#7c98be" stroke-width="0.9"/>'
+        b'<path d="M11.8 1.4L14.5 4.1 8.2 10.4 5.4 10.9 5.9 8.1z" fill="#0d8585" stroke="#043838" stroke-width="1"/>'
+        b'<path d="M6.7 8.4L12 3.1l1 1-5.3 5.3z" fill="#4ad4ce"/>'
         b"</svg>"
     ),
     "Pen": (
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
-        b'<path d="M11.5 2L14 4.5 6 12.5 2.5 13.5 3.5 10 11.5 2z" fill="#2c9e8b" stroke="#144a42" stroke-width="1"/>'
-        b'<path d="M10.5 3l2.5 2.5" stroke="#a6f0e3" stroke-width="1.2"/>'
+        b'<path d="M11.8 3.6L14.2 6 7 13.2l-2-.4-.4-2z" fill="#808080" opacity="0.65"/>'
+        b'<path d="M11.2 2L14 4.8 6.6 12.2 3.2 12.8 3.8 9.4z" fill="#0d8585" stroke="#043838" stroke-width="1" stroke-linejoin="miter"/>'
+        b'<path d="M4.7 9.9L11.4 3.2l1.1 1.1-6.7 6.7z" fill="#4ad4ce"/>'
         b"</svg>"
     ),
     "Channel": (
@@ -321,22 +400,26 @@ def _svg_to_pixbuf(svg_bytes: bytes, width: int = 22, height: int | None = None)
 
 
 class _BookmarkHTMLParser(HTMLParser):
-    """Parser for Netscape / Firefox / Chromium exported bookmarks HTML files with folder hierarchy."""
+    """Parser for Netscape / Firefox / Chromium bookmarks.html files (preserving Personal Toolbar Folder and empty folders)."""
 
-    _ROOT_WRAPPERS = {
+    _TRANSPARENT_WRAPPERS = {
         "bookmarks",
         "bookmarks menu",
-        "bookmarks bar",
-        "bookmarks toolbar",
-        "personal toolbar",
-        "personal toolbar folder",
         "other bookmarks",
         "mozzo navigator bookmarks",
     }
+    _TOOLBAR_ALIASES = {
+        "personal toolbar",
+        "personal toolbar folder",
+        "bookmarks toolbar",
+        "bookmarks bar",
+    }
 
-    def __init__(self) -> None:
+    def __init__(self, native_mode: bool = False) -> None:
         super().__init__(convert_charrefs=True)
+        self.native_mode = native_mode
         self.items: list[tuple[str, str, str]] = []
+        self.folders: list[str] = []
         self._in_a = False
         self._href = ""
         self._text_parts: list[str] = []
@@ -351,10 +434,18 @@ class _BookmarkHTMLParser(HTMLParser):
             pending = self._pending_folder.strip()
             self._pending_folder = ""
             has_active_parent = any(self._dl_stack)
-            if not pending or (not has_active_parent and pending.lower() in self._ROOT_WRAPPERS):
+            low = pending.lower()
+            if not pending or (not has_active_parent and low in self._TRANSPARENT_WRAPPERS):
                 self._dl_stack.append("")
             else:
-                self._dl_stack.append(pending.replace("/", " - "))
+                if not has_active_parent and low in self._TOOLBAR_ALIASES:
+                    folder_name = PERSONAL_TOOLBAR_FOLDER
+                else:
+                    folder_name = pending.replace("/", " - ")
+                self._dl_stack.append(folder_name)
+                full_folder = "/".join(part for part in self._dl_stack if part)
+                if full_folder and full_folder not in self.folders:
+                    self.folders.append(full_folder)
         elif t == "h3":
             self._in_h3 = True
             self._h3_parts = []
@@ -474,6 +565,10 @@ entry.mozzo-location {
 .mozzo-status-panel {
   padding: 0 4px;
 }
+.mozzo-drop-active {
+  background-color: alpha(#3584e4, 0.14);
+  outline: 1px dashed #3584e4;
+}
 """
 
 
@@ -520,6 +615,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.is_loading = False
         self._loading_internal = False
         self._syncing_retro_menu = False
+        self._throbber_timer_id: int = 0
+        self._throbber_bw_active: bool = False
+        self._throbber_img: Gtk.Image | None = None
+        self._throbber_pb_color: GdkPixbuf.Pixbuf | None = None
+        self._throbber_pb_bw: GdkPixbuf.Pixbuf | None = None
         self.session_history: list[tuple[str, str]] = []
         self.nav_icon_widgets: list[tuple[Gtk.Image, str, str]] = []
         self.grippy_v_widgets: list[Gtk.Button] = []
@@ -548,6 +648,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         self.content_filter = None
 
+        self.bookmark_folders: list[str] = []
         self.bookmarks = self._load_bookmarks()
         self.cookie_manager = None
         if related_view is not None:
@@ -771,11 +872,20 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 34, 34, True)
                 if pb.get_width() >= 34 and pb.get_height() >= 34:
                     pb = pb.new_subpixbuf(3, 3, 28, 28)
-                throbber_btn.add(Gtk.Image.new_from_pixbuf(pb))
+                self._throbber_pb_color = pb
+                try:
+                    pb_bw = pb.copy()
+                    pb.saturate_and_pixelate(pb_bw, 0.0, False)
+                    self._throbber_pb_bw = pb_bw
+                except Exception:
+                    self._throbber_pb_bw = None
+                self._throbber_img = Gtk.Image.new_from_pixbuf(pb)
+                throbber_btn.add(self._throbber_img)
             except GLib.Error:
                 throbber_btn.set_label("M")
         else:
             throbber_btn.set_label("M")
+        self.connect("destroy", self._on_window_destroy)
         self.nav_bar.pack_end(throbber_btn, False, False, 2)
         root.pack_start(self.nav_bar, False, False, 0)
 
@@ -797,8 +907,25 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.location_bar.pack_start(bm_btn, False, False, 0)
 
         loc_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        self.loc_drag_box = Gtk.EventBox()
+        self.loc_drag_box.set_visible_window(False)
+        self.loc_drag_box.set_above_child(True)
+        self.loc_drag_box.set_tooltip_text("Drag this to create a link to this page")
         self.loc_icon_img = Gtk.Image()
-        loc_box.pack_start(self.loc_icon_img, False, False, 0)
+        self.loc_drag_box.add(self.loc_icon_img)
+        dnd_targets = [
+            Gtk.TargetEntry.new("text/plain", 0, 0),
+            Gtk.TargetEntry.new("text/uri-list", 0, 1),
+        ]
+        self.loc_drag_box.drag_source_set(
+            Gdk.ModifierType.BUTTON1_MASK,
+            dnd_targets,
+            Gdk.DragAction.COPY,
+        )
+        self.loc_drag_box.connect("realize", self._on_loc_drag_realize)
+        self.loc_drag_box.connect("drag-begin", self._on_loc_drag_begin)
+        self.loc_drag_box.connect("drag-data-get", self._on_loc_drag_data_get)
+        loc_box.pack_start(self.loc_drag_box, False, False, 0)
         loc_box.pack_start(Gtk.Label(label="Location:"), False, False, 0)
         self.location_bar.pack_start(loc_box, False, False, 2)
 
@@ -810,9 +937,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.location_bar.pack_start(self.url_entry, True, True, 0)
         root.pack_start(self.location_bar, False, False, 0)
 
-        # Bar 3: Personal / AI Quick Toolbar (customizable shortcuts)
+        # Bar 3: Personal Toolbar (renders items from 'Personal Toolbar Folder' + accepts Drag & Drop)
         self.personal_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.personal_bar.get_style_context().add_class("mozzo-bar")
+        self.personal_bar.drag_dest_set(Gtk.DestDefaults.ALL, dnd_targets, Gdk.DragAction.COPY)
+        self.personal_bar.connect("drag-motion", self._on_personal_drag_motion)
+        self.personal_bar.connect("drag-leave", self._on_personal_drag_leave)
+        self.personal_bar.connect("drag-data-received", self._on_personal_drag_received)
         self.personal_bar_grippy = self._make_v_grippy("personal", "Personal Toolbar")
         self.personal_bar.pack_start(self.personal_bar_grippy, False, False, 0)
         self._rebuild_bookmarks_ui()
@@ -967,12 +1098,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             loc_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["LocationPage"], 14, 14)
             if loc_pb is not None:
                 self.loc_icon_img.set_from_pixbuf(loc_pb)
-                self.loc_icon_img.show()
             else:
-                self.loc_icon_img.hide()
+                self.loc_icon_img.set_from_icon_name("bookmark-new-symbolic", Gtk.IconSize.MENU)
+            self.loc_icon_img.show()
         else:
             self.bm_icon_img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
-            self.loc_icon_img.hide()
+            self.loc_icon_img.set_from_icon_name("bookmark-new-symbolic", Gtk.IconSize.MENU)
+            self.loc_icon_img.show()
 
         self._apply_grippy_styles()
         self._apply_personal_icons()
@@ -1009,14 +1141,18 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             if self.retro_mode and key in RETRO_ICON_SVGS:
                 pb = _svg_to_pixbuf(RETRO_ICON_SVGS[key], 14, 14)
                 if pb is not None:
+                    if hasattr(img, "set_pixel_size"):
+                        img.set_pixel_size(-1)
                     img.set_from_pixbuf(pb)
                     img.show()
                     continue
+            if hasattr(img, "set_pixel_size"):
+                img.set_pixel_size(13)
             if key == "BookmarksFolder":
                 img.set_from_icon_name("folder-symbolic", Gtk.IconSize.MENU)
-                img.show()
             else:
-                img.hide()
+                img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
+            img.show()
 
     def _make_v_grippy(self, key: str, tooltip: str) -> Gtk.Button:
         btn = Gtk.Button()
@@ -1508,38 +1644,120 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
     def _existing_folders(self) -> list[str]:
         seen: list[str] = []
+        for f in self.bookmark_folders:
+            if f and f not in seen:
+                seen.append(f)
         for _lbl, _uri, folder in self.bookmarks:
             if folder and folder not in seen:
                 seen.append(folder)
         return seen
 
+    def _build_bookmarks_html(self) -> str:
+        tree: dict[str, object] = {"links": [], "subs": {}}
+
+        def ensure_path(path_str: str) -> dict[str, object]:
+            node = tree
+            for part in [p.strip() for p in path_str.split("/") if p.strip()]:
+                subs = node["subs"]  # type: ignore[index]
+                assert isinstance(subs, dict)
+                if part not in subs:
+                    subs[part] = {"links": [], "subs": {}}
+                node = subs[part]
+            return node
+
+        for folder in self.bookmark_folders:
+            if folder:
+                ensure_path(folder)
+        for lbl, uri, folder in self.bookmarks:
+            node = ensure_path(folder) if folder else tree
+            links = node["links"]  # type: ignore[index]
+            assert isinstance(links, list)
+            links.append((lbl, uri))
+
+        lines = [
+            "<!DOCTYPE NETSCAPE-Bookmark-file-1>",
+            "<!-- This is an automatically generated file.",
+            "     It will be read and overwritten.",
+            "     DO NOT EDIT! -->",
+            '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+            "<TITLE>Bookmarks for Mozzo Navigator</TITLE>",
+            "<H1>Bookmarks for Mozzo Navigator</H1>",
+            "<DL><p>",
+        ]
+
+        def emit_node(node_obj: dict[str, object], indent: str) -> None:
+            for lbl, uri in node_obj["links"]:  # type: ignore[index]
+                esc_uri = html.escape(uri, quote=True)
+                esc_lbl = html.escape(lbl)
+                lines.append(f'{indent}<DT><A HREF="{esc_uri}">{esc_lbl}</A>')
+            for sub_name, sub_node in node_obj["subs"].items():  # type: ignore[index]
+                lines.append(f"{indent}<DT><H3>{html.escape(sub_name)}</H3>")
+                lines.append(f"{indent}<DL><p>")
+                emit_node(sub_node, indent + "    ")
+                lines.append(f"{indent}</DL><p>")
+
+        emit_node(tree, "    ")
+        lines.extend(["</DL><p>", ""])
+        return "\n".join(lines)
+
     def _load_bookmarks(self) -> list[tuple[str, str, str]]:
         if BOOKMARKS_FILE.exists():
             try:
-                raw = json.loads(BOOKMARKS_FILE.read_text(encoding="utf-8"))
+                raw_html = BOOKMARKS_FILE.read_text(encoding="utf-8", errors="replace")
+                parser = _BookmarkHTMLParser(native_mode=True)
+                parser.feed(raw_html)
+                parser.close()
+                if parser.items or parser.folders:
+                    self.bookmark_folders = [
+                        self._normalize_folder(f) for f in parser.folders if self._normalize_folder(f)
+                    ]
+                    return [
+                        (lbl, self._normalize_bookmark_url(uri), self._normalize_folder(folder))
+                        for lbl, uri, folder in parser.items
+                    ]
+            except Exception:
+                pass
+
+        if LEGACY_BOOKMARKS_JSON.exists():
+            try:
+                raw = json.loads(LEGACY_BOOKMARKS_JSON.read_text(encoding="utf-8"))
                 items: list[tuple[str, str, str]] = []
+                folders: list[str] = [PERSONAL_TOOLBAR_FOLDER]
                 for entry in raw:
                     if isinstance(entry, dict) and entry.get("label") and entry.get("url"):
-                        folder = self._normalize_folder(str(entry.get("folder", "")))
+                        raw_f = self._normalize_folder(str(entry.get("folder", "")))
+                        folder = raw_f or PERSONAL_TOOLBAR_FOLDER
                         items.append((str(entry["label"]), str(entry["url"]), folder))
+                        if folder not in folders:
+                            folders.append(folder)
                     elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
-                        folder = self._normalize_folder(str(entry[2])) if len(entry) >= 3 else ""
+                        raw_f = self._normalize_folder(str(entry[2])) if len(entry) >= 3 else ""
+                        folder = raw_f or PERSONAL_TOOLBAR_FOLDER
                         items.append((str(entry[0]), str(entry[1]), folder))
+                        if folder not in folders:
+                            folders.append(folder)
                 if items:
+                    self.bookmark_folders = folders
+                    self.bookmarks = items
+                    self._save_bookmarks()
                     return items
             except Exception:
                 pass
-        return list(DEFAULT_BOOKMARKS)
+
+        self.bookmark_folders = list(DEFAULT_BOOKMARK_FOLDERS)
+        defaults = list(DEFAULT_BOOKMARKS)
+        try:
+            if not BOOKMARKS_FILE.exists():
+                self.bookmarks = defaults
+                self._save_bookmarks()
+        except Exception:
+            pass
+        return defaults
 
     def _save_bookmarks(self) -> None:
         try:
-            payload = []
-            for lbl, uri, folder in self.bookmarks:
-                row: dict[str, str] = {"label": lbl, "url": uri}
-                if folder:
-                    row["folder"] = folder
-                payload.append(row)
-            BOOKMARKS_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            self._ensure_data_dir()
+            BOOKMARKS_FILE.write_text(self._build_bookmarks_html(), encoding="utf-8")
         except OSError:
             pass
 
@@ -1554,10 +1772,115 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             return f"https://{text}"
         return text
 
-    def _populate_bookmark_menu(self, menu: Gtk.Menu, items: list[tuple[str, str, str]], strip_prefix: str = "") -> None:
+    def _on_loc_drag_realize(self, widget, *_args) -> None:
+        try:
+            win = widget.get_window()
+            if win is not None:
+                cur = Gdk.Cursor.new_from_name(widget.get_display(), "grab")
+                if cur is not None:
+                    win.set_cursor(cur)
+        except Exception:
+            pass
+
+    def _on_loc_drag_begin(self, _widget, context) -> None:
+        pb = self.loc_icon_img.get_pixbuf() if self.loc_icon_img.get_storage_type() == Gtk.ImageType.PIXBUF else None
+        if pb is not None:
+            Gtk.drag_set_icon_pixbuf(context, pb, 0, 0)
+
+    def _on_loc_drag_data_get(self, _widget, _context, data, info: int, _time: int) -> None:
+        uri = (self.current_uri or self.url_entry.get_text() or "about:mozzo").strip()
+        title = (self.webview.get_title() or "").strip() or uri
+        if len(title) > 36:
+            title = title[:33] + "..."
+        if info == 1:
+            data.set_uris([uri])
+        else:
+            data.set_text(f"{title}\n{uri}", -1)
+
+    def _on_personal_drag_motion(self, widget, _context, _x: int, _y: int, _time: int) -> bool:
+        widget.get_style_context().add_class("mozzo-drop-active")
+        return True
+
+    def _on_personal_drag_leave(self, widget, _context, _time: int) -> None:
+        widget.get_style_context().remove_class("mozzo-drop-active")
+
+    def _on_personal_drag_received(self, widget, _context, _x: int, _y: int, data, info: int, _time: int) -> None:
+        widget.get_style_context().remove_class("mozzo-drop-active")
+        uri = ""
+        title = ""
+        if info == 1:
+            uris = data.get_uris()
+            if uris:
+                uri = uris[0].strip()
+        if not uri:
+            raw_txt = (data.get_text() or "").strip()
+            if "\n" in raw_txt:
+                parts = [p.strip() for p in raw_txt.splitlines() if p.strip()]
+                if len(parts) >= 2:
+                    title, uri = parts[0], parts[1]
+                elif parts:
+                    uri = parts[0]
+            else:
+                uri = raw_txt
+        if not uri:
+            return
+        norm_uri = self._normalize_bookmark_url(uri)
+        if not title:
+            title = (self.webview.get_title() or "").strip() if norm_uri == self.current_uri else ""
+        if not title:
+            parsed = urllib.parse.urlsplit(norm_uri)
+            title = parsed.netloc or norm_uri
+        if len(title) > 28:
+            title = title[:25] + "..."
+        if PERSONAL_TOOLBAR_FOLDER not in self.bookmark_folders:
+            self.bookmark_folders.insert(0, PERSONAL_TOOLBAR_FOLDER)
+        if any(u == norm_uri and f == PERSONAL_TOOLBAR_FOLDER for _l, u, f in self.bookmarks):
+            self.status_label.set_text(f"Already on Personal Toolbar: {title}")
+            return
+        self.bookmarks.append((title, norm_uri, PERSONAL_TOOLBAR_FOLDER))
+        self._save_bookmarks()
+        self._rebuild_bookmarks_ui()
+        self.status_label.set_text(f"Added to Personal Toolbar: {title}")
+
+    def _populate_bookmark_menu(
+        self,
+        menu: Gtk.Menu,
+        items: list[tuple[str, str, str]],
+        strip_prefix: str = "",
+        folders: list[str] | None = None,
+    ) -> None:
         submenus: dict[tuple[str, ...], Gtk.Menu] = {}
         root_items: list[tuple[str, str]] = []
         folder_items: list[tuple[str, str, tuple[str, ...]]] = []
+        folder_only_paths: list[tuple[str, ...]] = []
+
+        def ensure_submenu(parts: tuple[str, ...]) -> Gtk.Menu:
+            target = menu
+            prefix: tuple[str, ...] = ()
+            for part in parts:
+                prefix = (*prefix, part)
+                if prefix not in submenus:
+                    sub = Gtk.Menu()
+                    item = Gtk.MenuItem(label=part)
+                    item.set_submenu(sub)
+                    target.append(item)
+                    submenus[prefix] = sub
+                target = submenus[prefix]
+            return target
+
+        if folders:
+            for folder in folders:
+                rel = folder
+                if strip_prefix:
+                    if rel == strip_prefix:
+                        rel = ""
+                    elif rel.startswith(f"{strip_prefix}/"):
+                        rel = rel[len(strip_prefix) + 1:]
+                    else:
+                        continue
+                parts = tuple(p.strip() for p in rel.split("/") if p.strip())
+                if parts and parts not in folder_only_paths:
+                    folder_only_paths.append(parts)
 
         for lbl, uri, folder in items:
             rel = folder
@@ -1577,25 +1900,38 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         for lbl, uri in root_items:
             self._add_mi(menu, lbl, lambda _w, u=uri: self.open_uri(u))
 
-        if root_items and folder_items:
+        if root_items and (folder_items or folder_only_paths):
             menu.append(Gtk.SeparatorMenuItem())
 
+        # Ensure Personal Toolbar Folder sits cleanly above category folders if present at root
+        ordered_paths: list[tuple[str, ...]] = []
+        if not strip_prefix and (PERSONAL_TOOLBAR_FOLDER,) in folder_only_paths:
+            ordered_paths.append((PERSONAL_TOOLBAR_FOLDER,))
+        for p in folder_only_paths:
+            if p not in ordered_paths:
+                ordered_paths.append(p)
+        for _lbl, _uri, p in folder_items:
+            if p not in ordered_paths:
+                ordered_paths.append(p)
+
+        for p in ordered_paths:
+            ensure_submenu(p)
+            if not strip_prefix and p == (PERSONAL_TOOLBAR_FOLDER,) and len(ordered_paths) > 1:
+                menu.append(Gtk.SeparatorMenuItem())
+
         for lbl, uri, parts in folder_items:
-            target = menu
-            prefix: tuple[str, ...] = ()
-            for part in parts:
-                prefix = (*prefix, part)
-                if prefix not in submenus:
-                    sub = Gtk.Menu()
-                    item = Gtk.MenuItem(label=part)
-                    item.set_submenu(sub)
-                    target.append(item)
-                    submenus[prefix] = sub
-                target = submenus[prefix]
+            target = ensure_submenu(parts)
             self._add_mi(target, lbl, lambda _w, u=uri: self.open_uri(u))
 
+        # Mark empty folders explicitly so they remain discoverable in GTK menus
+        for sub in submenus.values():
+            if not sub.get_children():
+                empty_mi = Gtk.MenuItem(label="(Empty)")
+                empty_mi.set_sensitive(False)
+                sub.append(empty_mi)
+
     def _rebuild_bookmarks_ui(self) -> None:
-        # 1. Personal toolbar buttons (inside horizontal ScrolledWindow so long lists never widen window)
+        # 1. Personal toolbar buttons: ONLY items inside 'Personal Toolbar Folder' + its direct subfolders
         for child in list(self.personal_bar.get_children()):
             if child is not self.personal_bar_grippy:
                 self.personal_bar.remove(child)
@@ -1610,35 +1946,42 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         self.personal_icon_widgets = []
         links_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        seen_top_folders: list[str] = []
+        seen_subfolders: list[str] = []
+
+        for f in self.bookmark_folders:
+            if f.startswith(f"{PERSONAL_TOOLBAR_FOLDER}/"):
+                sub = f[len(PERSONAL_TOOLBAR_FOLDER) + 1:].split("/", 1)[0]
+                if sub and sub not in seen_subfolders:
+                    seen_subfolders.append(sub)
 
         for idx, (label, uri, folder) in enumerate(self.bookmarks):
-            if folder:
-                top_folder = folder.split("/", 1)[0]
-                if top_folder not in seen_top_folders:
-                    seen_top_folders.append(top_folder)
-                continue
-            short_lbl = label if len(label) <= 22 else f"{label[:19]}..."
-            btn = Gtk.Button()
-            btn.set_relief(Gtk.ReliefStyle.NONE)
-            btn.set_tooltip_text(f"{uri} (Right-click to remove)")
-            btn.get_style_context().add_class("mozzo-toolbtn")
-            btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-            icon_key = "Channel" if uri.startswith("about:") else "Pen"
-            icon_img = Gtk.Image()
-            self.personal_icon_widgets.append((icon_img, icon_key))
-            btn_box.pack_start(icon_img, False, False, 0)
-            btn_box.pack_start(Gtk.Label(label=short_lbl), False, False, 0)
-            btn.add(btn_box)
-            btn.connect("clicked", lambda _w, u=uri: self.open_uri(u))
-            btn.connect("button-press-event", self._on_shortcut_button_press, idx, label, uri)
-            links_box.pack_start(btn, False, False, 0)
+            if folder == PERSONAL_TOOLBAR_FOLDER:
+                short_lbl = label if len(label) <= 22 else f"{label[:19]}..."
+                btn = Gtk.Button()
+                btn.set_relief(Gtk.ReliefStyle.NONE)
+                btn.set_tooltip_text(f"{uri} (Right-click to remove)")
+                btn.get_style_context().add_class("mozzo-toolbtn")
+                btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+                icon_key = "Pen"
+                icon_img = Gtk.Image()
+                self.personal_icon_widgets.append((icon_img, icon_key))
+                btn_box.pack_start(icon_img, False, False, 0)
+                btn_box.pack_start(Gtk.Label(label=short_lbl), False, False, 0)
+                btn.add(btn_box)
+                btn.connect("clicked", lambda _w, u=uri: self.open_uri(u))
+                btn.connect("button-press-event", self._on_shortcut_button_press, idx, label, uri)
+                links_box.pack_start(btn, False, False, 0)
+            elif folder.startswith(f"{PERSONAL_TOOLBAR_FOLDER}/"):
+                sub = folder[len(PERSONAL_TOOLBAR_FOLDER) + 1:].split("/", 1)[0]
+                if sub and sub not in seen_subfolders:
+                    seen_subfolders.append(sub)
 
-        for top_folder in seen_top_folders:
-            short_f = top_folder if len(top_folder) <= 20 else f"{top_folder[:17]}..."
+        for sub_name in seen_subfolders:
+            short_f = sub_name if len(sub_name) <= 20 else f"{sub_name[:17]}..."
+            full_prefix = f"{PERSONAL_TOOLBAR_FOLDER}/{sub_name}"
             fbtn = Gtk.MenuButton()
             fbtn.set_relief(Gtk.ReliefStyle.NONE)
-            fbtn.set_tooltip_text(f"Folder: {top_folder}")
+            fbtn.set_tooltip_text(f"Folder: {sub_name}")
             fbtn.get_style_context().add_class("mozzo-toolbtn")
             fbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
             f_img = Gtk.Image()
@@ -1647,7 +1990,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             fbox.pack_start(Gtk.Label(label=short_f), False, False, 0)
             fbtn.add(fbox)
             fmenu = Gtk.Menu()
-            self._populate_bookmark_menu(fmenu, self.bookmarks, strip_prefix=top_folder)
+            self._populate_bookmark_menu(fmenu, self.bookmarks, strip_prefix=full_prefix, folders=self.bookmark_folders)
             fmenu.show_all()
             fbtn.set_popup(fmenu)
             links_box.pack_start(fbtn, False, False, 0)
@@ -1657,40 +2000,42 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         manage_btn = Gtk.Button(label="Edit...")
         manage_btn.set_relief(Gtk.ReliefStyle.NONE)
-        manage_btn.set_tooltip_text("Manage Shortcuts & Folders (Add / Edit / Delete / Import / Export)")
+        manage_btn.set_tooltip_text("Manage Bookmarks & Folders (Add / Edit / Delete / Import / Export)")
         manage_btn.get_style_context().add_class("mozzo-toolbtn")
         manage_btn.connect("clicked", self._on_manage_bookmarks_dialog)
         self.personal_bar.pack_end(manage_btn, False, False, 0)
 
         add_btn = Gtk.Button(label="+")
         add_btn.set_relief(Gtk.ReliefStyle.NONE)
-        add_btn.set_tooltip_text("Add Current Page to Shortcuts (Ctrl+D)")
+        add_btn.set_tooltip_text("Add Current Page to Bookmarks (Ctrl+D)")
         add_btn.get_style_context().add_class("mozzo-toolbtn")
         add_btn.connect("clicked", self._on_add_bookmark_dialog)
         self.personal_bar.pack_end(add_btn, False, False, 0)
         self.personal_bar.show_all()
         self._apply_personal_icons()
 
-        # 2. Bookmarks dropdown menu (root links + folder submenus)
+        # 2. Bookmarks dropdown menu (Netscape style: Add / Edit / folders including Personal Toolbar Folder & Time Capsule)
         for child in list(self.bm_menu.get_children()):
             self.bm_menu.remove(child)
-        self._populate_bookmark_menu(self.bm_menu, self.bookmarks)
+        self._add_mi(self.bm_menu, "Add Bookmark... (Ctrl+D)", self._on_add_bookmark_dialog)
+        self._add_mi(self.bm_menu, "Edit Bookmarks... (Ctrl+B)", self._on_manage_bookmarks_dialog)
         self.bm_menu.append(Gtk.SeparatorMenuItem())
-        self._add_mi(self.bm_menu, "Add Current Page... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.bm_menu, "Manage Shortcuts & Folders... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._populate_bookmark_menu(self.bm_menu, self.bookmarks, folders=self.bookmark_folders)
+        self.bm_menu.append(Gtk.SeparatorMenuItem())
         self._add_mi(self.bm_menu, "Import Bookmarks (HTML)...", self._on_import_bookmarks)
         self._add_mi(self.bm_menu, "Export Bookmarks (HTML)...", self._on_export_bookmarks)
+        self._add_mi(self.bm_menu, "Open bookmarks.html Page", lambda *_: self.open_uri(BOOKMARKS_FILE.as_uri()))
         self.bm_menu.show_all()
 
         # 3. Communicator menu
         for child in list(self.comm_menu.get_children()):
             self.comm_menu.remove(child)
-        self._add_mi(self.comm_menu, "Add Shortcut... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.comm_menu, "Manage Shortcuts & Folders... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.comm_menu, "Add Bookmark... (Ctrl+D)", self._on_add_bookmark_dialog)
+        self._add_mi(self.comm_menu, "Manage Bookmarks & Folders... (Ctrl+B)", self._on_manage_bookmarks_dialog)
         self._add_mi(self.comm_menu, "Import Bookmarks (Firefox/Chrome HTML)...", self._on_import_bookmarks)
         self._add_mi(self.comm_menu, "Export Bookmarks (Firefox/Chrome HTML)...", self._on_export_bookmarks)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
-        self._populate_bookmark_menu(self.comm_menu, self.bookmarks)
+        self._populate_bookmark_menu(self.comm_menu, self.bookmarks, folders=self.bookmark_folders)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
         self._add_mi(self.comm_menu, "Security & Cert Info (Ctrl+Shift+I)", self._on_page_info)
         self.comm_menu.show_all()
@@ -1728,12 +2073,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             combo.append_text(f)
         entry = combo.get_child()
         if isinstance(entry, Gtk.Entry):
-            entry.set_placeholder_text("Toolbar root (leave blank) or Folder / Subfolder")
+            entry.set_placeholder_text("Personal Toolbar Folder, folder name, or blank for menu root")
             entry.set_text(initial)
         return combo
 
     def _on_add_bookmark_dialog(self, *_) -> None:
-        dlg = Gtk.Dialog(title="Add Shortcut", transient_for=self, flags=0)
+        dlg = Gtk.Dialog(title="Add Bookmark", transient_for=self, flags=0)
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, "Add", Gtk.ResponseType.OK)
         dlg.set_default_size(430, 175)
         box = dlg.get_content_area()
@@ -1757,7 +2102,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         grid.attach(url_entry, 1, 1, 1, 1)
 
         grid.attach(Gtk.Label(label="Folder:", xalign=0), 0, 2, 1, 1)
-        folder_combo = self._make_folder_combo("")
+        folder_combo = self._make_folder_combo(PERSONAL_TOOLBAR_FOLDER)
         folder_combo.set_hexpand(True)
         grid.attach(folder_combo, 1, 2, 1, 1)
 
@@ -1770,11 +2115,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         dlg.destroy()
 
         if resp == Gtk.ResponseType.OK and label and uri:
+            if folder and folder not in self.bookmark_folders:
+                self.bookmark_folders.append(folder)
             self.bookmarks.append((label, uri, folder))
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
             target_msg = f"{label} ({folder})" if folder else label
-            self.status_label.set_text(f"Shortcut added: {target_msg}")
+            self.status_label.set_text(f"Bookmark added: {target_msg}")
 
     def _edit_bookmark_dialog(self, parent: Gtk.Window, idx: int) -> bool:
         if not (0 <= idx < len(self.bookmarks)):
@@ -1814,6 +2161,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         dlg.destroy()
 
         if resp == Gtk.ResponseType.OK and new_lbl and new_uri:
+            if new_folder and new_folder not in self.bookmark_folders:
+                self.bookmark_folders.append(new_folder)
             self.bookmarks[idx] = (new_lbl, new_uri, new_folder)
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
@@ -1897,6 +2246,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 return
             uri = self._normalize_bookmark_url(raw_u)
             folder = self._normalize_folder(self._combo_entry_text(new_folder))
+            if folder and folder not in self.bookmark_folders:
+                self.bookmark_folders.append(folder)
             self.bookmarks.append((lbl, uri, folder))
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
@@ -1911,11 +2262,21 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         add_row.pack_start(add_btn, False, False, 0)
         area.add(add_row)
 
+        def on_sort_alpha(*_) -> None:
+            self.bookmarks.sort(key=lambda item: (item[2].lower(), item[0].lower()))
+            self._save_bookmarks()
+            self._rebuild_bookmarks_ui()
+            populate_rows()
+            self.status_label.set_text("Shortcuts sorted alphabetically (A-Z).")
+
         io_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        sort_btn = Gtk.Button(label="Sort A-Z")
+        sort_btn.connect("clicked", on_sort_alpha)
         import_btn = Gtk.Button(label="Import HTML (Firefox / Chromium)...")
         import_btn.connect("clicked", lambda *_: (self._on_import_bookmarks(parent=dlg), populate_rows()))
         export_btn = Gtk.Button(label="Export HTML...")
         export_btn.connect("clicked", lambda *_: self._on_export_bookmarks(parent=dlg))
+        io_row.pack_start(sort_btn, False, False, 0)
         io_row.pack_start(import_btn, False, False, 0)
         io_row.pack_start(export_btn, False, False, 0)
         area.add(io_row)
@@ -1925,6 +2286,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         while True:
             resp = dlg.run()
             if resp == Gtk.ResponseType.APPLY:
+                self.bookmark_folders = list(DEFAULT_BOOKMARK_FOLDERS)
                 self.bookmarks = list(DEFAULT_BOOKMARKS)
                 self._save_bookmarks()
                 self._rebuild_bookmarks_ui()
@@ -1960,15 +2322,24 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             return
 
         existing_keys = {(uri, folder) for _lbl, uri, folder in self.bookmarks}
+        folders_added = 0
+        for raw_f in parser.folders:
+            nf = self._normalize_folder(raw_f)
+            if nf and nf not in self.bookmark_folders:
+                self.bookmark_folders.append(nf)
+                folders_added += 1
         added = 0
         for lbl, uri, folder in parser.items:
             norm = self._normalize_bookmark_url(uri)
             norm_folder = self._normalize_folder(folder)
+            if norm_folder and norm_folder not in self.bookmark_folders:
+                self.bookmark_folders.append(norm_folder)
+                folders_added += 1
             if (norm, norm_folder) not in existing_keys:
                 self.bookmarks.append((lbl, norm, norm_folder))
                 existing_keys.add((norm, norm_folder))
                 added += 1
-        if added > 0:
+        if added > 0 or folders_added > 0:
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
         self.status_label.set_text(
@@ -1979,58 +2350,21 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
     def _on_export_bookmarks(self, *_args, parent: Gtk.Window | None = None) -> None:
         dlg = Gtk.FileChooserDialog(
-            title="Export Bookmarks (Firefox / Chromium HTML)",
+            title="Export Bookmarks (Netscape / Firefox / Chromium HTML)",
             transient_for=parent or self,
             action=Gtk.FileChooserAction.SAVE,
         )
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
         dlg.set_do_overwrite_confirmation(True)
-        dlg.set_current_name("mozzo-bookmarks.html")
+        dlg.set_current_name("bookmarks.html")
         resp = dlg.run()
         filename = dlg.get_filename()
         dlg.destroy()
         if resp != Gtk.ResponseType.OK or not filename:
             return
 
-        tree: dict[str, object] = {"links": [], "subs": {}}
-        for lbl, uri, folder in self.bookmarks:
-            node = tree
-            for part in [p.strip() for p in folder.split("/") if p.strip()]:
-                subs = node["subs"]  # type: ignore[index]
-                assert isinstance(subs, dict)
-                if part not in subs:
-                    subs[part] = {"links": [], "subs": {}}
-                node = subs[part]
-            links = node["links"]  # type: ignore[index]
-            assert isinstance(links, list)
-            links.append((lbl, uri))
-
-        lines = [
-            "<!DOCTYPE NETSCAPE-Bookmark-file-1>",
-            "<!-- This is an automatically generated file. Compatible with Firefox and Chromium. -->",
-            '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
-            "<TITLE>Bookmarks</TITLE>",
-            "<H1>Bookmarks</H1>",
-            "<DL><p>",
-            "    <DT><H3>Mozzo Navigator Bookmarks</H3>",
-            "    <DL><p>",
-        ]
-
-        def emit_node(node_obj: dict[str, object], indent: str) -> None:
-            for lbl, uri in node_obj["links"]:  # type: ignore[index]
-                esc_uri = html.escape(uri, quote=True)
-                esc_lbl = html.escape(lbl)
-                lines.append(f'{indent}<DT><A HREF="{esc_uri}">{esc_lbl}</A>')
-            for sub_name, sub_node in node_obj["subs"].items():  # type: ignore[index]
-                lines.append(f"{indent}<DT><H3>{html.escape(sub_name)}</H3>")
-                lines.append(f"{indent}<DL><p>")
-                emit_node(sub_node, indent + "    ")
-                lines.append(f"{indent}</DL><p>")
-
-        emit_node(tree, "        ")
-        lines.extend(["    </DL><p>", "</DL><p>", ""])
         try:
-            Path(filename).write_text("\n".join(lines), encoding="utf-8")
+            Path(filename).write_text(self._build_bookmarks_html(), encoding="utf-8")
             self.status_label.set_text(f"Exported {len(self.bookmarks)} bookmarks to {Path(filename).name}.")
         except OSError as exc:
             self.status_label.set_text(f"Export failed: {exc}")
@@ -2089,7 +2423,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     </div>
     <div style="display:flex;gap:10px;align-items:flex-start;">
       <span style="padding:3px 6px;background:#ffffff;border:1px solid #000000;font-family:monospace;font-weight:bold;">Links</span>
-      <span><a href="https://www.google.com/ai">Google AI</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="about:memory">Memory</a></span>
+      <span><a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://lite.duckduckgo.com/lite/">DuckDuckGo Lite</a> · <a href="https://www.google.com/ai">Google AI</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="about:memory">Memory</a></span>
     </div>
   </div>
 </body></html>"""
@@ -2111,7 +2445,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     <li><strong>90s Theme:</strong> Toggle <em>View &rarr; Classic 90s Navigator CSS</em> anytime.</li>
     <li><strong>Toolbar Grippies:</strong> Click ▾ on any bar to collapse it into the slim ▸ dock row.</li>
   </ul>
-  <p style="font-size:13px;">Quick links: <a href="https://www.google.com/ai">Google AI</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="about:memory">Memory &amp; Security</a> · <a href="https://github.com/legacy-craft/mozzo-navigator">GitHub</a></p>
+  <p style="font-size:13px;">Quick links: <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://lite.duckduckgo.com/lite/">DuckDuckGo Lite</a> · <a href="https://www.google.com/ai">Google AI</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="about:memory">Memory &amp; Security</a> · <a href="https://github.com/legacy-craft/mozzo-navigator">GitHub</a></p>
 </body></html>"""
         self.webview.load_html(html, "about:blank")
 
@@ -2237,9 +2571,44 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if "cancelled" not in msg.lower():
             win.status_label.set_text(f"Download failed: {msg}")
 
+    def _on_window_destroy(self, *_args) -> None:
+        self._stop_throbber()
+
+    def _start_throbber(self) -> None:
+        if self._throbber_img is None or self._throbber_pb_bw is None:
+            return
+        if self._throbber_timer_id == 0:
+            self._throbber_bw_active = True
+            self._throbber_img.set_from_pixbuf(self._throbber_pb_bw)
+            self._throbber_timer_id = GLib.timeout_add(320, self._tick_throbber)
+
+    def _tick_throbber(self) -> bool:
+        if not self.is_loading or self._throbber_img is None or self._throbber_pb_color is None:
+            self._throbber_timer_id = 0
+            self._throbber_bw_active = False
+            if self._throbber_img is not None and self._throbber_pb_color is not None:
+                self._throbber_img.set_from_pixbuf(self._throbber_pb_color)
+            return False
+        self._throbber_bw_active = not self._throbber_bw_active
+        pb = self._throbber_pb_bw if (self._throbber_bw_active and self._throbber_pb_bw is not None) else self._throbber_pb_color
+        self._throbber_img.set_from_pixbuf(pb)
+        return True
+
+    def _stop_throbber(self) -> None:
+        if self._throbber_timer_id:
+            try:
+                GLib.source_remove(self._throbber_timer_id)
+            except Exception:
+                pass
+            self._throbber_timer_id = 0
+        self._throbber_bw_active = False
+        if self._throbber_img is not None and self._throbber_pb_color is not None:
+            self._throbber_img.set_from_pixbuf(self._throbber_pb_color)
+
     def _on_load_failed(self, _wv, _event, _failing_uri: str, _error) -> bool:
         self._loading_internal = False
         self.is_loading = False
+        self._stop_throbber()
         self.btn_stop.set_sensitive(False)
         return False
 
@@ -2248,11 +2617,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.btn_fwd.set_sensitive(self.webview.can_go_forward())
         if event == WebKit2.LoadEvent.STARTED:
             self.is_loading = True
+            self._start_throbber()
             self.btn_stop.set_sensitive(True)
             self.status_label.set_text(f"Transferring data from {self.current_uri}...")
         elif event == WebKit2.LoadEvent.FINISHED:
             self._loading_internal = False
             self.is_loading = False
+            self._stop_throbber()
             self.btn_stop.set_sensitive(False)
             self.status_label.set_text(
                 "Private: Done (not saved to disk)." if self.private_mode else "Document: Done."

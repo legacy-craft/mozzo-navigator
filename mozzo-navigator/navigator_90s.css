@@ -285,3 +285,9 @@ entry.mozzo-location {
   border-bottom: 1px solid #ffffff;
   padding: 1px 6px;
 }
+
+.mozzo-drop-active {
+  background-color: #d8d8d8;
+  outline: 1px dashed #000080;
+}
+
