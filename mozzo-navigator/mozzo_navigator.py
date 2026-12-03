@@ -922,7 +922,6 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             dnd_targets,
             Gdk.DragAction.COPY,
         )
-        self.loc_drag_box.connect("realize", self._on_loc_drag_realize)
         self.loc_drag_box.connect("drag-begin", self._on_loc_drag_begin)
         self.loc_drag_box.connect("drag-data-get", self._on_loc_drag_data_get)
         loc_box.pack_start(self.loc_drag_box, False, False, 0)
@@ -1771,16 +1770,6 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if "://" not in text:
             return f"https://{text}"
         return text
-
-    def _on_loc_drag_realize(self, widget, *_args) -> None:
-        try:
-            win = widget.get_window()
-            if win is not None:
-                cur = Gdk.Cursor.new_from_name(widget.get_display(), "grab")
-                if cur is not None:
-                    win.set_cursor(cur)
-        except Exception:
-            pass
 
     def _on_loc_drag_begin(self, _widget, context) -> None:
         pb = self.loc_icon_img.get_pixbuf() if self.loc_icon_img.get_storage_type() == Gtk.ImageType.PIXBUF else None
