@@ -120,6 +120,12 @@ python3 mozzo_navigator.py
 - `.github/workflows/release.yml` — Automated CI workflow building and attaching `.deb`, `.rpm`, and `.pkg.tar.zst` packages on every release tag (`v*`).
 - `src/` — Interactive web preview and configuration workbench (React + Vite).
 
+## Scope & Maintenance
+
+Mozzo Navigator is a personal **"scratch your own itch"** project built primarily for my own daily use on older hardware, and the current release already covers everything I need. I'm sharing it under **GPLv3** in the hope that others find it useful too.
+
+You are very welcome to share feedback, report bugs, or fork the repository to adapt it to your own workflow — just keep in mind that future updates and fixes will mainly follow my own day-to-day needs and available time rather than a public feature roadmap.
+
 ## License
 
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) for the full text.
