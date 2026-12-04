@@ -2100,8 +2100,8 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
                     <img
                       src={
                         activeModal === 'refView'
-                          ? '/assets/aistudio/Screenshot_3_cc3828ec.png'
-                          : '/assets/aistudio/Screenshot_2_63c3a3db.png'
+                          ? '/assets/netscape-ref-view.png'
+                          : '/assets/netscape-ref-main.png'
                       }
                       alt="Netscape Communicator 4.06 original reference"
                       referrerPolicy="no-referrer"
