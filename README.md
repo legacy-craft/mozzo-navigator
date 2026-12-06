@@ -10,6 +10,12 @@ Dissatisfied with existing browsers on older PCs — modern browsers consume far
 | :---: | :---: |
 | ![Mozzo Navigator — Modern GTK3](a.png) | ![Mozzo Navigator — Classic 90s Style](b.png) |
 
+### Real Hardware Test — 2005 AMD Athlon 64 (1 GB RAM · antiX Linux)
+
+Running **Mozzo Navigator** on a **2005 AMD Athlon 64** with **998 MB RAM** on **antiX Linux (minimal-fluxbox)** — **7% CPU**, **267 MB total system RAM** (OS + Fluxbox + Mozzo combined), and **0 B swap** (launched with the legacy GPU fallback flags below):
+
+![Mozzo Navigator on 2005 Athlon 64 antiX Linux — 7% CPU, 267 MB RAM](antix-athlon64.png)
+
 ## Key Features
 
 - **Lightweight Modern Engine (`WebKit2GTK`):** Runs modern websites, webmail (Gmail, Office 365, Telegram Web), and lightweight no-signup AI chats (ChatGPT, Duck.ai, Google AI, Perplexity) with persistent local cookies/sessions stored in `~/.local/share/mozzo-navigator/`.
@@ -102,13 +108,13 @@ python3 mozzo_navigator.py
 ```
 
 ### Optional: Legacy GPUs / Kernels Without User Namespaces
-- On very old GPUs where hardware compositing or DMABuf causes glitches or a blank screen:
+- On very old GPUs (e.g., 2005 Radeon where `DRI2` / `libEGL` fails and falls back to `llvmpipe` at 100% CPU, or causes glitches / a blank screen):
   ```bash
   WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 mozzo-navigator
   ```
-- On older Debian/antiX kernels with unprivileged user namespaces disabled (if pages appear blank at startup):
+- On older Debian/antiX kernels with unprivileged user namespaces disabled (or if launching from the desktop menu closes immediately on legacy GPUs — you can also put these three variables in a custom launcher):
   ```bash
-  MOZZO_NO_SANDBOX=1 mozzo-navigator
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 MOZZO_NO_SANDBOX=1 mozzo-navigator
   ```
 
 ---
