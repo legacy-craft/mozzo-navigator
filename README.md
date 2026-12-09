@@ -108,14 +108,47 @@ python3 mozzo_navigator.py
 ```
 
 ### Optional: Legacy GPUs / Kernels Without User Namespaces
-- On very old GPUs (e.g., 2005 Radeon where `DRI2` / `libEGL` fails and falls back to `llvmpipe` at 100% CPU, or causes glitches / a blank screen):
+
+> **Skip this section unless you hit a driver/kernel issue:** On most Linux PCs, **Mozzo Navigator works out of the box** directly from the desktop menu with full hardware acceleration and sandboxing enabled. Use the fallback flags below **only** on affected hardware (e.g., very old GPUs falling back to `llvmpipe` at 100% CPU, blank pages, or immediate exit from the menu).
+
+- On very old GPUs (e.g., 2005 Radeon where `DRI2` / `libEGL` fails and falls back to `llvmpipe` at 100% CPU, or causes glitches / a blank screen), test first from terminal:
   ```bash
   WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 mozzo-navigator
   ```
-- On older Debian/antiX kernels with unprivileged user namespaces disabled (or if launching from the desktop menu closes immediately on legacy GPUs — you can also put these three variables in a custom launcher):
+- On older Debian/antiX kernels with unprivileged user namespaces disabled (or if launching from the desktop menu closes immediately on legacy GPUs), add `MOZZO_NO_SANDBOX=1`:
   ```bash
   WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 MOZZO_NO_SANDBOX=1 mozzo-navigator
   ```
+
+#### Make It Permanent (Only on Affected Hardware)
+
+1. **Desktop Menu override (recommended — affects only Mozzo Navigator and survives package updates):**
+   ```bash
+   mkdir -p ~/.local/share/applications
+   cat <<'EOF' > ~/.local/share/applications/mozzo-navigator.desktop
+   [Desktop Entry]
+   Version=1.0
+   Type=Application
+   Name=Mozzo Navigator
+   Comment=Lightweight GTK3 + WebKit2GTK Browser for Older PCs
+   Exec=env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 MOZZO_NO_SANDBOX=1 mozzo-navigator %u
+   Icon=mozzo-navigator
+   Terminal=false
+   Categories=Network;WebBrowser;
+   MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+   StartupNotify=false
+   EOF
+   ```
+   *(On minimal window managers like antiX Fluxbox/IceWM, refresh the desktop menu once; if clicking from the menu still closes immediately due to a missing D-Bus session, prepend `dbus-run-session` right before `mozzo-navigator %u`.)*
+
+2. **Or set it once for the entire X11 session (`~/.xsessionrc` on Debian / antiX — applies to both menu and terminal after next login):**
+   ```bash
+   cat <<'EOF' >> ~/.xsessionrc
+   export WEBKIT_DISABLE_COMPOSITING_MODE=1
+   export WEBKIT_DISABLE_DMABUF_RENDERER=1
+   export MOZZO_NO_SANDBOX=1
+   EOF
+   ```
 
 ---
 
