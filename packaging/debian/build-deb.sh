@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${1:-1.0.0}"
-VERSION="${VERSION#v}"
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+DEFAULT_VERSION="$(sed -n 's/^APP_VERSION = "\([^"]*\)".*/\1/p' "$REPO_ROOT/mozzo-navigator/mozzo_navigator.py" | head -n1)"
+VERSION="${1:-${DEFAULT_VERSION:-1.1}}"
+VERSION="${VERSION#v}"
+
 BUILD_ROOT="$SCRIPT_DIR/build/mozzo-navigator_${VERSION}_all"
 OUT_DEB="$SCRIPT_DIR/mozzo-navigator_${VERSION}_all.deb"
 
@@ -56,21 +57,81 @@ Description: Lightweight GTK3 + WebKit2GTK browser for older Linux PCs
  Netscape Navigator CSS theme option.
 EOF
 
-cat <<'EOF' > "$BUILD_ROOT/DEBIAN/postinst"
+cat <<EOF > "$BUILD_ROOT/DEBIAN/preinst"
 #!/bin/sh
 set -e
+NEW_VERSION="${VERSION}"
+EOF
+cat <<'EOF' >> "$BUILD_ROOT/DEBIAN/preinst"
+
+cleanup_legacy_install() {
+  rm -rf /usr/share/mozzo-navigator/__pycache__ || true
+  if [ -f /usr/local/bin/mozzo-navigator ] && grep -q 'mozzo_navigator\.py' /usr/local/bin/mozzo-navigator 2>/dev/null; then
+    echo "Mozzo Navigator: removing previous manual launcher /usr/local/bin/mozzo-navigator (replaced by package)."
+    rm -f /usr/local/bin/mozzo-navigator || true
+  fi
+  if [ -d /usr/local/share/mozzo-navigator ]; then
+    echo "Mozzo Navigator: removing previous manual files in /usr/local/share/mozzo-navigator."
+    rm -rf /usr/local/share/mozzo-navigator || true
+  fi
+}
+
+case "${1:-}" in
+  upgrade)
+    if [ -n "${2:-}" ]; then
+      echo "Mozzo Navigator: previous package v$2 detected — upgrading to v$NEW_VERSION (user bookmarks & settings preserved)."
+    else
+      echo "Mozzo Navigator: previous package detected — upgrading to v$NEW_VERSION."
+    fi
+    cleanup_legacy_install
+    ;;
+  install)
+    if [ -n "${2:-}" ]; then
+      echo "Mozzo Navigator: previous version v$2 configuration detected — installing v$NEW_VERSION."
+    elif [ -e /usr/share/mozzo-navigator/mozzo_navigator.py ] || [ -e /usr/local/bin/mozzo-navigator ] || [ -d /usr/local/share/mozzo-navigator ]; then
+      echo "Mozzo Navigator: previous manual installation detected — replacing with packaged v$NEW_VERSION (user bookmarks & settings preserved)."
+    fi
+    cleanup_legacy_install
+    ;;
+esac
+EOF
+chmod 755 "$BUILD_ROOT/DEBIAN/preinst"
+
+cat <<EOF > "$BUILD_ROOT/DEBIAN/postinst"
+#!/bin/sh
+set -e
+NEW_VERSION="${VERSION}"
+EOF
+cat <<'EOF' >> "$BUILD_ROOT/DEBIAN/postinst"
+rm -rf /usr/share/mozzo-navigator/__pycache__ || true
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database -q /usr/share/applications || true
 fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
 fi
+if [ "${1:-}" = "configure" ] && [ -n "${2:-}" ]; then
+  echo "Mozzo Navigator: upgraded from v$2 to v$NEW_VERSION."
+else
+  echo "Mozzo Navigator: installed v$NEW_VERSION."
+fi
 EOF
 chmod 755 "$BUILD_ROOT/DEBIAN/postinst"
+
+cat <<'EOF' > "$BUILD_ROOT/DEBIAN/prerm"
+#!/bin/sh
+set -e
+rm -rf /usr/share/mozzo-navigator/__pycache__ || true
+EOF
+chmod 755 "$BUILD_ROOT/DEBIAN/prerm"
 
 cat <<'EOF' > "$BUILD_ROOT/DEBIAN/postrm"
 #!/bin/sh
 set -e
+rm -rf /usr/share/mozzo-navigator/__pycache__ || true
+if [ "${1:-}" = "remove" ] || [ "${1:-}" = "purge" ]; then
+  rmdir --ignore-fail-on-non-empty /usr/share/mozzo-navigator 2>/dev/null || true
+fi
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database -q /usr/share/applications || true
 fi

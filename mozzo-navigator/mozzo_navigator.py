@@ -10,10 +10,151 @@ import gc
 import html
 import json
 import os
+import platform
+import shutil
 import sys
 import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
+
+APP_VERSION = "1.1"
+APP_DIR = Path(__file__).resolve().parent
+DATA_DIR = Path.home() / ".local" / "share" / "mozzo-navigator"
+CSS_FILE = APP_DIR / "navigator_90s.css"
+FILTERS_FILE = APP_DIR / "filters.json"
+ICON_FILE = APP_DIR / "mozzo-icon.svg"
+BOOKMARKS_FILE = DATA_DIR / "bookmarks.html"
+LEGACY_BOOKMARKS_JSON = DATA_DIR / "bookmarks.json"
+PERSONAL_TOOLBAR_FOLDER = "Personal Toolbar Folder"
+SETTINGS_FILE = DATA_DIR / "settings.json"
+
+
+def _load_settings_dict() -> dict[str, str]:
+    if SETTINGS_FILE.exists():
+        try:
+            raw = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                return {str(k): str(v) for k, v in raw.items()}
+        except Exception:
+            pass
+    return {}
+
+
+def _save_settings_dict(updates: dict[str, str]) -> None:
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(DATA_DIR, 0o700)
+        except OSError:
+            pass
+        merged = _load_settings_dict()
+        merged.update(updates)
+        SETTINGS_FILE.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _read_text_safe(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def _configure_legacy_runtime() -> tuple[bool, str]:
+    """Detect legacy PCs / GPUs / OSes BEFORE importing WebKit2 so compositing/DMABuf disable automatically."""
+    saved = _load_settings_dict()
+    pref = saved.get("legacy_gpu_mode", "").strip().lower()
+
+    if pref in ("1", "true", "yes"):
+        os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
+        os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+        return True, "Manual setting (View menu)"
+
+    if pref in ("0", "false", "no"):
+        return os.environ.get("WEBKIT_DISABLE_COMPOSITING_MODE") == "1", "Hardware On-Demand (User override)"
+
+    arch = platform.machine().lower()
+    is_32bit_x86 = arch in ("i386", "i486", "i586", "i686")
+
+    cpuinfo = _read_text_safe(Path("/proc/cpuinfo"))
+    cpu_flags: set[str] = set()
+    for line in cpuinfo.splitlines():
+        if line.startswith("flags"):
+            _, _, val = line.partition(":")
+            cpu_flags = set(val.split())
+            break
+    is_old_x86_64 = (
+        arch == "x86_64"
+        and bool(cpu_flags)
+        and ("ssse3" not in cpu_flags)
+        and ("sse4_1" not in cpu_flags)
+        and ("avx" not in cpu_flags)
+    )
+
+    mem_mb = 0
+    for line in _read_text_safe(Path("/proc/meminfo")).splitlines():
+        if line.startswith("MemTotal:"):
+            parts = line.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                mem_mb = int(parts[1]) // 1024
+            break
+    is_low_ram = 0 < mem_mb <= 1280
+
+    os_release = _read_text_safe(Path("/etc/os-release")).lower()
+    is_antix = Path("/etc/antix-version").exists() or ("antix" in os_release)
+    proc_ver = _read_text_safe(Path("/proc/version")).lower()
+    is_wsl = "microsoft" in proc_ver and (
+        bool(os.environ.get("WSL_DISTRO_NAME"))
+        or bool(os.environ.get("WAYLAND_DISPLAY"))
+        or Path("/mnt/wslg").exists()
+    )
+    has_render_node = any(Path("/dev/dri").glob("renderD*")) if Path("/dev/dri").exists() else False
+
+    reasons: list[str] = []
+    if not is_wsl:
+        if is_32bit_x86:
+            reasons.append(f"32-bit {arch}")
+        if is_old_x86_64:
+            reasons.append("pre-SSSE3 x86_64 CPU")
+        if is_low_ram:
+            reasons.append(f"{mem_mb} MB RAM")
+        if is_antix and (mem_mb == 0 or mem_mb <= 2100):
+            reasons.append("antiX low-RAM")
+        if not has_render_node:
+            reasons.append("no DRI render node")
+
+    if reasons:
+        os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
+        os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+        return True, f"Auto ({', '.join(reasons)})"
+
+    if is_wsl:
+        os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+        return os.environ.get("WEBKIT_DISABLE_COMPOSITING_MODE") == "1", "WSLg DMA-BUF off"
+
+    return os.environ.get("WEBKIT_DISABLE_COMPOSITING_MODE") == "1", "Hardware On-Demand"
+
+
+def _can_use_webkit_sandbox() -> tuple[bool, str]:
+    if os.environ.get("MOZZO_NO_SANDBOX") == "1":
+        return False, "MOZZO_NO_SANDBOX=1"
+    userns_clone = _read_text_safe(Path("/proc/sys/kernel/unprivileged_userns_clone")).strip()
+    if userns_clone == "0":
+        return False, "unprivileged_userns_clone=0"
+    max_userns = _read_text_safe(Path("/proc/sys/user/max_user_namespaces")).strip()
+    if max_userns == "0":
+        return False, "max_user_namespaces=0"
+    if shutil.which("bwrap") is None or shutil.which("xdg-dbus-proxy") is None:
+        return False, "bwrap/xdg-dbus-proxy missing"
+    return True, "Enabled"
+
+
+if __name__ == "__main__" and any(arg in ("--version", "-V") for arg in sys.argv[1:]):
+    print(f"Mozzo Navigator {APP_VERSION}")
+    sys.exit(0)
+
+LEGACY_GPU_AUTO_DISABLED, LEGACY_GPU_REASON = _configure_legacy_runtime()
 
 try:
     import gi
@@ -68,40 +209,6 @@ def _verify_webkit_runtime() -> None:
         sys.exit(1)
 
 
-APP_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path.home() / ".local" / "share" / "mozzo-navigator"
-CSS_FILE = APP_DIR / "navigator_90s.css"
-FILTERS_FILE = APP_DIR / "filters.json"
-ICON_FILE = APP_DIR / "mozzo-icon.svg"
-BOOKMARKS_FILE = DATA_DIR / "bookmarks.html"
-LEGACY_BOOKMARKS_JSON = DATA_DIR / "bookmarks.json"
-PERSONAL_TOOLBAR_FOLDER = "Personal Toolbar Folder"
-SETTINGS_FILE = DATA_DIR / "settings.json"
-
-
-def _load_settings_dict() -> dict[str, str]:
-    if SETTINGS_FILE.exists():
-        try:
-            raw = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
-            if isinstance(raw, dict):
-                return {str(k): str(v) for k, v in raw.items()}
-        except Exception:
-            pass
-    return {}
-
-
-def _save_settings_dict(updates: dict[str, str]) -> None:
-    try:
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-        try:
-            os.chmod(DATA_DIR, 0o700)
-        except OSError:
-            pass
-        merged = _load_settings_dict()
-        merged.update(updates)
-        SETTINGS_FILE.write_text(json.dumps(merged, indent=2), encoding="utf-8")
-    except OSError:
-        pass
 
 UA_SAFARI_WEBKIT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
@@ -610,6 +717,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.adblock_enabled = True
         self.images_enabled = True
         self.webgl_enabled = False
+        self.legacy_gpu_mode = LEGACY_GPU_AUTO_DISABLED
+        self.sandbox_active, self.sandbox_status = _can_use_webkit_sandbox()
         self.firefox_ua_enabled = True
         self.block_third_party_cookies = False
         self.is_loading = False
@@ -703,11 +812,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         ctx.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER)
         ctx.set_tls_errors_policy(WebKit2.TLSErrorsPolicy.FAIL)
 
-        if os.environ.get("MOZZO_NO_SANDBOX") != "1" and hasattr(ctx, "set_sandbox_enabled"):
+        if self.sandbox_active and hasattr(ctx, "set_sandbox_enabled"):
             try:
                 ctx.set_sandbox_enabled(True)
             except Exception:
-                pass
+                self.sandbox_active = False
+                self.sandbox_status = "Disabled (runtime fallback)"
 
         if hasattr(WebKit2, "MemoryPressureSettings"):
             try:
@@ -770,6 +880,15 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if hasattr(s, "set_enable_offline_web_application_cache"):
             s.set_enable_offline_web_application_cache(False)
         s.set_enable_webgl(self.webgl_enabled)
+        if hasattr(WebKit2, "HardwareAccelerationPolicy") and hasattr(s, "set_hardware_acceleration_policy"):
+            try:
+                s.set_hardware_acceleration_policy(
+                    WebKit2.HardwareAccelerationPolicy.NEVER
+                    if self.legacy_gpu_mode
+                    else WebKit2.HardwareAccelerationPolicy.ON_DEMAND
+                )
+            except Exception:
+                pass
         s.set_enable_smooth_scrolling(False)
         s.set_auto_load_images(self.images_enabled)
         s.set_javascript_can_open_windows_automatically(False)
@@ -1247,6 +1366,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._add_check(view_m, "Built-in Adblock Filter", True, self._on_toggle_adblock)
         self._add_check(view_m, "Block Third-Party Cookies", False, self._on_toggle_third_party_cookies)
         self._add_check(view_m, "Enable WebGL (Higher RAM)", False, self._on_toggle_webgl)
+        self._add_check(view_m, "Legacy GPU Mode (No Compositing)", self.legacy_gpu_mode, self._on_toggle_legacy_gpu)
         self._add_check(view_m, "User-Agent: Firefox 136 Linux", True, self._on_toggle_ua)
         mb.append(self._wrap_menu("View", view_m))
 
@@ -1357,6 +1477,26 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.webview.get_settings().set_enable_webgl(self.webgl_enabled)
         self._refresh_status_badge()
 
+    def _on_toggle_legacy_gpu(self, widget: Gtk.CheckMenuItem) -> None:
+        self.legacy_gpu_mode = widget.get_active()
+        _save_settings_dict({"legacy_gpu_mode": "1" if self.legacy_gpu_mode else "0"})
+        s = self.webview.get_settings()
+        if hasattr(WebKit2, "HardwareAccelerationPolicy") and hasattr(s, "set_hardware_acceleration_policy"):
+            try:
+                s.set_hardware_acceleration_policy(
+                    WebKit2.HardwareAccelerationPolicy.NEVER
+                    if self.legacy_gpu_mode
+                    else WebKit2.HardwareAccelerationPolicy.ON_DEMAND
+                )
+            except Exception:
+                pass
+        self.status_label.set_text(
+            "Legacy GPU mode ON (compositing off; saved for next launch)."
+            if self.legacy_gpu_mode
+            else "Legacy GPU mode OFF (restart Mozzo to re-enable hardware compositing)."
+        )
+        self._refresh_status_badge()
+
     def _on_toggle_third_party_cookies(self, widget: Gtk.CheckMenuItem) -> None:
         self.block_third_party_cookies = widget.get_active()
         cm = self.cookie_manager
@@ -1396,7 +1536,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         theme = "90s CSS" if self.retro_mode else "GTK3"
         adb = "Adblock ON" if self.adblock_enabled else "Adblock OFF"
         img = "Img ON" if self.images_enabled else "NoImg"
-        mode = "Private" if self.private_mode else "LowRAM"
+        mode = "Private" if self.private_mode else ("LegacyGPU" if self.legacy_gpu_mode else "LowRAM")
         self.mode_badge.set_text(f"{theme} · {adb} · {img} · {mode}")
 
     def _focus_location(self) -> None:
@@ -2382,7 +2522,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             html = f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>Mozzo Navigator</title></head>
 <body style="background:#c0c0c0;color:#000000;font-family:'Times New Roman',Georgia,serif;max-width:780px;margin:22px auto;padding:0 20px;line-height:1.45;">
-  <div style="text-align:center;font-size:19px;font-weight:bold;margin-bottom:20px;">Mozzo Navigator (Linux GTK3)</div>
+  <div style="text-align:center;font-size:19px;font-weight:bold;margin-bottom:20px;">Mozzo Navigator v{APP_VERSION} (Linux GTK3)</div>
   <div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:18px;">
     <div style="flex-shrink:0;text-align:center;">
       <div style="width:86px;height:86px;background:#093B42;border:1px solid #000000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
@@ -2423,7 +2563,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
   <div style="display:flex;gap:20px;align-items:center;padding-bottom:14px;">
     {icon_tag}
     <div>
-      <h1 style="margin:0;font-size:22px;">Mozzo Navigator (Linux GTK3)</h1>
+      <h1 style="margin:0;font-size:22px;">Mozzo Navigator v{APP_VERSION} (Linux GTK3)</h1>
       <p style="margin:4px 0 0;font-size:13px;">Lightweight WebKit2GTK browser for older Linux PCs &amp; modern AI chats.</p>
     </div>
   </div>
@@ -2448,13 +2588,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         html = f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>Mozzo Memory &amp; Security</title></head>
 <body style="background:#ffffff;color:#0f172a;font-family:system-ui,sans-serif;max-width:700px;margin:24px auto;padding:0 16px;">
-  <h2>Memory, Traffic &amp; Security Status</h2>
+  <h2>Memory, Traffic &amp; Security Status (v{APP_VERSION})</h2>
   <table border="1" cellspacing="0" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:13px;border-color:#cbd5e1;">
     <tr><td><strong>Process Model</strong></td><td>{"Ephemeral Private (RAM only, 0 disk writes)" if self.private_mode else "SHARED_SECONDARY_PROCESS (1 WebKit process)"}</td></tr>
     <tr><td><strong>Cache Model</strong></td><td>DOCUMENT_VIEWER (page cache disabled)</td></tr>
     <tr><td><strong>Adblock Filter</strong></td><td>{"Active (filters.json)" if self.adblock_enabled else "Paused"}</td></tr>
     <tr><td><strong>Images / WebGL</strong></td><td>Images {"ON" if self.images_enabled else "Blocked"} · WebGL {"ON" if self.webgl_enabled else "OFF"}</td></tr>
-    <tr><td><strong>TLS &amp; Sandbox</strong></td><td>TLSErrorsPolicy.FAIL · Sandbox Enabled · Cookies: {cookie_mode}</td></tr>
+    <tr><td><strong>Compositing</strong></td><td>{GLib.markup_escape_text("Disabled (SW)" if self.legacy_gpu_mode else "On-Demand")}{f" · {GLib.markup_escape_text(LEGACY_GPU_REASON)}" if LEGACY_GPU_REASON else ""}</td></tr>
+    <tr><td><strong>TLS &amp; Sandbox</strong></td><td>TLSErrorsPolicy.FAIL · Sandbox: {GLib.markup_escape_text(self.sandbox_status)} · Cookies: {cookie_mode}</td></tr>
     <tr><td><strong>HTTP User-Agent</strong></td><td style="font-family:monospace;font-size:12px;">{GLib.markup_escape_text(ua)}</td></tr>
   </table>
 </body></html>"""
@@ -2753,7 +2894,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         dlg.format_secondary_text(
             f"Location: {self.current_uri}\n"
             f"TLS Policy: STRICT FAIL\n"
-            f"Sandbox: Enabled · {cookie_mode}\n"
+            f"Sandbox: {self.sandbox_status} · {cookie_mode}\n"
+            f"Compositing: {'Disabled (SW)' if self.legacy_gpu_mode else 'On-Demand'}"
+            f"{f' ({LEGACY_GPU_REASON})' if LEGACY_GPU_REASON else ''}\n"
             f"Adblock: {'ON' if self.adblock_enabled else 'OFF'}\n"
             f"User-Agent: {ua}"
         )
@@ -2785,11 +2928,24 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         win.add(sw)
         win.show_all()
 
+def _has_dbus_session() -> bool:
+    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        return False
+    try:
+        Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        return True
+    except Exception:
+        return False
+
+
 class MozzoApplication(Gtk.Application):
     def __init__(self):
+        flags = Gio.ApplicationFlags.HANDLES_OPEN
+        if not _has_dbus_session():
+            flags |= Gio.ApplicationFlags.NON_UNIQUE
         super().__init__(
             application_id="org.mozzo.Navigator",
-            flags=Gio.ApplicationFlags.HANDLES_OPEN,
+            flags=flags,
         )
         saved = _load_settings_dict()
         self.retro_mode = saved.get("retro_mode", "").lower() in ("1", "true", "yes")
@@ -2844,7 +3000,8 @@ class MozzoApplication(Gtk.Application):
             win = MozzoNavigatorWindow(self)
         if files:
             uri = files[0].get_uri()
-            if uri:
+            raw_path = files[0].get_path() or ""
+            if uri and not uri.endswith(("/%25u", "/%25U", "/%u", "/%U")) and raw_path not in ("%u", "%U", ""):
                 win.open_uri(uri)
         win.present()
 

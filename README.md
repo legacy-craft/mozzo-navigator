@@ -12,7 +12,7 @@ Dissatisfied with existing browsers on older PCs — modern browsers consume far
 
 ### Real Hardware Test — 2005 AMD Athlon 64 (1 GB RAM · antiX Linux)
 
-Running **Mozzo Navigator** on a **2005 AMD Athlon 64** with **998 MB RAM** on **antiX Linux (minimal-fluxbox)** — **7% CPU**, **267 MB total system RAM** (OS + Fluxbox + Mozzo combined), and **0 B swap** (launched with the legacy GPU fallback flags below):
+Running **Mozzo Navigator** on a **2005 AMD Athlon 64** with **998 MB RAM** on **antiX Linux (minimal-fluxbox)** — **7% CPU**, **267 MB total system RAM** (OS + Fluxbox + Mozzo combined), and **0 B swap** (using Legacy GPU / No-Compositing mode):
 
 ![Mozzo Navigator on 2005 Athlon 64 antiX Linux — 7% CPU, 267 MB RAM](antix-athlon64.png)
 
@@ -50,6 +50,21 @@ Mozzo Navigator requires **no external `pip` packages**: it uses only the Python
 
 ## Installation on Linux
 
+### Quick Install or Upgrade (All Distros)
+
+Run `./install.sh` from the repository root. It automatically detects if a previous version is already installed (`.deb`, `.rpm`, `pacman`, or manual install), upgrades it cleanly while preserving your bookmarks and settings in `~/.local/share/mozzo-navigator/`, and cleans up stale files:
+
+```bash
+git clone https://github.com/legacy-craft/mozzo-navigator.git
+cd mozzo-navigator
+bash install.sh
+```
+
+Useful flags:
+- `bash install.sh --check` — check if a previous version is installed without changing anything
+- `bash install.sh -y` — install or upgrade without prompts
+- `bash install.sh --uninstall` — uninstall while keeping `~/.local/share/mozzo-navigator/`
+
 ### Arch Linux / Manjaro / EndeavourOS
 ```bash
 sudo pacman -Syu --needed git python python-gobject gtk3 webkit2gtk-4.1
@@ -85,8 +100,8 @@ Install the `.deb` package (`Architecture: all`, compatible with **64-bit, 32-bi
   ```bash
   git clone https://github.com/legacy-craft/mozzo-navigator.git
   cd mozzo-navigator
-  bash packaging/debian/build-deb.sh 1.0.0
-  sudo apt install ./packaging/debian/mozzo-navigator_1.0.0_all.deb
+  bash packaging/debian/build-deb.sh
+  sudo apt install ./packaging/debian/mozzo-navigator_*_all.deb
   ```
 - **Or run directly without installing a package:**
   ```bash
@@ -107,53 +122,27 @@ cd mozzo-navigator/mozzo-navigator
 python3 mozzo_navigator.py
 ```
 
-### Optional: Legacy GPUs / Kernels Without User Namespaces
+### Automatic Legacy GPU, 32-bit & Minimal OS Detection
 
-> **Skip this section unless you hit a driver/kernel issue:** On most Linux PCs, **Mozzo Navigator works out of the box** directly from the desktop menu with full hardware acceleration and sandboxing enabled. Use the fallback flags below **only** on affected hardware (e.g., very old GPUs falling back to `llvmpipe` at 100% CPU, blank pages, or immediate exit from the menu).
+Mozzo Navigator automatically checks the host hardware and OS at startup (before initializing WebKit2GTK):
 
-- On very old GPUs (e.g., 2005 Radeon where `DRI2` / `libEGL` fails and falls back to `llvmpipe` at 100% CPU, or causes glitches / a blank screen), test first from terminal:
-  ```bash
-  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 mozzo-navigator
-  ```
-- On older Debian/antiX kernels with unprivileged user namespaces disabled (or if launching from the desktop menu closes immediately on legacy GPUs), add `MOZZO_NO_SANDBOX=1`:
+- **Auto-disables GPU compositing & DMA-BUF (`WEBKIT_DISABLE_COMPOSITING_MODE=1`, `WEBKIT_DISABLE_DMABUF_RENDERER=1`)** when running on:
+  - **32-bit x86 (`i386` / `i686`)** systems (e.g., MX Linux `i386`, antiX 32-bit)
+  - **Pre-SSSE3 `x86_64` CPUs** (e.g., 2005 AMD Athlon 64, early Pentium 4/D)
+  - **Low-RAM PCs** (`<= 1280 MB` RAM) or **antiX Linux** (`<= 2 GB` RAM)
+  - Systems with **no `/dev/dri/renderD*` hardware render node**
+  - **WSLg** (automatically disables `DMA-BUF` only, keeping compositing active)
+- **Auto-falls back cleanly** when unprivileged user namespaces / `bwrap` are unavailable (disables sandbox instead of showing blank pages) or when a minimal window manager menu launches without a D-Bus session.
+- **Manual Toggle Anytime:** Open `View → Legacy GPU Mode (No Compositing)` (saved automatically across restarts) to force-enable or force-disable software compositing on any machine, or override via environment variables from terminal:
   ```bash
   WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 MOZZO_NO_SANDBOX=1 mozzo-navigator
   ```
-
-#### Make It Permanent (Only on Affected Hardware)
-
-1. **Desktop Menu override (recommended — affects only Mozzo Navigator and survives package updates):**
-   ```bash
-   mkdir -p ~/.local/share/applications
-   cat <<'EOF' > ~/.local/share/applications/mozzo-navigator.desktop
-   [Desktop Entry]
-   Version=1.0
-   Type=Application
-   Name=Mozzo Navigator
-   Comment=Lightweight GTK3 + WebKit2GTK Browser for Older PCs
-   Exec=env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 MOZZO_NO_SANDBOX=1 mozzo-navigator %u
-   Icon=mozzo-navigator
-   Terminal=false
-   Categories=Network;WebBrowser;
-   MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
-   StartupNotify=false
-   EOF
-   ```
-   *(On minimal window managers like antiX Fluxbox/IceWM, refresh the desktop menu once; if clicking from the menu still closes immediately due to a missing D-Bus session, prepend `dbus-run-session` right before `mozzo-navigator %u`.)*
-
-2. **Or set it once for the entire X11 session (`~/.xsessionrc` on Debian / antiX — applies to both menu and terminal after next login):**
-   ```bash
-   cat <<'EOF' >> ~/.xsessionrc
-   export WEBKIT_DISABLE_COMPOSITING_MODE=1
-   export WEBKIT_DISABLE_DMABUF_RENDERER=1
-   export MOZZO_NO_SANDBOX=1
-   EOF
-   ```
 
 ---
 
 ## Repository Structure
 
+- `install.sh` — Smart installer & upgrader detecting previous packaged or manual installations while preserving user data.
 - `mozzo-navigator/` — Linux browser source (`mozzo_navigator.py`, `navigator_90s.css`, `filters.json`, `mozzo-icon.svg`, `mozzo-navigator.desktop`).
 - `packaging/` — Package recipes for **Arch** (`PKGBUILD`, `PKGBUILD.local`, `.SRCINFO`), **Debian/antiX** (`build-deb.sh`), and **Fedora** (`mozzo-navigator.spec`).
 - `.github/workflows/release.yml` — Automated CI workflow building and attaching `.deb`, `.rpm`, and `.pkg.tar.zst` packages on every release tag (`v*`).
