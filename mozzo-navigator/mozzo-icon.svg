@@ -9,7 +9,7 @@
       <stop offset="100%" stop-color="#2FA4B2" />
     </linearGradient>
   </defs>
-  <g transform="translate(9, 9) scale(0.83333333)">
+  <g transform="translate(4.5, 4.5) scale(0.91666667)">
     <g clip-path="url(#icon-clip)">
       <!-- Netscape Navigator-inspired teal sky & dark horizon -->
       <rect width="108" height="108" fill="url(#nav-sky)" />

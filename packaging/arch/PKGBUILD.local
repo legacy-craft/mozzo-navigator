@@ -2,7 +2,7 @@
 #   cd packaging/arch && makepkg -p PKGBUILD.local -si
 pkgname=mozzo-navigator
 _pkgname=mozzo-navigator
-pkgver=1.1.local
+pkgver=1.2.local
 pkgrel=1
 pkgdesc="Lightweight Python + GTK3 + WebKit2GTK browser for older PCs with classic 90s CSS option"
 arch=('any')

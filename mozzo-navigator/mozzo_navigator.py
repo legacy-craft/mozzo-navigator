@@ -9,6 +9,7 @@ import ctypes
 import gc
 import html
 import json
+import locale
 import os
 import platform
 import shutil
@@ -17,7 +18,7 @@ import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
-APP_VERSION = "1.1"
+APP_VERSION = "1.2"
 APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path.home() / ".local" / "share" / "mozzo-navigator"
 CSS_FILE = APP_DIR / "navigator_90s.css"
@@ -217,6 +218,1299 @@ UA_SAFARI_WEBKIT = (
 UA_FIREFOX_LINUX = (
     "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0"
 )
+
+SUPPORTED_LANGUAGES = ("auto", "en", "fr", "it", "es", "de", "sv")
+LANGUAGE_NATIVE_NAMES: dict[str, str] = {
+    "en": "English",
+    "fr": "Français",
+    "it": "Italiano",
+    "es": "Español",
+    "de": "Deutsch",
+    "sv": "Svenska",
+}
+WEBKIT_LANG_MAP: dict[str, list[str]] = {
+    "en": ["en-US", "en"],
+    "fr": ["fr-FR", "fr", "en-US"],
+    "it": ["it-IT", "it", "en-US"],
+    "es": ["es-ES", "es", "en-US"],
+    "de": ["de-DE", "de", "en-US"],
+    "sv": ["sv-SE", "sv", "en-US"],
+}
+
+
+def _detect_system_language() -> str:
+    candidates: list[str] = []
+    for env_key in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            candidates.extend(val.split(":"))
+    try:
+        loc = locale.getlocale()[0]
+        if loc:
+            candidates.append(loc)
+    except Exception:
+        pass
+    for raw in candidates:
+        code = raw.split(".", 1)[0].split("@", 1)[0].split("_", 1)[0].split("-", 1)[0].strip().lower()
+        if code in LANGUAGE_NATIVE_NAMES:
+            return code
+    return "en"
+
+
+def _resolve_language(pref: str | None = None) -> tuple[str, str]:
+    p = (pref or "auto").strip().lower()
+    if p not in SUPPORTED_LANGUAGES:
+        p = "auto"
+    active = _detect_system_language() if p == "auto" else p
+    return p, active
+
+
+TRANSLATIONS: dict[str, dict[str, str]] = {
+    "en": {
+        "app_title": "Mozzo Navigator",
+        "private_prefix": "[Private] ",
+        "status_done": "Document: Done.",
+        "status_private_done": "Private: Done (not saved to disk).",
+        "status_transferring": "Transferring data from {uri}...",
+        "menu_file": "File",
+        "menu_edit": "Edit",
+        "menu_view": "View",
+        "menu_go": "Go",
+        "menu_comm": "Communicator",
+        "menu_help": "Help",
+        "mi_new_win": "New Navigator Window (Ctrl+N)",
+        "mi_new_priv": "New Private Window (Ctrl+Shift+N)",
+        "mi_open_page": "Open Page... (Ctrl+O / Ctrl+L)",
+        "mi_save_as": "Save As... (Ctrl+S)",
+        "mi_print": "Print... (Ctrl+P)",
+        "mi_restore_bars": "Restore All Toolbars",
+        "mi_close": "Close (Ctrl+W)",
+        "mi_quit": "Quit (Ctrl+Q)",
+        "mi_copy_sel": "Copy Selection (Ctrl+C)",
+        "mi_copy_loc": "Copy Location",
+        "mi_find": "Find in Page... (Ctrl+F)",
+        "mi_find_again": "Find Again (Ctrl+G)",
+        "mi_set_home": "Set Custom Home Page...",
+        "mi_set_search": "Set Search Engine...",
+        "mi_clear_cache": "Clear Cache (Free RAM)",
+        "mi_clear_data": "Clear Cookies & Site Data...",
+        "mi_mem_info": "Memory & Traffic Info",
+        "mi_nav_bar": "Navigation Toolbar",
+        "mi_loc_bar": "Location Toolbar",
+        "mi_pers_bar": "Personal Toolbar",
+        "mi_retro_css": "Classic 90s Navigator CSS",
+        "mi_zoom_in": "Increase Font (Ctrl++)",
+        "mi_zoom_out": "Decrease Font (Ctrl+-)",
+        "mi_zoom_reset": "Normal Font Size (Ctrl+0)",
+        "mi_reload": "Reload (Ctrl+R / Alt+R)",
+        "mi_show_images": "Show Images (Alt+I)",
+        "mi_stop": "Stop Loading (Esc)",
+        "mi_page_source": "Page Source (Ctrl+U)",
+        "mi_page_info": "Page Info & Security (Ctrl+I)",
+        "mi_adblock": "Built-in Adblock Filter",
+        "mi_block_3p": "Block Third-Party Cookies",
+        "mi_webgl": "Enable WebGL (Higher RAM)",
+        "mi_legacy_gpu": "Legacy GPU Mode (No Compositing)",
+        "mi_ua_ff": "User-Agent: Firefox 136 Linux",
+        "mi_language": "Language",
+        "lang_auto": "Auto (System: {lang})",
+        "mi_go_back": "Back (Alt+Left)",
+        "mi_go_fwd": "Forward (Alt+Right)",
+        "mi_go_home": "Home (Alt+Home)",
+        "mi_go_memory": "Memory & Traffic (about:memory)",
+        "hdr_session_hist": "Session History (RAM only)",
+        "mi_clear_hist": "Clear Session History",
+        "mi_add_bm": "Add Bookmark... (Ctrl+D)",
+        "mi_edit_bm": "Edit Bookmarks... (Ctrl+B)",
+        "mi_manage_bm": "Manage Bookmarks & Folders... (Ctrl+B)",
+        "mi_import_bm": "Import Bookmarks (HTML)...",
+        "mi_export_bm": "Export Bookmarks (HTML)...",
+        "mi_import_bm_long": "Import Bookmarks (Firefox/Chrome HTML)...",
+        "mi_export_bm_long": "Export Bookmarks (Firefox/Chrome HTML)...",
+        "mi_open_bm_file": "Open bookmarks.html Page",
+        "mi_sec_info": "Security & Cert Info (Ctrl+Shift+I)",
+        "bm_empty": "(Empty)",
+        "mi_about_mozzo": "About Mozzo Navigator",
+        "mi_mem_status": "Memory & Low-RAM Status",
+        "tb_back": "Back",
+        "tb_forward": "Forward",
+        "tb_reload": "Reload",
+        "tb_home": "Home",
+        "tb_search": "Search",
+        "tb_mozzo": "Mozzo",
+        "tb_print": "Print",
+        "tb_security": "Security",
+        "tb_stop": "Stop",
+        "lbl_bookmarks": "Bookmarks",
+        "lbl_location": "Location:",
+        "lbl_find": "Find:",
+        "btn_edit_dots": "Edit...",
+        "tip_home": "Home ({url})",
+        "tip_search": "Search ({engine})",
+        "tip_about_mozzo": "About Mozzo",
+        "tip_drag_loc": "Drag this to create a link to this page",
+        "tip_collapse": "Collapse {bar}",
+        "tip_expand": "Expand {bar}",
+        "dock_nav": "Nav",
+        "dock_loc": "Location",
+        "dock_pers": "Bookmarks",
+        "tip_bm_btn": "{uri} (Right-click to remove)",
+        "tip_folder": "Folder: {name}",
+        "tip_manage_bm": "Manage Bookmarks & Folders (Add / Edit / Delete / Import / Export)",
+        "tip_add_bm": "Add Current Page to Bookmarks (Ctrl+D)",
+        "st_hist_cleared": "Session history cleared.",
+        "st_legacy_on": "Legacy GPU mode ON (compositing off; saved for next launch).",
+        "st_legacy_off": "Legacy GPU mode OFF (restart Mozzo to re-enable hardware compositing).",
+        "st_3p_blocked": "Third-party cookies blocked.",
+        "st_3p_allowed": "Cross-site SSO cookies allowed (Adblock active).",
+        "st_ua_ff": "User-Agent: Firefox 136 Linux",
+        "st_ua_safari": "User-Agent: Safari 18 WebKit",
+        "st_home_set": "Home page set to: {url}",
+        "st_search_set": "Default search engine set to: {engine}",
+        "st_lang_set": "Language set to: {lang}",
+        "st_copied_url": "Copied URL to clipboard.",
+        "st_cache_cleared": "Cache cleared and gc.collect() completed.",
+        "st_data_cleared": "Cleared cookies, site storage, and cache.",
+        "st_perm_blocked": "Blocked sensitive site permission request.",
+        "st_saved_file": "Saved: {file}",
+        "st_save_err": "Save error: {err}",
+        "st_save_failed": "Save failed: {err}",
+        "st_already_toolbar": "Already on Personal Toolbar: {title}",
+        "st_added_toolbar": "Added to Personal Toolbar: {title}",
+        "st_shortcut_removed": "Shortcut removed: {label}",
+        "st_bm_added": "Bookmark added: {target}",
+        "st_sorted_alpha": "Shortcuts sorted alphabetically (A-Z).",
+        "st_import_failed": "Import failed: {err}",
+        "st_imported_n": "Imported {count} bookmarks from {file}.",
+        "st_import_none": "No new bookmarks found in {file}.",
+        "st_exported_n": "Exported {count} bookmarks to {file}.",
+        "st_export_failed": "Export failed: {err}",
+        "st_dl_started": "Downloading {file}...",
+        "st_dl_cancelled": "Download cancelled.",
+        "st_dl_progress": "Downloading {file}: {pct}%",
+        "st_dl_done": "Download complete: {file}",
+        "st_dl_failed": "Download failed: {err}",
+        "dlg_home_title": "Set Custom Home Page",
+        "dlg_home_prompt": "Home page URL (loaded on startup and when clicking Home):",
+        "btn_use_curr": "Use Current Page",
+        "btn_reset_mozzo": "Reset to about:mozzo",
+        "dlg_search_title": "Set Default Search Engine",
+        "dlg_search_prompt": "Choose default search engine for Location Bar queries and Search button:",
+        "search_custom_opt": "Custom Search URL ({query})",
+        "search_custom_lbl": "Custom",
+        "dlg_search_tpl": "Query URL template (use {query} for search terms):",
+        "dlg_add_bm_title": "Add Bookmark",
+        "dlg_edit_bm_title": "Edit Shortcut",
+        "lbl_name": "Name:",
+        "lbl_url": "URL:",
+        "lbl_folder": "Folder:",
+        "btn_add": "Add",
+        "ph_folder_combo": "Personal Toolbar Folder, folder name, or blank for menu root",
+        "dlg_manage_title": "Manage Shortcuts & Folders",
+        "btn_reset_defs": "Reset Defaults",
+        "btn_close": "Close",
+        "btn_delete": "Delete",
+        "btn_edit": "Edit",
+        "ph_folder_opt": "Folder (opt.)",
+        "ph_shortcut_name": "Shortcut name",
+        "btn_sort_az": "Sort A-Z",
+        "btn_import_html": "Import HTML (Firefox / Chromium)...",
+        "btn_export_html": "Export HTML...",
+        "dlg_import_title": "Import Bookmarks (Firefox / Chromium HTML)",
+        "flt_bm_html": "Bookmarks HTML (*.html, *.htm)",
+        "dlg_export_title": "Export Bookmarks (Netscape / Firefox / Chromium HTML)",
+        "dlg_save_title": "Save File",
+        "dlg_save_page_title": "Save Page As",
+        "dlg_clear_data_title": "Clear Cookies & Site Data?",
+        "dlg_clear_data_body": "This will remove cookies, local storage, and cache in this profile (signed-in sessions will be logged out).",
+        "dlg_tls_title": "Untrusted HTTPS Certificate Blocked",
+        "dlg_tls_body": "Mozzo blocked {uri} due to TLS error flags: {errors}.",
+        "dlg_info_title": "Page Info & Security",
+        "info_loc": "Location: {uri}",
+        "info_tls": "TLS Policy: STRICT FAIL",
+        "info_sandbox": "Sandbox: {status} · {cookie_mode}",
+        "info_comp": "Compositing: {state}",
+        "info_comp_off": "Disabled (SW)",
+        "info_comp_on": "On-Demand",
+        "info_adblock": "Adblock: {state}",
+        "info_ua": "User-Agent: {ua}",
+        "info_lang": "Language: {lang}",
+        "cookie_3p_blocked": "3rd-party cookies blocked",
+        "cookie_sso_allowed": "SSO cookies allowed",
+        "ctx_open": "Open {label}",
+        "ctx_remove": "Remove \"{label}\"",
+        "ctx_manage": "Manage Shortcuts & Folders...",
+        "dlg_src_title": "Page Source — {uri}",
+        "src_err": "Unable to read page source: {err}",
+        "about_tagline": "Lightweight WebKit2GTK browser for older Linux PCs & modern AI chats.",
+        "about_retro_desc": "Lightweight Linux browser built in Python + GTK3 + WebKit2GTK for older PCs with limited RAM and full modern JavaScript / AI chat support.",
+        "about_retro_hint": "Click any left grippy handle (▾) to collapse toolbars into the slim dock row, or switch back to Modern GTK3 via View → Classic 90s Navigator CSS.",
+        "about_card_wk": "Shared WebKit2GTK secondary process & persistent SQLite CookieManager for modern webmail and AI chats.",
+        "about_card_lr": "Designed for 1 GB+ RAM machines with document-viewer cache and automatic memory-pressure release.",
+        "about_card_ab_active": "Native UserContentFilterStore (filters.json) ACTIVE · Alt+I toggles heavy images.",
+        "about_card_ab_paused": "Native UserContentFilterStore (filters.json) PAUSED · Alt+I toggles heavy images.",
+        "about_b1": "Low-RAM Engine: Shared WebKit2 process, minimal document-viewer cache, WebGL off by default.",
+        "about_b2": "90s Theme: Toggle View → Classic 90s Navigator CSS anytime.",
+        "about_b3": "Toolbar Grippies: Click ▾ on any bar to collapse it into the slim ▸ dock row.",
+        "about_quick_links": "Quick links:",
+        "about_mem_link": "Memory & Security",
+        "mem_title": "Memory, Traffic & Security Status",
+        "mem_proc": "Process Model",
+        "mem_proc_priv": "Ephemeral Private (RAM only, 0 disk writes)",
+        "mem_proc_shared": "SHARED_SECONDARY_PROCESS (1 WebKit process)",
+        "mem_cache": "Cache Model",
+        "mem_cache_val": "DOCUMENT_VIEWER (page cache disabled)",
+        "mem_adblock": "Adblock Filter",
+        "mem_adblock_on": "Active (filters.json)",
+        "mem_adblock_off": "Paused",
+        "mem_img_webgl": "Images / WebGL",
+        "mem_img_on": "ON",
+        "mem_img_off": "Blocked",
+        "mem_comp": "Compositing",
+        "mem_tls_sb": "TLS & Sandbox",
+        "mem_lang": "Language",
+        "mem_ua": "HTTP User-Agent",
+    },
+    "fr": {
+        "app_title": "Mozzo Navigator",
+        "private_prefix": "[Privé] ",
+        "status_done": "Document : Terminé.",
+        "status_private_done": "Privé : Terminé (non enregistré sur disque).",
+        "status_transferring": "Transfert de données depuis {uri}...",
+        "menu_file": "Fichier",
+        "menu_edit": "Édition",
+        "menu_view": "Affichage",
+        "menu_go": "Aller à",
+        "menu_comm": "Communicator",
+        "menu_help": "Aide",
+        "mi_new_win": "Nouvelle fenêtre (Ctrl+N)",
+        "mi_new_priv": "Nouvelle fenêtre privée (Ctrl+Shift+N)",
+        "mi_open_page": "Ouvrir une page... (Ctrl+O / Ctrl+L)",
+        "mi_save_as": "Enregistrer sous... (Ctrl+S)",
+        "mi_print": "Imprimer... (Ctrl+P)",
+        "mi_restore_bars": "Restaurer toutes les barres",
+        "mi_close": "Fermer (Ctrl+W)",
+        "mi_quit": "Quitter (Ctrl+Q)",
+        "mi_copy_sel": "Copier la sélection (Ctrl+C)",
+        "mi_copy_loc": "Copier l'adresse",
+        "mi_find": "Rechercher dans la page... (Ctrl+F)",
+        "mi_find_again": "Rechercher le suivant (Ctrl+G)",
+        "mi_set_home": "Définir la page d'accueil...",
+        "mi_set_search": "Choisir le moteur de recherche...",
+        "mi_clear_cache": "Vider le cache (libérer RAM)",
+        "mi_clear_data": "Effacer cookies et données de site...",
+        "mi_mem_info": "Mémoire et trafic",
+        "mi_nav_bar": "Barre de navigation",
+        "mi_loc_bar": "Barre d'adresse",
+        "mi_pers_bar": "Barre personnelle",
+        "mi_retro_css": "CSS Classique Années 90",
+        "mi_zoom_in": "Agrandir le texte (Ctrl++)",
+        "mi_zoom_out": "Réduire le texte (Ctrl+-)",
+        "mi_zoom_reset": "Taille normale (Ctrl+0)",
+        "mi_reload": "Actualiser (Ctrl+R / Alt+R)",
+        "mi_show_images": "Afficher les images (Alt+I)",
+        "mi_stop": "Arrêter le chargement (Esc)",
+        "mi_page_source": "Code source de la page (Ctrl+U)",
+        "mi_page_info": "Infos de la page et sécurité (Ctrl+I)",
+        "mi_adblock": "Filtre anti-pub intégré",
+        "mi_block_3p": "Bloquer les cookies tiers",
+        "mi_webgl": "Activer WebGL (plus de RAM)",
+        "mi_legacy_gpu": "Mode GPU ancien (sans compositing)",
+        "mi_ua_ff": "User-Agent : Firefox 136 Linux",
+        "mi_language": "Langue / Language",
+        "lang_auto": "Auto (Système : {lang})",
+        "mi_go_back": "Précédent (Alt+Left)",
+        "mi_go_fwd": "Suivant (Alt+Right)",
+        "mi_go_home": "Accueil (Alt+Home)",
+        "mi_go_memory": "Mémoire et trafic (about:memory)",
+        "hdr_session_hist": "Historique de session (RAM seule)",
+        "mi_clear_hist": "Effacer l'historique de session",
+        "mi_add_bm": "Ajouter aux marque-pages... (Ctrl+D)",
+        "mi_edit_bm": "Modifier les marque-pages... (Ctrl+B)",
+        "mi_manage_bm": "Gérer marque-pages et dossiers... (Ctrl+B)",
+        "mi_import_bm": "Importer marque-pages (HTML)...",
+        "mi_export_bm": "Exporter marque-pages (HTML)...",
+        "mi_import_bm_long": "Importer marque-pages (HTML Firefox/Chrome)...",
+        "mi_export_bm_long": "Exporter marque-pages (HTML Firefox/Chrome)...",
+        "mi_open_bm_file": "Ouvrir le fichier bookmarks.html",
+        "mi_sec_info": "Sécurité et certificat (Ctrl+Shift+I)",
+        "bm_empty": "(Vide)",
+        "mi_about_mozzo": "À propos de Mozzo Navigator",
+        "mi_mem_status": "État mémoire et faible RAM",
+        "tb_back": "Précédent",
+        "tb_forward": "Suivant",
+        "tb_reload": "Actualiser",
+        "tb_home": "Accueil",
+        "tb_search": "Rechercher",
+        "tb_mozzo": "Mozzo",
+        "tb_print": "Imprimer",
+        "tb_security": "Sécurité",
+        "tb_stop": "Arrêter",
+        "lbl_bookmarks": "Marque-pages",
+        "lbl_location": "Adresse :",
+        "lbl_find": "Rechercher :",
+        "btn_edit_dots": "Éditer...",
+        "tip_home": "Accueil ({url})",
+        "tip_search": "Rechercher ({engine})",
+        "tip_about_mozzo": "À propos de Mozzo",
+        "tip_drag_loc": "Glisser pour créer un lien vers cette page",
+        "tip_collapse": "Replier : {bar}",
+        "tip_expand": "Déplier : {bar}",
+        "dock_nav": "Nav",
+        "dock_loc": "Adresse",
+        "dock_pers": "Favoris",
+        "tip_bm_btn": "{uri} (Clic droit pour retirer)",
+        "tip_folder": "Dossier : {name}",
+        "tip_manage_bm": "Gérer les marque-pages et dossiers",
+        "tip_add_bm": "Ajouter cette page aux marque-pages (Ctrl+D)",
+        "st_hist_cleared": "Historique de session effacé.",
+        "st_legacy_on": "Mode GPU ancien ACTIVÉ (compositing désactivé ; enregistré).",
+        "st_legacy_off": "Mode GPU ancien DÉSACTIVÉ (redémarrez Mozzo pour réactiver le compositing).",
+        "st_3p_blocked": "Cookies tiers bloqués.",
+        "st_3p_allowed": "Cookies SSO inter-sites autorisés (antipub actif).",
+        "st_ua_ff": "User-Agent : Firefox 136 Linux",
+        "st_ua_safari": "User-Agent : Safari 18 WebKit",
+        "st_home_set": "Page d'accueil définie : {url}",
+        "st_search_set": "Moteur par défaut : {engine}",
+        "st_lang_set": "Langue définie : {lang}",
+        "st_copied_url": "URL copiée dans le presse-papiers.",
+        "st_cache_cleared": "Cache vidé et gc.collect() terminé.",
+        "st_data_cleared": "Cookies, stockage et cache effacés.",
+        "st_perm_blocked": "Demande d'autorisation sensible bloquée.",
+        "st_saved_file": "Enregistré : {file}",
+        "st_save_err": "Erreur d'enregistrement : {err}",
+        "st_save_failed": "Échec d'enregistrement : {err}",
+        "st_already_toolbar": "Déjà dans la barre personnelle : {title}",
+        "st_added_toolbar": "Ajouté à la barre personnelle : {title}",
+        "st_shortcut_removed": "Raccourci supprimé : {label}",
+        "st_bm_added": "Marque-page ajouté : {target}",
+        "st_sorted_alpha": "Raccourcis triés par ordre alphabétique (A-Z).",
+        "st_import_failed": "Échec de l'importation : {err}",
+        "st_imported_n": "{count} marque-pages importés depuis {file}.",
+        "st_import_none": "Aucun nouveau marque-page dans {file}.",
+        "st_exported_n": "{count} marque-pages exportés vers {file}.",
+        "st_export_failed": "Échec de l'exportation : {err}",
+        "st_dl_started": "Téléchargement de {file}...",
+        "st_dl_cancelled": "Téléchargement annulé.",
+        "st_dl_progress": "Téléchargement de {file} : {pct}%",
+        "st_dl_done": "Téléchargement terminé : {file}",
+        "st_dl_failed": "Échec du téléchargement : {err}",
+        "dlg_home_title": "Définir la page d'accueil",
+        "dlg_home_prompt": "URL d'accueil (chargée au démarrage et via le bouton Accueil) :",
+        "btn_use_curr": "Page actuelle",
+        "btn_reset_mozzo": "Rétablir about:mozzo",
+        "dlg_search_title": "Moteur de recherche par défaut",
+        "dlg_search_prompt": "Choisissez le moteur pour la barre d'adresse et le bouton Rechercher :",
+        "search_custom_opt": "URL personnalisée ({query})",
+        "search_custom_lbl": "Personnalisé",
+        "dlg_search_tpl": "Modèle d'URL (utilisez {query} pour la recherche) :",
+        "dlg_add_bm_title": "Ajouter un marque-page",
+        "dlg_edit_bm_title": "Modifier le raccourci",
+        "lbl_name": "Nom :",
+        "lbl_url": "URL :",
+        "lbl_folder": "Dossier :",
+        "btn_add": "Ajouter",
+        "ph_folder_combo": "Personal Toolbar Folder, dossier, ou vide pour la racine",
+        "dlg_manage_title": "Gérer les raccourcis et dossiers",
+        "btn_reset_defs": "Réinitialiser",
+        "btn_close": "Fermer",
+        "btn_delete": "Supprimer",
+        "btn_edit": "Modifier",
+        "ph_folder_opt": "Dossier (opt.)",
+        "ph_shortcut_name": "Nom du raccourci",
+        "btn_sort_az": "Trier A-Z",
+        "btn_import_html": "Importer HTML (Firefox / Chromium)...",
+        "btn_export_html": "Exporter HTML...",
+        "dlg_import_title": "Importer des marque-pages (HTML Firefox / Chromium)",
+        "flt_bm_html": "Marque-pages HTML (*.html, *.htm)",
+        "dlg_export_title": "Exporter les marque-pages (HTML)",
+        "dlg_save_title": "Enregistrer le fichier",
+        "dlg_save_page_title": "Enregistrer la page sous",
+        "dlg_clear_data_title": "Effacer les cookies et données de site ?",
+        "dlg_clear_data_body": "Cela supprimera les cookies, le stockage local et le cache de ce profil (les sessions ouvertes seront déconnectées).",
+        "dlg_tls_title": "Certificat HTTPS non fiable bloqué",
+        "dlg_tls_body": "Mozzo a bloqué {uri} suite aux erreurs TLS : {errors}.",
+        "dlg_info_title": "Informations et sécurité",
+        "info_loc": "Adresse : {uri}",
+        "info_tls": "Politique TLS : STRICT FAIL",
+        "info_sandbox": "Bac à sable : {status} · {cookie_mode}",
+        "info_comp": "Compositing : {state}",
+        "info_comp_off": "Désactivé (SW)",
+        "info_comp_on": "À la demande",
+        "info_adblock": "Antipub : {state}",
+        "info_ua": "User-Agent : {ua}",
+        "info_lang": "Langue : {lang}",
+        "cookie_3p_blocked": "cookies tiers bloqués",
+        "cookie_sso_allowed": "cookies SSO autorisés",
+        "ctx_open": "Ouvrir {label}",
+        "ctx_remove": "Supprimer « {label} »",
+        "ctx_manage": "Gérer les raccourcis et dossiers...",
+        "dlg_src_title": "Code source — {uri}",
+        "src_err": "Impossible de lire le code source : {err}",
+        "about_tagline": "Navigateur WebKit2GTK léger pour anciens PC Linux et chats IA modernes.",
+        "about_retro_desc": "Navigateur Linux léger en Python + GTK3 + WebKit2GTK pour anciens PC à faible RAM avec support moderne JavaScript / IA.",
+        "about_retro_hint": "Cliquez sur les poignées à gauche (▾) pour replier les barres, ou basculez vers GTK3 via Affichage → CSS Classique Années 90.",
+        "about_card_wk": "Processus WebKit2GTK partagé et CookieManager SQLite persistant pour webmails et chats IA.",
+        "about_card_lr": "Conçu pour machines dès 1 Go de RAM avec cache minimal et libération automatique de mémoire.",
+        "about_card_ab_active": "UserContentFilterStore natif (filters.json) ACTIF · Alt+I bascule les images lourdes.",
+        "about_card_ab_paused": "UserContentFilterStore natif (filters.json) EN PAUSE · Alt+I bascule les images lourdes.",
+        "about_b1": "Moteur faible RAM : processus WebKit2 partagé, cache minimal, WebGL désactivé par défaut.",
+        "about_b2": "Thème Années 90 : activez Affichage → CSS Classique Années 90 à tout moment.",
+        "about_b3": "Barres repliables : cliquez sur ▾ pour replier une barre dans la rangée compacte ▸.",
+        "about_quick_links": "Liens rapides :",
+        "about_mem_link": "Mémoire et sécurité",
+        "mem_title": "État mémoire, trafic et sécurité",
+        "mem_proc": "Modèle de processus",
+        "mem_proc_priv": "Privé éphémère (RAM seule, aucune écriture disque)",
+        "mem_proc_shared": "SHARED_SECONDARY_PROCESS (1 processus WebKit)",
+        "mem_cache": "Modèle de cache",
+        "mem_cache_val": "DOCUMENT_VIEWER (cache de page désactivé)",
+        "mem_adblock": "Filtre anti-pub",
+        "mem_adblock_on": "Actif (filters.json)",
+        "mem_adblock_off": "En pause",
+        "mem_img_webgl": "Images / WebGL",
+        "mem_img_on": "ACTIVÉ",
+        "mem_img_off": "Bloqué",
+        "mem_comp": "Compositing",
+        "mem_tls_sb": "TLS et Bac à sable",
+        "mem_lang": "Langue",
+        "mem_ua": "User-Agent HTTP",
+    },
+    "it": {
+        "app_title": "Mozzo Navigator",
+        "private_prefix": "[Privata] ",
+        "status_done": "Documento: completato.",
+        "status_private_done": "Privata: completato (non salvato su disco).",
+        "status_transferring": "Trasferimento dati da {uri}...",
+        "menu_file": "File",
+        "menu_edit": "Modifica",
+        "menu_view": "Visualizza",
+        "menu_go": "Vai",
+        "menu_comm": "Communicator",
+        "menu_help": "Aiuto",
+        "mi_new_win": "Nuova finestra (Ctrl+N)",
+        "mi_new_priv": "Nuova finestra privata (Ctrl+Shift+N)",
+        "mi_open_page": "Apri pagina... (Ctrl+O / Ctrl+L)",
+        "mi_save_as": "Salva pagina con nome... (Ctrl+S)",
+        "mi_print": "Stampa... (Ctrl+P)",
+        "mi_restore_bars": "Ripristina tutte le barre",
+        "mi_close": "Chiudi (Ctrl+W)",
+        "mi_quit": "Esci (Ctrl+Q)",
+        "mi_copy_sel": "Copia selezione (Ctrl+C)",
+        "mi_copy_loc": "Copia indirizzo",
+        "mi_find": "Trova nella pagina... (Ctrl+F)",
+        "mi_find_again": "Trova successivo (Ctrl+G)",
+        "mi_set_home": "Imposta pagina iniziale...",
+        "mi_set_search": "Imposta motore di ricerca...",
+        "mi_clear_cache": "Svuota cache (libera RAM)",
+        "mi_clear_data": "Cancella cookie e dati dei siti...",
+        "mi_mem_info": "Info memoria e traffico",
+        "mi_nav_bar": "Barra di navigazione",
+        "mi_loc_bar": "Barra degli indirizzi",
+        "mi_pers_bar": "Barra personale",
+        "mi_retro_css": "CSS Classico Anni 90",
+        "mi_zoom_in": "Ingrandisci carattere (Ctrl++)",
+        "mi_zoom_out": "Riduci carattere (Ctrl+-)",
+        "mi_zoom_reset": "Dimensione normale (Ctrl+0)",
+        "mi_reload": "Ricarica (Ctrl+R / Alt+R)",
+        "mi_show_images": "Mostra immagini (Alt+I)",
+        "mi_stop": "Interrompi caricamento (Esc)",
+        "mi_page_source": "Sorgente pagina (Ctrl+U)",
+        "mi_page_info": "Info pagina e sicurezza (Ctrl+I)",
+        "mi_adblock": "Filtro Adblock integrato",
+        "mi_block_3p": "Blocca cookie di terze parti",
+        "mi_webgl": "Abilita WebGL (più RAM)",
+        "mi_legacy_gpu": "Modalità GPU datata (no compositing)",
+        "mi_ua_ff": "User-Agent: Firefox 136 Linux",
+        "mi_language": "Lingua / Language",
+        "lang_auto": "Auto (Sistema: {lang})",
+        "mi_go_back": "Indietro (Alt+Left)",
+        "mi_go_fwd": "Avanti (Alt+Right)",
+        "mi_go_home": "Home (Alt+Home)",
+        "mi_go_memory": "Memoria e traffico (about:memory)",
+        "hdr_session_hist": "Cronologia sessione (solo RAM)",
+        "mi_clear_hist": "Cancella cronologia sessione",
+        "mi_add_bm": "Aggiungi ai segnalibri... (Ctrl+D)",
+        "mi_edit_bm": "Modifica segnalibri... (Ctrl+B)",
+        "mi_manage_bm": "Gestisci segnalibri e cartelle... (Ctrl+B)",
+        "mi_import_bm": "Importa segnalibri (HTML)...",
+        "mi_export_bm": "Esporta segnalibri (HTML)...",
+        "mi_import_bm_long": "Importa segnalibri (HTML Firefox/Chrome)...",
+        "mi_export_bm_long": "Esporta segnalibri (HTML Firefox/Chrome)...",
+        "mi_open_bm_file": "Apri file bookmarks.html",
+        "mi_sec_info": "Sicurezza e certificato (Ctrl+Shift+I)",
+        "bm_empty": "(Vuota)",
+        "mi_about_mozzo": "Informazioni su Mozzo Navigator",
+        "mi_mem_status": "Stato memoria e poca RAM",
+        "tb_back": "Indietro",
+        "tb_forward": "Avanti",
+        "tb_reload": "Ricarica",
+        "tb_home": "Home",
+        "tb_search": "Cerca",
+        "tb_mozzo": "Mozzo",
+        "tb_print": "Stampa",
+        "tb_security": "Sicurezza",
+        "tb_stop": "Stop",
+        "lbl_bookmarks": "Segnalibri",
+        "lbl_location": "Indirizzo:",
+        "lbl_find": "Trova:",
+        "btn_edit_dots": "Modifica...",
+        "tip_home": "Home ({url})",
+        "tip_search": "Cerca ({engine})",
+        "tip_about_mozzo": "Info su Mozzo",
+        "tip_drag_loc": "Trascina per creare un collegamento a questa pagina",
+        "tip_collapse": "Comprimi {bar}",
+        "tip_expand": "Espandi {bar}",
+        "dock_nav": "Nav",
+        "dock_loc": "Indirizzo",
+        "dock_pers": "Segnalibri",
+        "tip_bm_btn": "{uri} (Tasto destro per rimuovere)",
+        "tip_folder": "Cartella: {name}",
+        "tip_manage_bm": "Gestisci segnalibri e cartelle (Aggiungi / Modifica / Elimina / Importa / Esporta)",
+        "tip_add_bm": "Aggiungi pagina ai segnalibri (Ctrl+D)",
+        "st_hist_cleared": "Cronologia di sessione cancellata.",
+        "st_legacy_on": "Modalità GPU datata ON (compositing off; salvata per i prossimi avvii).",
+        "st_legacy_off": "Modalità GPU datata OFF (riavvia Mozzo per riattivare il compositing hardware).",
+        "st_3p_blocked": "Cookie di terze parti bloccati.",
+        "st_3p_allowed": "Cookie SSO tra siti consentiti (Adblock attivo).",
+        "st_ua_ff": "User-Agent: Firefox 136 Linux",
+        "st_ua_safari": "User-Agent: Safari 18 WebKit",
+        "st_home_set": "Pagina iniziale impostata su: {url}",
+        "st_search_set": "Motore di ricerca predefinito: {engine}",
+        "st_lang_set": "Lingua impostata: {lang}",
+        "st_copied_url": "URL copiato negli appunti.",
+        "st_cache_cleared": "Cache svuotata e gc.collect() completato.",
+        "st_data_cleared": "Cookie, archivio dei siti e cache cancellati.",
+        "st_perm_blocked": "Richiesta di autorizzazione sensibile bloccata.",
+        "st_saved_file": "Salvato: {file}",
+        "st_save_err": "Errore di salvataggio: {err}",
+        "st_save_failed": "Salvataggio non riuscito: {err}",
+        "st_already_toolbar": "Già nella barra personale: {title}",
+        "st_added_toolbar": "Aggiunto alla barra personale: {title}",
+        "st_shortcut_removed": "Collegamento rimosso: {label}",
+        "st_bm_added": "Segnalibro aggiunto: {target}",
+        "st_sorted_alpha": "Collegamenti ordinati alfabeticamente (A-Z).",
+        "st_import_failed": "Importazione non riuscita: {err}",
+        "st_imported_n": "Importati {count} segnalibri da {file}.",
+        "st_import_none": "Nessun nuovo segnalibro trovato in {file}.",
+        "st_exported_n": "Esportati {count} segnalibri in {file}.",
+        "st_export_failed": "Esportazione non riuscita: {err}",
+        "st_dl_started": "Download di {file}...",
+        "st_dl_cancelled": "Download annullato.",
+        "st_dl_progress": "Download di {file}: {pct}%",
+        "st_dl_done": "Download completato: {file}",
+        "st_dl_failed": "Download non riuscito: {err}",
+        "dlg_home_title": "Imposta pagina iniziale",
+        "dlg_home_prompt": "URL della pagina iniziale (caricata all'avvio e con il pulsante Home):",
+        "btn_use_curr": "Usa pagina corrente",
+        "btn_reset_mozzo": "Ripristina about:mozzo",
+        "dlg_search_title": "Imposta motore di ricerca",
+        "dlg_search_prompt": "Scegli il motore predefinito per la barra degli indirizzi e il pulsante Cerca:",
+        "search_custom_opt": "URL di ricerca personalizzato ({query})",
+        "search_custom_lbl": "Personalizzato",
+        "dlg_search_tpl": "Modello URL di ricerca (usa {query} per i termini):",
+        "dlg_add_bm_title": "Aggiungi segnalibro",
+        "dlg_edit_bm_title": "Modifica collegamento",
+        "lbl_name": "Nome:",
+        "lbl_url": "URL:",
+        "lbl_folder": "Cartella:",
+        "btn_add": "Aggiungi",
+        "ph_folder_combo": "Personal Toolbar Folder, nome cartella o vuoto per la radice",
+        "dlg_manage_title": "Gestisci segnalibri e cartelle",
+        "btn_reset_defs": "Ripristina predefiniti",
+        "btn_close": "Chiudi",
+        "btn_delete": "Elimina",
+        "btn_edit": "Modifica",
+        "ph_folder_opt": "Cartella (opz.)",
+        "ph_shortcut_name": "Nome collegamento",
+        "btn_sort_az": "Ordina A-Z",
+        "btn_import_html": "Importa HTML (Firefox / Chromium)...",
+        "btn_export_html": "Esporta HTML...",
+        "dlg_import_title": "Importa segnalibri (HTML Firefox / Chromium)",
+        "flt_bm_html": "Segnalibri HTML (*.html, *.htm)",
+        "dlg_export_title": "Esporta segnalibri (HTML Netscape / Firefox / Chromium)",
+        "dlg_save_title": "Salva file",
+        "dlg_save_page_title": "Salva pagina con nome",
+        "dlg_clear_data_title": "Cancellare cookie e dati dei siti?",
+        "dlg_clear_data_body": "Verranno rimossi cookie, dati locali e cache di questo profilo (le sessioni aperte saranno disconnesse).",
+        "dlg_tls_title": "Certificato HTTPS non attendibile bloccato",
+        "dlg_tls_body": "Mozzo ha bloccato {uri} per errori TLS: {errors}.",
+        "dlg_info_title": "Info pagina e sicurezza",
+        "info_loc": "Indirizzo: {uri}",
+        "info_tls": "Politica TLS: STRICT FAIL",
+        "info_sandbox": "Sandbox: {status} · {cookie_mode}",
+        "info_comp": "Compositing: {state}",
+        "info_comp_off": "Disattivato (SW)",
+        "info_comp_on": "Su richiesta",
+        "info_adblock": "Adblock: {state}",
+        "info_ua": "User-Agent: {ua}",
+        "info_lang": "Lingua: {lang}",
+        "cookie_3p_blocked": "cookie di terze parti bloccati",
+        "cookie_sso_allowed": "cookie SSO consentiti",
+        "ctx_open": "Apri {label}",
+        "ctx_remove": "Rimuovi \"{label}\"",
+        "ctx_manage": "Gestisci segnalibri e cartelle...",
+        "dlg_src_title": "Sorgente pagina — {uri}",
+        "src_err": "Impossibile leggere il sorgente: {err}",
+        "about_tagline": "Browser WebKit2GTK leggero per vecchi PC Linux e chat IA moderne.",
+        "about_retro_desc": "Browser Linux leggero scritto in Python + GTK3 + WebKit2GTK per vecchi PC con poca RAM e pieno supporto JavaScript / chat IA.",
+        "about_retro_hint": "Clicca qualsiasi maniglia a sinistra (▾) per comprimere le barre, o torna a GTK3 moderno da Visualizza → CSS Classico Anni 90.",
+        "about_card_wk": "Processo secondario WebKit2GTK condiviso e CookieManager SQLite persistente per webmail e chat IA.",
+        "about_card_lr": "Progettato per PC da 1 GB+ di RAM con cache minimale e rilascio automatico della memoria.",
+        "about_card_ab_active": "UserContentFilterStore nativo (filters.json) ATTIVO · Alt+I attiva/disattiva immagini pesanti.",
+        "about_card_ab_paused": "UserContentFilterStore nativo (filters.json) IN PAUSA · Alt+I attiva/disattiva immagini pesanti.",
+        "about_b1": "Motore poca RAM: processo WebKit2 condiviso, cache minimale, WebGL disattivato di default.",
+        "about_b2": "Tema Anni 90: attiva Visualizza → CSS Classico Anni 90 quando vuoi.",
+        "about_b3": "Barre comprimibili: clicca ▾ su qualsiasi barra per ridurla nella riga compatta ▸.",
+        "about_quick_links": "Collegamenti rapidi:",
+        "about_mem_link": "Memoria e sicurezza",
+        "mem_title": "Stato memoria, traffico e sicurezza",
+        "mem_proc": "Modello processi",
+        "mem_proc_priv": "Privata effimera (solo RAM, 0 scritture su disco)",
+        "mem_proc_shared": "SHARED_SECONDARY_PROCESS (1 processo WebKit)",
+        "mem_cache": "Modello cache",
+        "mem_cache_val": "DOCUMENT_VIEWER (cache pagine disattivata)",
+        "mem_adblock": "Filtro Adblock",
+        "mem_adblock_on": "Attivo (filters.json)",
+        "mem_adblock_off": "In pausa",
+        "mem_img_webgl": "Immagini / WebGL",
+        "mem_img_on": "ATTIVE",
+        "mem_img_off": "Bloccate",
+        "mem_comp": "Compositing",
+        "mem_tls_sb": "TLS e Sandbox",
+        "mem_lang": "Lingua",
+        "mem_ua": "User-Agent HTTP",
+    },
+    "es": {
+        "app_title": "Mozzo Navigator",
+        "private_prefix": "[Privado] ",
+        "status_done": "Documento: listo.",
+        "status_private_done": "Privado: listo (no guardado en disco).",
+        "status_transferring": "Transfiriendo datos desde {uri}...",
+        "menu_file": "Archivo",
+        "menu_edit": "Editar",
+        "menu_view": "Ver",
+        "menu_go": "Ir",
+        "menu_comm": "Communicator",
+        "menu_help": "Ayuda",
+        "mi_new_win": "Nueva ventana (Ctrl+N)",
+        "mi_new_priv": "Nueva ventana privada (Ctrl+Shift+N)",
+        "mi_open_page": "Abrir página... (Ctrl+O / Ctrl+L)",
+        "mi_save_as": "Guardar como... (Ctrl+S)",
+        "mi_print": "Imprimir... (Ctrl+P)",
+        "mi_restore_bars": "Restaurar todas las barras",
+        "mi_close": "Cerrar (Ctrl+W)",
+        "mi_quit": "Salir (Ctrl+Q)",
+        "mi_copy_sel": "Copiar selección (Ctrl+C)",
+        "mi_copy_loc": "Copiar dirección",
+        "mi_find": "Buscar en la página... (Ctrl+F)",
+        "mi_find_again": "Buscar siguiente (Ctrl+G)",
+        "mi_set_home": "Establecer página de inicio...",
+        "mi_set_search": "Elegir buscador...",
+        "mi_clear_cache": "Limpiar caché (liberar RAM)",
+        "mi_clear_data": "Borrar cookies y datos de sitios...",
+        "mi_mem_info": "Info de memoria y tráfico",
+        "mi_nav_bar": "Barra de navegación",
+        "mi_loc_bar": "Barra de direcciones",
+        "mi_pers_bar": "Barra personal",
+        "mi_retro_css": "CSS Clásico Años 90",
+        "mi_zoom_in": "Aumentar texto (Ctrl++)",
+        "mi_zoom_out": "Reducir texto (Ctrl+-)",
+        "mi_zoom_reset": "Tamaño normal (Ctrl+0)",
+        "mi_reload": "Recargar (Ctrl+R / Alt+R)",
+        "mi_show_images": "Mostrar imágenes (Alt+I)",
+        "mi_stop": "Detener carga (Esc)",
+        "mi_page_source": "Código fuente (Ctrl+U)",
+        "mi_page_info": "Info de página y seguridad (Ctrl+I)",
+        "mi_adblock": "Filtro Adblock integrado",
+        "mi_block_3p": "Bloquear cookies de terceros",
+        "mi_webgl": "Activar WebGL (más RAM)",
+        "mi_legacy_gpu": "Modo GPU antigua (sin compositing)",
+        "mi_ua_ff": "User-Agent: Firefox 136 Linux",
+        "mi_language": "Idioma / Language",
+        "lang_auto": "Auto (Sistema: {lang})",
+        "mi_go_back": "Atrás (Alt+Left)",
+        "mi_go_fwd": "Adelante (Alt+Right)",
+        "mi_go_home": "Inicio (Alt+Home)",
+        "mi_go_memory": "Memoria y tráfico (about:memory)",
+        "hdr_session_hist": "Historial de sesión (solo RAM)",
+        "mi_clear_hist": "Borrar historial de sesión",
+        "mi_add_bm": "Añadir marcador... (Ctrl+D)",
+        "mi_edit_bm": "Editar marcadores... (Ctrl+B)",
+        "mi_manage_bm": "Gestionar marcadores y carpetas... (Ctrl+B)",
+        "mi_import_bm": "Importar marcadores (HTML)...",
+        "mi_export_bm": "Exportar marcadores (HTML)...",
+        "mi_import_bm_long": "Importar marcadores (HTML Firefox/Chrome)...",
+        "mi_export_bm_long": "Exportar marcadores (HTML Firefox/Chrome)...",
+        "mi_open_bm_file": "Abrir archivo bookmarks.html",
+        "mi_sec_info": "Seguridad y certificado (Ctrl+Shift+I)",
+        "bm_empty": "(Vacía)",
+        "mi_about_mozzo": "Acerca de Mozzo Navigator",
+        "mi_mem_status": "Estado de memoria y poca RAM",
+        "tb_back": "Atrás",
+        "tb_forward": "Adelante",
+        "tb_reload": "Recargar",
+        "tb_home": "Inicio",
+        "tb_search": "Buscar",
+        "tb_mozzo": "Mozzo",
+        "tb_print": "Imprimir",
+        "tb_security": "Seguridad",
+        "tb_stop": "Detener",
+        "lbl_bookmarks": "Marcadores",
+        "lbl_location": "Dirección:",
+        "lbl_find": "Buscar:",
+        "btn_edit_dots": "Editar...",
+        "tip_home": "Inicio ({url})",
+        "tip_search": "Buscar ({engine})",
+        "tip_about_mozzo": "Acerca de Mozzo",
+        "tip_drag_loc": "Arrastra esto para crear un enlace a esta página",
+        "tip_collapse": "Contraer {bar}",
+        "tip_expand": "Expandir {bar}",
+        "dock_nav": "Nav",
+        "dock_loc": "Dirección",
+        "dock_pers": "Marcadores",
+        "tip_bm_btn": "{uri} (Clic derecho para quitar)",
+        "tip_folder": "Carpeta: {name}",
+        "tip_manage_bm": "Gestionar marcadores y carpetas",
+        "tip_add_bm": "Añadir página actual a marcadores (Ctrl+D)",
+        "st_hist_cleared": "Historial de sesión borrado.",
+        "st_legacy_on": "Modo GPU antigua ACTIVADO (sin compositing; guardado).",
+        "st_legacy_off": "Modo GPU antigua DESACTIVADO (reinicia Mozzo para reactivar el compositing).",
+        "st_3p_blocked": "Cookies de terceros bloqueadas.",
+        "st_3p_allowed": "Cookies SSO entre sitios permitidas (Adblock activo).",
+        "st_ua_ff": "User-Agent: Firefox 136 Linux",
+        "st_ua_safari": "User-Agent: Safari 18 WebKit",
+        "st_home_set": "Página de inicio: {url}",
+        "st_search_set": "Buscador predeterminado: {engine}",
+        "st_lang_set": "Idioma establecido: {lang}",
+        "st_copied_url": "URL copiada al portapapeles.",
+        "st_cache_cleared": "Caché limpiada y gc.collect() completado.",
+        "st_data_cleared": "Cookies, datos de sitios y caché borrados.",
+        "st_perm_blocked": "Solicitud de permiso sensible bloqueada.",
+        "st_saved_file": "Guardado: {file}",
+        "st_save_err": "Error al guardar: {err}",
+        "st_save_failed": "No se pudo guardar: {err}",
+        "st_already_toolbar": "Ya está en la barra personal: {title}",
+        "st_added_toolbar": "Añadido a la barra personal: {title}",
+        "st_shortcut_removed": "Acceso directo eliminado: {label}",
+        "st_bm_added": "Marcador añadido: {target}",
+        "st_sorted_alpha": "Accesos ordenados alfabéticamente (A-Z).",
+        "st_import_failed": "Error al importar: {err}",
+        "st_imported_n": "Importados {count} marcadores de {file}.",
+        "st_import_none": "No hay marcadores nuevos en {file}.",
+        "st_exported_n": "Exportados {count} marcadores a {file}.",
+        "st_export_failed": "Error al exportar: {err}",
+        "st_dl_started": "Descargando {file}...",
+        "st_dl_cancelled": "Descarga cancelada.",
+        "st_dl_progress": "Descargando {file}: {pct}%",
+        "st_dl_done": "Descarga completa: {file}",
+        "st_dl_failed": "Error de descarga: {err}",
+        "dlg_home_title": "Establecer página de inicio",
+        "dlg_home_prompt": "URL de inicio (se carga al abrir y al pulsar Inicio):",
+        "btn_use_curr": "Usar página actual",
+        "btn_reset_mozzo": "Restablecer about:mozzo",
+        "dlg_search_title": "Elegir buscador predeterminado",
+        "dlg_search_prompt": "Elige el buscador para la barra de direcciones y el botón Buscar:",
+        "search_custom_opt": "URL personalizada ({query})",
+        "search_custom_lbl": "Personalizado",
+        "dlg_search_tpl": "Plantilla de URL (usa {query} para la búsqueda):",
+        "dlg_add_bm_title": "Añadir marcador",
+        "dlg_edit_bm_title": "Editar acceso",
+        "lbl_name": "Nombre:",
+        "lbl_url": "URL:",
+        "lbl_folder": "Carpeta:",
+        "btn_add": "Añadir",
+        "ph_folder_combo": "Personal Toolbar Folder, carpeta o vacío para raíz",
+        "dlg_manage_title": "Gestionar marcadores y carpetas",
+        "btn_reset_defs": "Restaurar valores",
+        "btn_close": "Cerrar",
+        "btn_delete": "Eliminar",
+        "btn_edit": "Editar",
+        "ph_folder_opt": "Carpeta (opc.)",
+        "ph_shortcut_name": "Nombre del acceso",
+        "btn_sort_az": "Ordenar A-Z",
+        "btn_import_html": "Importar HTML (Firefox / Chromium)...",
+        "btn_export_html": "Exportar HTML...",
+        "dlg_import_title": "Importar marcadores (HTML Firefox / Chromium)",
+        "flt_bm_html": "Marcadores HTML (*.html, *.htm)",
+        "dlg_export_title": "Exportar marcadores (HTML)",
+        "dlg_save_title": "Guardar archivo",
+        "dlg_save_page_title": "Guardar página como",
+        "dlg_clear_data_title": "¿Borrar cookies y datos de sitios?",
+        "dlg_clear_data_body": "Se eliminarán las cookies, el almacenamiento local y la caché de este perfil (se cerrarán las sesiones iniciadas).",
+        "dlg_tls_title": "Certificado HTTPS no confiable bloqueado",
+        "dlg_tls_body": "Mozzo bloqueó {uri} por errores TLS: {errors}.",
+        "dlg_info_title": "Información de página y seguridad",
+        "info_loc": "Dirección: {uri}",
+        "info_tls": "Política TLS: STRICT FAIL",
+        "info_sandbox": "Sandbox: {status} · {cookie_mode}",
+        "info_comp": "Compositing: {state}",
+        "info_comp_off": "Desactivado (SW)",
+        "info_comp_on": "Bajo demanda",
+        "info_adblock": "Adblock: {state}",
+        "info_ua": "User-Agent: {ua}",
+        "info_lang": "Idioma: {lang}",
+        "cookie_3p_blocked": "cookies de terceros bloqueadas",
+        "cookie_sso_allowed": "cookies SSO permitidas",
+        "ctx_open": "Abrir {label}",
+        "ctx_remove": "Quitar \"{label}\"",
+        "ctx_manage": "Gestionar marcadores y carpetas...",
+        "dlg_src_title": "Código fuente — {uri}",
+        "src_err": "No se puede leer el código fuente: {err}",
+        "about_tagline": "Navegador WebKit2GTK ligero para PCs Linux antiguos y chats de IA.",
+        "about_retro_desc": "Navegador Linux ligero en Python + GTK3 + WebKit2GTK para equipos antiguos con poca RAM y soporte web/IA moderno.",
+        "about_retro_hint": "Haz clic en los tiradores izquierdos (▾) para contraer barras o vuelve a GTK3 desde Ver → CSS Clásico Años 90.",
+        "about_card_wk": "Proceso secundario WebKit2GTK compartido y CookieManager SQLite persistente para correo web y chats IA.",
+        "about_card_lr": "Pensado para equipos desde 1 GB de RAM con caché mínima y liberación automática de memoria.",
+        "about_card_ab_active": "UserContentFilterStore nativo (filters.json) ACTIVO · Alt+I alterna imágenes pesadas.",
+        "about_card_ab_paused": "UserContentFilterStore nativo (filters.json) EN PAUSA · Alt+I alterna imágenes pesadas.",
+        "about_b1": "Motor bajo en RAM: proceso WebKit2 compartido, caché mínima, WebGL desactivado.",
+        "about_b2": "Tema Años 90: activa Ver → CSS Clásico Años 90 cuando quieras.",
+        "about_b3": "Barras plegables: haz clic en ▾ para recoger una barra en la fila compacta ▸.",
+        "about_quick_links": "Enlaces rápidos:",
+        "about_mem_link": "Memoria y seguridad",
+        "mem_title": "Estado de memoria, tráfico y seguridad",
+        "mem_proc": "Modelo de procesos",
+        "mem_proc_priv": "Privado efímero (solo RAM, sin escritura en disco)",
+        "mem_proc_shared": "SHARED_SECONDARY_PROCESS (1 proceso WebKit)",
+        "mem_cache": "Modelo de caché",
+        "mem_cache_val": "DOCUMENT_VIEWER (caché de páginas desactivada)",
+        "mem_adblock": "Filtro Adblock",
+        "mem_adblock_on": "Activo (filters.json)",
+        "mem_adblock_off": "En pausa",
+        "mem_img_webgl": "Imágenes / WebGL",
+        "mem_img_on": "ACTIVAS",
+        "mem_img_off": "Bloqueadas",
+        "mem_comp": "Compositing",
+        "mem_tls_sb": "TLS y Sandbox",
+        "mem_lang": "Idioma",
+        "mem_ua": "User-Agent HTTP",
+    },
+    "de": {
+        "app_title": "Mozzo Navigator",
+        "private_prefix": "[Privat] ",
+        "status_done": "Dokument: Fertig.",
+        "status_private_done": "Privat: Fertig (nicht gespeichert).",
+        "status_transferring": "Übertrage Daten von {uri}...",
+        "menu_file": "Datei",
+        "menu_edit": "Bearbeiten",
+        "menu_view": "Ansicht",
+        "menu_go": "Gehe zu",
+        "menu_comm": "Communicator",
+        "menu_help": "Hilfe",
+        "mi_new_win": "Neues Fenster (Ctrl+N)",
+        "mi_new_priv": "Neues privates Fenster (Ctrl+Shift+N)",
+        "mi_open_page": "Seite öffnen... (Ctrl+O / Ctrl+L)",
+        "mi_save_as": "Speichern unter... (Ctrl+S)",
+        "mi_print": "Drucken... (Ctrl+P)",
+        "mi_restore_bars": "Alle Leisten wiederherstellen",
+        "mi_close": "Schließen (Ctrl+W)",
+        "mi_quit": "Beenden (Ctrl+Q)",
+        "mi_copy_sel": "Auswahl kopieren (Ctrl+C)",
+        "mi_copy_loc": "Adresse kopieren",
+        "mi_find": "Auf Seite suchen... (Ctrl+F)",
+        "mi_find_again": "Weitersuchen (Ctrl+G)",
+        "mi_set_home": "Startseite festlegen...",
+        "mi_set_search": "Suchmaschine festlegen...",
+        "mi_clear_cache": "Cache leeren (RAM freigeben)",
+        "mi_clear_data": "Cookies & Websitedaten löschen...",
+        "mi_mem_info": "Speicher & Datenverkehr",
+        "mi_nav_bar": "Navigationsleiste",
+        "mi_loc_bar": "Adressleiste",
+        "mi_pers_bar": "Lesezeichen-Symbolleiste",
+        "mi_retro_css": "Klassisches 90er-CSS",
+        "mi_zoom_in": "Schrift vergrößern (Ctrl++)",
+        "mi_zoom_out": "Schrift verkleinern (Ctrl+-)",
+        "mi_zoom_reset": "Normale Schriftgröße (Ctrl+0)",
+        "mi_reload": "Neu laden (Ctrl+R / Alt+R)",
+        "mi_show_images": "Bilder anzeigen (Alt+I)",
+        "mi_stop": "Laden stoppen (Esc)",
+        "mi_page_source": "Seitenquelltext (Ctrl+U)",
+        "mi_page_info": "Seiteninfo & Sicherheit (Ctrl+I)",
+        "mi_adblock": "Integrierter Werbeblocker",
+        "mi_block_3p": "Drittanbieter-Cookies blockieren",
+        "mi_webgl": "WebGL aktivieren (mehr RAM)",
+        "mi_legacy_gpu": "Legacy-GPU-Modus (kein Compositing)",
+        "mi_ua_ff": "User-Agent: Firefox 136 Linux",
+        "mi_language": "Sprache / Language",
+        "lang_auto": "Auto (System: {lang})",
+        "mi_go_back": "Zurück (Alt+Left)",
+        "mi_go_fwd": "Vorwärts (Alt+Right)",
+        "mi_go_home": "Startseite (Alt+Home)",
+        "mi_go_memory": "Speicher & Verkehr (about:memory)",
+        "hdr_session_hist": "Sitzungsverlauf (nur RAM)",
+        "mi_clear_hist": "Sitzungsverlauf löschen",
+        "mi_add_bm": "Lesezeichen hinzufügen... (Ctrl+D)",
+        "mi_edit_bm": "Lesezeichen bearbeiten... (Ctrl+B)",
+        "mi_manage_bm": "Lesezeichen & Ordner verwalten... (Ctrl+B)",
+        "mi_import_bm": "Lesezeichen importieren (HTML)...",
+        "mi_export_bm": "Lesezeichen exportieren (HTML)...",
+        "mi_import_bm_long": "Lesezeichen importieren (Firefox/Chrome HTML)...",
+        "mi_export_bm_long": "Lesezeichen exportieren (Firefox/Chrome HTML)...",
+        "mi_open_bm_file": "bookmarks.html-Seite öffnen",
+        "mi_sec_info": "Sicherheit & Zertifikat (Ctrl+Shift+I)",
+        "bm_empty": "(Leer)",
+        "mi_about_mozzo": "Über Mozzo Navigator",
+        "mi_mem_status": "Speicher- & Low-RAM-Status",
+        "tb_back": "Zurück",
+        "tb_forward": "Vor",
+        "tb_reload": "Neu laden",
+        "tb_home": "Start",
+        "tb_search": "Suchen",
+        "tb_mozzo": "Mozzo",
+        "tb_print": "Drucken",
+        "tb_security": "Sicherheit",
+        "tb_stop": "Stopp",
+        "lbl_bookmarks": "Lesezeichen",
+        "lbl_location": "Adresse:",
+        "lbl_find": "Suchen:",
+        "btn_edit_dots": "Bearb...",
+        "tip_home": "Startseite ({url})",
+        "tip_search": "Suchen ({engine})",
+        "tip_about_mozzo": "Über Mozzo",
+        "tip_drag_loc": "Ziehen, um einen Link zu dieser Seite zu erstellen",
+        "tip_collapse": "{bar} einklappen",
+        "tip_expand": "{bar} ausklappen",
+        "dock_nav": "Nav",
+        "dock_loc": "Adresse",
+        "dock_pers": "Lesezeichen",
+        "tip_bm_btn": "{uri} (Rechtsklick zum Entfernen)",
+        "tip_folder": "Ordner: {name}",
+        "tip_manage_bm": "Lesezeichen & Ordner verwalten",
+        "tip_add_bm": "Aktuelle Seite zu Lesezeichen hinzufügen (Ctrl+D)",
+        "st_hist_cleared": "Sitzungsverlauf gelöscht.",
+        "st_legacy_on": "Legacy-GPU-Modus EIN (Compositing aus; gespeichert).",
+        "st_legacy_off": "Legacy-GPU-Modus AUS (Mozzo neu starten für Hardware-Compositing).",
+        "st_3p_blocked": "Drittanbieter-Cookies blockiert.",
+        "st_3p_allowed": "Websiteübergreifende SSO-Cookies erlaubt (Werbeblocker aktiv).",
+        "st_ua_ff": "User-Agent: Firefox 136 Linux",
+        "st_ua_safari": "User-Agent: Safari 18 WebKit",
+        "st_home_set": "Startseite festgelegt: {url}",
+        "st_search_set": "Standardsuchmaschine: {engine}",
+        "st_lang_set": "Sprache festgelegt: {lang}",
+        "st_copied_url": "URL in die Zwischenablage kopiert.",
+        "st_cache_cleared": "Cache geleert und gc.collect() abgeschlossen.",
+        "st_data_cleared": "Cookies, Websitedaten und Cache gelöscht.",
+        "st_perm_blocked": "Sensible Berechtigungsanfrage blockiert.",
+        "st_saved_file": "Gespeichert: {file}",
+        "st_save_err": "Speicherfehler: {err}",
+        "st_save_failed": "Speichern fehlgeschlagen: {err}",
+        "st_already_toolbar": "Bereits in Lesezeichenleiste: {title}",
+        "st_added_toolbar": "Zur Lesezeichenleiste hinzugefügt: {title}",
+        "st_shortcut_removed": "Eintrag entfernt: {label}",
+        "st_bm_added": "Lesezeichen hinzugefügt: {target}",
+        "st_sorted_alpha": "Einträge alphabetisch sortiert (A-Z).",
+        "st_import_failed": "Import fehlgeschlagen: {err}",
+        "st_imported_n": "{count} Lesezeichen aus {file} importiert.",
+        "st_import_none": "Keine neuen Lesezeichen in {file} gefunden.",
+        "st_exported_n": "{count} Lesezeichen nach {file} exportiert.",
+        "st_export_failed": "Export fehlgeschlagen: {err}",
+        "st_dl_started": "Lade {file} herunter...",
+        "st_dl_cancelled": "Download abgebrochen.",
+        "st_dl_progress": "Lade {file} herunter: {pct}%",
+        "st_dl_done": "Download abgeschlossen: {file}",
+        "st_dl_failed": "Download fehlgeschlagen: {err}",
+        "dlg_home_title": "Startseite festlegen",
+        "dlg_home_prompt": "Startseiten-URL (beim Start und Klick auf Start):",
+        "btn_use_curr": "Aktuelle Seite",
+        "btn_reset_mozzo": "Auf about:mozzo zurücksetzen",
+        "dlg_search_title": "Standardsuchmaschine wählen",
+        "dlg_search_prompt": "Suchmaschine für Adressleiste und Suchen-Button wählen:",
+        "search_custom_opt": "Benutzerdefinierte Such-URL ({query})",
+        "search_custom_lbl": "Benutzerdefiniert",
+        "dlg_search_tpl": "URL-Vorlage ({query} als Platzhalter verwenden):",
+        "dlg_add_bm_title": "Lesezeichen hinzufügen",
+        "dlg_edit_bm_title": "Lesezeichen bearbeiten",
+        "lbl_name": "Name:",
+        "lbl_url": "URL:",
+        "lbl_folder": "Ordner:",
+        "btn_add": "Hinzufügen",
+        "ph_folder_combo": "Personal Toolbar Folder, Ordnername oder leer für Stamm",
+        "dlg_manage_title": "Lesezeichen & Ordner verwalten",
+        "btn_reset_defs": "Standard wiederherstellen",
+        "btn_close": "Schließen",
+        "btn_delete": "Löschen",
+        "btn_edit": "Bearbeiten",
+        "ph_folder_opt": "Ordner (opt.)",
+        "ph_shortcut_name": "Name",
+        "btn_sort_az": "A-Z sortieren",
+        "btn_import_html": "HTML importieren (Firefox / Chromium)...",
+        "btn_export_html": "HTML exportieren...",
+        "dlg_import_title": "Lesezeichen importieren (Firefox / Chromium HTML)",
+        "flt_bm_html": "Lesezeichen HTML (*.html, *.htm)",
+        "dlg_export_title": "Lesezeichen exportieren (HTML)",
+        "dlg_save_title": "Datei speichern",
+        "dlg_save_page_title": "Seite speichern unter",
+        "dlg_clear_data_title": "Cookies & Websitedaten löschen?",
+        "dlg_clear_data_body": "Dies löscht Cookies, lokalen Speicher und Cache in diesem Profil (angemeldete Sitzungen werden abgemeldet).",
+        "dlg_tls_title": "Nicht vertrauenswürdiges HTTPS-Zertifikat blockiert",
+        "dlg_tls_body": "Mozzo hat {uri} wegen TLS-Fehlern blockiert: {errors}.",
+        "dlg_info_title": "Seiteninfo & Sicherheit",
+        "info_loc": "Adresse: {uri}",
+        "info_tls": "TLS-Richtlinie: STRICT FAIL",
+        "info_sandbox": "Sandbox: {status} · {cookie_mode}",
+        "info_comp": "Compositing: {state}",
+        "info_comp_off": "Deaktiviert (SW)",
+        "info_comp_on": "Bei Bedarf",
+        "info_adblock": "Werbeblocker: {state}",
+        "info_ua": "User-Agent: {ua}",
+        "info_lang": "Sprache: {lang}",
+        "cookie_3p_blocked": "Drittanbieter-Cookies blockiert",
+        "cookie_sso_allowed": "SSO-Cookies erlaubt",
+        "ctx_open": "{label} öffnen",
+        "ctx_remove": "\"{label}\" entfernen",
+        "ctx_manage": "Lesezeichen & Ordner verwalten...",
+        "dlg_src_title": "Seitenquelltext — {uri}",
+        "src_err": "Seitenquelltext konnte nicht gelesen werden: {err}",
+        "about_tagline": "Leichter WebKit2GTK-Browser für ältere Linux-PCs & moderne KI-Chats.",
+        "about_retro_desc": "Leichtgewichtiger Linux-Browser in Python + GTK3 + WebKit2GTK für ältere PCs mit wenig RAM und voller JS-/KI-Unterstützung.",
+        "about_retro_hint": "Klicken Sie auf die linken Griffe (▾), um Leisten einzuklappen, oder wechseln Sie per Ansicht → Klassisches 90er-CSS.",
+        "about_card_wk": "Gemeinsamer WebKit2GTK-Prozess & dauerhafter SQLite-CookieManager für Webmail und KI-Chats.",
+        "about_card_lr": "Entwickelt für PCs ab 1 GB RAM mit minimalem Dokument-Cache und automatischer Speicherfreigabe.",
+        "about_card_ab_active": "Nativer UserContentFilterStore (filters.json) AKTIV · Alt+I schaltet Bilder um.",
+        "about_card_ab_paused": "Nativer UserContentFilterStore (filters.json) PAUSIERT · Alt+I schaltet Bilder um.",
+        "about_b1": "Low-RAM-Engine: gemeinsamer WebKit2-Prozess, minimaler Cache, WebGL standardmäßig aus.",
+        "about_b2": "90er-Design: jederzeit umschaltbar über Ansicht → Klassisches 90er-CSS.",
+        "about_b3": "Einklappbare Leisten: ▾ anklicken, um eine Leiste kompakt in die ▸-Zeile abzulegen.",
+        "about_quick_links": "Schnelllinks:",
+        "about_mem_link": "Speicher & Sicherheit",
+        "mem_title": "Speicher-, Verkehrs- & Sicherheitsstatus",
+        "mem_proc": "Prozessmodell",
+        "mem_proc_priv": "Privat flüchtig (nur RAM, keine Schreibvorgänge)",
+        "mem_proc_shared": "SHARED_SECONDARY_PROCESS (1 WebKit-Prozess)",
+        "mem_cache": "Cache-Modell",
+        "mem_cache_val": "DOCUMENT_VIEWER (Seitencache deaktiviert)",
+        "mem_adblock": "Werbeblocker",
+        "mem_adblock_on": "Aktiv (filters.json)",
+        "mem_adblock_off": "Pausiert",
+        "mem_img_webgl": "Bilder / WebGL",
+        "mem_img_on": "EIN",
+        "mem_img_off": "Blockiert",
+        "mem_comp": "Compositing",
+        "mem_tls_sb": "TLS & Sandbox",
+        "mem_lang": "Sprache",
+        "mem_ua": "HTTP User-Agent",
+    },
+    "sv": {
+        "app_title": "Mozzo Navigator",
+        "private_prefix": "[Privat] ",
+        "status_done": "Dokument: Klart.",
+        "status_private_done": "Privat: Klart (sparas ej på disk).",
+        "status_transferring": "Hämtar data från {uri}...",
+        "menu_file": "Arkiv",
+        "menu_edit": "Redigera",
+        "menu_view": "Visa",
+        "menu_go": "Gå",
+        "menu_comm": "Communicator",
+        "menu_help": "Hjälp",
+        "mi_new_win": "Nytt fönster (Ctrl+N)",
+        "mi_new_priv": "Nytt privat fönster (Ctrl+Shift+N)",
+        "mi_open_page": "Öppna sida... (Ctrl+O / Ctrl+L)",
+        "mi_save_as": "Spara som... (Ctrl+S)",
+        "mi_print": "Skriv ut... (Ctrl+P)",
+        "mi_restore_bars": "Återställ alla verktygsfält",
+        "mi_close": "Stäng (Ctrl+W)",
+        "mi_quit": "Avsluta (Ctrl+Q)",
+        "mi_copy_sel": "Kopiera markering (Ctrl+C)",
+        "mi_copy_loc": "Kopiera adress",
+        "mi_find": "Sök på sidan... (Ctrl+F)",
+        "mi_find_again": "Sök igen (Ctrl+G)",
+        "mi_set_home": "Ange startsida...",
+        "mi_set_search": "Välj sökmotor...",
+        "mi_clear_cache": "Rensa cache (frigör RAM)",
+        "mi_clear_data": "Rensa kakor och webbplatsdata...",
+        "mi_mem_info": "Minne och trafik",
+        "mi_nav_bar": "Navigeringsfält",
+        "mi_loc_bar": "Adressfält",
+        "mi_pers_bar": "Personligt fält",
+        "mi_retro_css": "Klassisk 90-tals-CSS",
+        "mi_zoom_in": "Större text (Ctrl++)",
+        "mi_zoom_out": "Mindre text (Ctrl+-)",
+        "mi_zoom_reset": "Normal textstorlek (Ctrl+0)",
+        "mi_reload": "Uppdatera (Ctrl+R / Alt+R)",
+        "mi_show_images": "Visa bilder (Alt+I)",
+        "mi_stop": "Stoppa laddning (Esc)",
+        "mi_page_source": "Sidkälla (Ctrl+U)",
+        "mi_page_info": "Sidinfo och säkerhet (Ctrl+I)",
+        "mi_adblock": "Inbyggd annonsblockerare",
+        "mi_block_3p": "Blockera tredjepartskakor",
+        "mi_webgl": "Aktivera WebGL (mer RAM)",
+        "mi_legacy_gpu": "Äldre GPU-läge (ingen compositing)",
+        "mi_ua_ff": "User-Agent: Firefox 136 Linux",
+        "mi_language": "Språk / Language",
+        "lang_auto": "Auto (System: {lang})",
+        "mi_go_back": "Bakåt (Alt+Left)",
+        "mi_go_fwd": "Framåt (Alt+Right)",
+        "mi_go_home": "Hem (Alt+Home)",
+        "mi_go_memory": "Minne och trafik (about:memory)",
+        "hdr_session_hist": "Sessionshistorik (endast RAM)",
+        "mi_clear_hist": "Rensa sessionshistorik",
+        "mi_add_bm": "Lägg till bokmärke... (Ctrl+D)",
+        "mi_edit_bm": "Redigera bokmärken... (Ctrl+B)",
+        "mi_manage_bm": "Hantera bokmärken och mappar... (Ctrl+B)",
+        "mi_import_bm": "Importera bokmärken (HTML)...",
+        "mi_export_bm": "Exportera bokmärken (HTML)...",
+        "mi_import_bm_long": "Importera bokmärken (Firefox/Chrome HTML)...",
+        "mi_export_bm_long": "Exportera bokmärken (Firefox/Chrome HTML)...",
+        "mi_open_bm_file": "Öppna bookmarks.html",
+        "mi_sec_info": "Säkerhet och certifikat (Ctrl+Shift+I)",
+        "bm_empty": "(Tom)",
+        "mi_about_mozzo": "Om Mozzo Navigator",
+        "mi_mem_status": "Minne och låg-RAM-status",
+        "tb_back": "Bakåt",
+        "tb_forward": "Framåt",
+        "tb_reload": "Ladda om",
+        "tb_home": "Hem",
+        "tb_search": "Sök",
+        "tb_mozzo": "Mozzo",
+        "tb_print": "Skriv ut",
+        "tb_security": "Säkerhet",
+        "tb_stop": "Stopp",
+        "lbl_bookmarks": "Bokmärken",
+        "lbl_location": "Adress:",
+        "lbl_find": "Sök:",
+        "btn_edit_dots": "Redigera...",
+        "tip_home": "Hem ({url})",
+        "tip_search": "Sök ({engine})",
+        "tip_about_mozzo": "Om Mozzo",
+        "tip_drag_loc": "Dra för att skapa en länk till denna sida",
+        "tip_collapse": "Fäll ihop {bar}",
+        "tip_expand": "Visa {bar}",
+        "dock_nav": "Nav",
+        "dock_loc": "Adress",
+        "dock_pers": "Bokmärken",
+        "tip_bm_btn": "{uri} (Högerklicka för att ta bort)",
+        "tip_folder": "Mapp: {name}",
+        "tip_manage_bm": "Hantera bokmärken och mappar",
+        "tip_add_bm": "Lägg till aktuell sida i bokmärken (Ctrl+D)",
+        "st_hist_cleared": "Sessionshistorik rensad.",
+        "st_legacy_on": "Äldre GPU-läge PÅ (compositing av; sparat).",
+        "st_legacy_off": "Äldre GPU-läge AV (starta om Mozzo för hårdvarucompositing).",
+        "st_3p_blocked": "Tredjepartskakor blockerade.",
+        "st_3p_allowed": "SSO-kakor mellan webbplatser tillåtna (annonsblockerare aktiv).",
+        "st_ua_ff": "User-Agent: Firefox 136 Linux",
+        "st_ua_safari": "User-Agent: Safari 18 WebKit",
+        "st_home_set": "Startsida inställd till: {url}",
+        "st_search_set": "Standardsökmotor: {engine}",
+        "st_lang_set": "Språk inställt: {lang}",
+        "st_copied_url": "URL kopierad till urklipp.",
+        "st_cache_cleared": "Cache rensad och gc.collect() klar.",
+        "st_data_cleared": "Kakor, webbplatsdata och cache rensade.",
+        "st_perm_blocked": "Känslig behörighetsbegäran blockerad.",
+        "st_saved_file": "Sparad: {file}",
+        "st_save_err": "Sparfel: {err}",
+        "st_save_failed": "Kunde inte spara: {err}",
+        "st_already_toolbar": "Redan i personliga fältet: {title}",
+        "st_added_toolbar": "Tillagd i personliga fältet: {title}",
+        "st_shortcut_removed": "Genväg borttagen: {label}",
+        "st_bm_added": "Bokmärke tillagt: {target}",
+        "st_sorted_alpha": "Genvägar sorterade alfabetiskt (A-Z).",
+        "st_import_failed": "Import misslyckades: {err}",
+        "st_imported_n": "Importerade {count} bokmärken från {file}.",
+        "st_import_none": "Inga nya bokmärken hittades i {file}.",
+        "st_exported_n": "Exporterade {count} bokmärken till {file}.",
+        "st_export_failed": "Export misslyckades: {err}",
+        "st_dl_started": "Laddar ner {file}...",
+        "st_dl_cancelled": "Nedladdning avbruten.",
+        "st_dl_progress": "Laddar ner {file}: {pct}%",
+        "st_dl_done": "Nedladdning klar: {file}",
+        "st_dl_failed": "Nedladdning misslyckades: {err}",
+        "dlg_home_title": "Ange startsida",
+        "dlg_home_prompt": "Startsida-URL (laddas vid start och klick på Hem):",
+        "btn_use_curr": "Använd aktuell sida",
+        "btn_reset_mozzo": "Återställ till about:mozzo",
+        "dlg_search_title": "Välj standardsökmotor",
+        "dlg_search_prompt": "Välj sökmotor för adressfältet och Sök-knappen:",
+        "search_custom_opt": "Anpassad sök-URL ({query})",
+        "search_custom_lbl": "Anpassad",
+        "dlg_search_tpl": "URL-mall (använd {query} för söktermer):",
+        "dlg_add_bm_title": "Lägg till bokmärke",
+        "dlg_edit_bm_title": "Redigera genväg",
+        "lbl_name": "Namn:",
+        "lbl_url": "URL:",
+        "lbl_folder": "Mapp:",
+        "btn_add": "Lägg till",
+        "ph_folder_combo": "Personal Toolbar Folder, mappnamn eller tomt för rot",
+        "dlg_manage_title": "Hantera bokmärken och mappar",
+        "btn_reset_defs": "Återställ standard",
+        "btn_close": "Stäng",
+        "btn_delete": "Ta bort",
+        "btn_edit": "Redigera",
+        "ph_folder_opt": "Mapp (valfritt)",
+        "ph_shortcut_name": "Namn på genväg",
+        "btn_sort_az": "Sortera A-Z",
+        "btn_import_html": "Importera HTML (Firefox / Chromium)...",
+        "btn_export_html": "Exportera HTML...",
+        "dlg_import_title": "Importera bokmärken (Firefox / Chromium HTML)",
+        "flt_bm_html": "Bokmärken HTML (*.html, *.htm)",
+        "dlg_export_title": "Exportera bokmärken (HTML)",
+        "dlg_save_title": "Spara fil",
+        "dlg_save_page_title": "Spara sida som",
+        "dlg_clear_data_title": "Rensa kakor och webbplatsdata?",
+        "dlg_clear_data_body": "Detta tar bort kakor, lokal lagring och cache i denna profil (inloggade sessioner loggas ut).",
+        "dlg_tls_title": "Ej betrott HTTPS-certifikat blockerat",
+        "dlg_tls_body": "Mozzo blockerade {uri} på grund av TLS-fel: {errors}.",
+        "dlg_info_title": "Sidinfo och säkerhet",
+        "info_loc": "Adress: {uri}",
+        "info_tls": "TLS-policy: STRICT FAIL",
+        "info_sandbox": "Sandlåda: {status} · {cookie_mode}",
+        "info_comp": "Compositing: {state}",
+        "info_comp_off": "Inaktiverad (SW)",
+        "info_comp_on": "Vid behov",
+        "info_adblock": "Annonsblock: {state}",
+        "info_ua": "User-Agent: {ua}",
+        "info_lang": "Språk: {lang}",
+        "cookie_3p_blocked": "tredjepartskakor blockerade",
+        "cookie_sso_allowed": "SSO-kakor tillåtna",
+        "ctx_open": "Öppna {label}",
+        "ctx_remove": "Ta bort \"{label}\"",
+        "ctx_manage": "Hantera bokmärken och mappar...",
+        "dlg_src_title": "Sidkälla — {uri}",
+        "src_err": "Kunde inte läsa sidkälla: {err}",
+        "about_tagline": "Lättviktig WebKit2GTK-webbläsare för äldre Linux-datorer och moderna AI-chattar.",
+        "about_retro_desc": "Lättviktig Linux-webbläsare i Python + GTK3 + WebKit2GTK för äldre datorer med lite RAM och modernt JS/AI-stöd.",
+        "about_retro_hint": "Klicka på valfritt handtag till vänster (▾) för att fälla ihop fält, eller byt via Visa → Klassisk 90-tals-CSS.",
+        "about_card_wk": "Delad WebKit2GTK-process och beständig SQLite CookieManager för webbmejl och AI-chattar.",
+        "about_card_lr": "Byggd för datorer med 1 GB+ RAM, minimal cache och automatisk minnesfrigöring.",
+        "about_card_ab_active": "Inbyggd UserContentFilterStore (filters.json) AKTIV · Alt+I växlar tunga bilder.",
+        "about_card_ab_paused": "Inbyggd UserContentFilterStore (filters.json) PAUSAD · Alt+I växlar tunga bilder.",
+        "about_b1": "Låg-RAM-motor: delad WebKit2-process, minimal cache, WebGL avstängt som standard.",
+        "about_b2": "90-talstema: växla när som helst via Visa → Klassisk 90-tals-CSS.",
+        "about_b3": "Ihåpfällbara fält: klicka ▾ för att fälla in ett fält i den smala ▸-raden.",
+        "about_quick_links": "Snabblänkar:",
+        "about_mem_link": "Minne och säkerhet",
+        "mem_title": "Minne, trafik och säkerhetsstatus",
+        "mem_proc": "Processmodell",
+        "mem_proc_priv": "Privat flyktig (endast RAM, inga diskskrivningar)",
+        "mem_proc_shared": "SHARED_SECONDARY_PROCESS (1 WebKit-process)",
+        "mem_cache": "Cachemodell",
+        "mem_cache_val": "DOCUMENT_VIEWER (sidcache avstängd)",
+        "mem_adblock": "Annonsfilter",
+        "mem_adblock_on": "Aktivt (filters.json)",
+        "mem_adblock_off": "Pausat",
+        "mem_img_webgl": "Bilder / WebGL",
+        "mem_img_on": "PÅ",
+        "mem_img_off": "Blockerade",
+        "mem_comp": "Compositing",
+        "mem_tls_sb": "TLS och sandlåda",
+        "mem_lang": "Språk",
+        "mem_ua": "HTTP User-Agent",
+    },
+}
+
+
+def tr(_lang: str, _key: str, /, **kwargs: object) -> str:
+    table = TRANSLATIONS.get(_lang) or TRANSLATIONS["en"]
+    template = table.get(_key) or TRANSLATIONS["en"].get(_key) or _key
+    if kwargs:
+        try:
+            return template.format(**kwargs)
+        except Exception:
+            try:
+                return (TRANSLATIONS["en"].get(_key) or _key).format(**kwargs)
+            except Exception:
+                return template
+    return template
 
 DEFAULT_BOOKMARK_FOLDERS: list[str] = [
     PERSONAL_TOOLBAR_FOLDER,
@@ -688,9 +1982,18 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         private_mode: bool = False,
     ):
         self.private_mode = private_mode
+        app_ref = app
+        self._ensure_data_dir()
+        self.settings = self._load_settings()
+        saved_lang = getattr(app_ref, "language_pref", None)
+        if saved_lang is None:
+            saved_lang = self.settings.get("language", "auto")
+        self.lang_pref, self.active_lang = _resolve_language(saved_lang)
+
+        title_prefix = self._t("private_prefix") if private_mode else ""
         super().__init__(
             application=app,
-            title="[Private] Mozzo Navigator" if private_mode else "Mozzo Navigator",
+            title=f"{title_prefix}{self._t('app_title')}",
         )
         win_w, win_h = 1040, 700
         try:
@@ -714,6 +2017,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         # Runtime state: starts in Modern GTK3 by default (or inherits active app theme)
         app_ref = self.get_application()
         self.retro_mode = bool(getattr(app_ref, "retro_mode", False))
+        self.nav_visible = True
+        self.loc_visible = True
+        self.pers_visible = True
         self.adblock_enabled = True
         self.images_enabled = True
         self.webgl_enabled = False
@@ -724,6 +2030,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.is_loading = False
         self._loading_internal = False
         self._syncing_retro_menu = False
+        self._syncing_lang_menu = False
         self._throbber_timer_id: int = 0
         self._throbber_bw_active: bool = False
         self._throbber_img: Gtk.Image | None = None
@@ -731,12 +2038,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self._throbber_pb_bw: GdkPixbuf.Pixbuf | None = None
         self.session_history: list[tuple[str, str]] = []
         self.nav_icon_widgets: list[tuple[Gtk.Image, str, str]] = []
-        self.grippy_v_widgets: list[Gtk.Button] = []
-        self.grippy_h_widgets: list[tuple[Gtk.Button, str]] = []
+        self.nav_label_widgets: dict[str, Gtk.Label] = {}
+        self.grippy_v_widgets: list[tuple[Gtk.Button, str]] = []
+        self.grippy_h_widgets: list[tuple[Gtk.Button, str, str]] = []
         self.personal_icon_widgets: list[tuple[Gtk.Image, str]] = []
+        self.lang_menu_items: dict[str, Gtk.RadioMenuItem] = {}
 
-        self._ensure_data_dir()
-        self.settings = self._load_settings()
         self.home_url = self._normalize_bookmark_url(str(self.settings.get("home_url", "about:mozzo")))
         saved_engine = str(self.settings.get("search_engine", DEFAULT_SEARCH_ENGINE_KEY)).strip()
         if saved_engine != "custom" and saved_engine not in SEARCH_ENGINES:
@@ -780,6 +2087,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if load_initial:
             self.open_uri(self.home_url)
 
+    def _t(self, _key: str, /, **kwargs: object) -> str:
+        return tr(self.active_lang, _key, **kwargs)
+
     def _ensure_data_dir(self) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         try:
@@ -811,6 +2121,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         ctx.set_process_model(WebKit2.ProcessModel.SHARED_SECONDARY_PROCESS)
         ctx.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER)
         ctx.set_tls_errors_policy(WebKit2.TLSErrorsPolicy.FAIL)
+
+        if hasattr(ctx, "set_preferred_languages"):
+            try:
+                ctx.set_preferred_languages(WEBKIT_LANG_MAP.get(self.active_lang, WEBKIT_LANG_MAP["en"]))
+            except Exception:
+                pass
 
         if self.sandbox_active and hasattr(ctx, "set_sandbox_enabled"):
             try:
@@ -943,29 +2259,30 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         # Menu Bar (File, Edit, View, Go, Communicator | Help)
         menu_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
         menu_row.get_style_context().add_class("mozzo-menubar-row")
-        left_menubar = self._build_menubar()
-        right_menubar = self._build_help_menubar()
-        menu_row.pack_start(left_menubar, True, True, 0)
-        menu_row.pack_end(right_menubar, False, False, 0)
+        self.left_menubar = Gtk.MenuBar()
+        self.right_menubar = Gtk.MenuBar()
+        self._populate_menubars()
+        menu_row.pack_start(self.left_menubar, True, True, 0)
+        menu_row.pack_end(self.right_menubar, False, False, 0)
         root.pack_start(menu_row, False, False, 0)
 
         # Bar 1: Navigation Toolbar
         self.nav_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.nav_bar.get_style_context().add_class("mozzo-bar")
-        self.nav_bar.pack_start(self._make_v_grippy("nav", "Navigation Toolbar"), False, False, 0)
+        self.nav_bar.pack_start(self._make_v_grippy("nav", "mi_nav_bar"), False, False, 0)
 
         nav_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        self.btn_back = self._make_tool_btn("Back", "go-previous-symbolic", "Back", lambda *_: self.webview.go_back())
-        self.btn_fwd = self._make_tool_btn("Forward", "go-next-symbolic", "Forward", lambda *_: self.webview.go_forward())
-        self.btn_reload = self._make_tool_btn("Reload", "view-refresh-symbolic", "Reload", self._on_reload)
-        self.btn_home = self._make_tool_btn("Home", "go-home-symbolic", "Home", lambda *_: self.open_uri(self.home_url))
-        self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
-        self.btn_search = self._make_tool_btn("Search", "system-search-symbolic", "Search", lambda *_: self.open_uri(self._search_home_url()))
-        self.btn_search.set_tooltip_text(f"Search ({self._search_engine_label()})")
-        self.btn_mozzo = self._make_tool_btn("Mozzo", "utilities-system-monitor-symbolic", "Mozzo", lambda *_: self.open_uri("about:memory"))
-        self.btn_print = self._make_tool_btn("Print", "document-print-symbolic", "Print", self._on_print)
-        self.btn_sec = self._make_tool_btn("Security", "security-high-symbolic", "Security", self._on_page_info)
-        self.btn_stop = self._make_tool_btn("Stop", "process-stop-symbolic", "Stop", lambda *_: self.webview.stop_loading())
+        self.btn_back = self._make_tool_btn("tb_back", "go-previous-symbolic", "Back", lambda *_: self.webview.go_back())
+        self.btn_fwd = self._make_tool_btn("tb_forward", "go-next-symbolic", "Forward", lambda *_: self.webview.go_forward())
+        self.btn_reload = self._make_tool_btn("tb_reload", "view-refresh-symbolic", "Reload", self._on_reload)
+        self.btn_home = self._make_tool_btn("tb_home", "go-home-symbolic", "Home", lambda *_: self.open_uri(self.home_url))
+        self.btn_home.set_tooltip_text(self._t("tip_home", url=self.home_url))
+        self.btn_search = self._make_tool_btn("tb_search", "system-search-symbolic", "Search", lambda *_: self.open_uri(self._search_home_url()))
+        self.btn_search.set_tooltip_text(self._t("tip_search", engine=self._search_engine_label()))
+        self.btn_mozzo = self._make_tool_btn("tb_mozzo", "utilities-system-monitor-symbolic", "Mozzo", lambda *_: self.open_uri("about:memory"))
+        self.btn_print = self._make_tool_btn("tb_print", "document-print-symbolic", "Print", self._on_print)
+        self.btn_sec = self._make_tool_btn("tb_security", "security-high-symbolic", "Security", self._on_page_info)
+        self.btn_stop = self._make_tool_btn("tb_stop", "process-stop-symbolic", "Stop", lambda *_: self.webview.stop_loading())
         for b in (
             self.btn_back,
             self.btn_fwd,
@@ -981,16 +2298,16 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         self.nav_bar.pack_start(nav_btns, True, True, 0)
 
-        throbber_btn = Gtk.Button()
-        throbber_btn.set_relief(Gtk.ReliefStyle.NONE)
-        throbber_btn.set_tooltip_text("About Mozzo Navigator")
-        throbber_btn.get_style_context().add_class("mozzo-throbber")
-        throbber_btn.connect("clicked", lambda *_: self.open_uri("about:mozzo"))
+        self.throbber_btn = Gtk.Button()
+        self.throbber_btn.set_relief(Gtk.ReliefStyle.NONE)
+        self.throbber_btn.set_tooltip_text(self._t("tip_about_mozzo"))
+        self.throbber_btn.get_style_context().add_class("mozzo-throbber")
+        self.throbber_btn.connect("clicked", lambda *_: self.open_uri("about:mozzo"))
         if ICON_FILE.exists():
             try:
-                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 34, 34, True)
-                if pb.get_width() >= 34 and pb.get_height() >= 34:
-                    pb = pb.new_subpixbuf(3, 3, 28, 28)
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ICON_FILE), 30, 30, True)
+                if pb.get_width() >= 30 and pb.get_height() >= 30:
+                    pb = pb.new_subpixbuf(1, 1, 28, 28)
                 self._throbber_pb_color = pb
                 try:
                     pb_bw = pb.copy()
@@ -999,19 +2316,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 except Exception:
                     self._throbber_pb_bw = None
                 self._throbber_img = Gtk.Image.new_from_pixbuf(pb)
-                throbber_btn.add(self._throbber_img)
+                self.throbber_btn.add(self._throbber_img)
             except GLib.Error:
-                throbber_btn.set_label("M")
+                self.throbber_btn.set_label("M")
         else:
-            throbber_btn.set_label("M")
+            self.throbber_btn.set_label("M")
         self.connect("destroy", self._on_window_destroy)
-        self.nav_bar.pack_end(throbber_btn, False, False, 2)
+        self.nav_bar.pack_end(self.throbber_btn, False, False, 2)
         root.pack_start(self.nav_bar, False, False, 0)
 
         # Bar 2: Location Toolbar
         self.location_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.location_bar.get_style_context().add_class("mozzo-bar")
-        self.location_bar.pack_start(self._make_v_grippy("location", "Location Toolbar"), False, False, 0)
+        self.location_bar.pack_start(self._make_v_grippy("location", "mi_loc_bar"), False, False, 0)
 
         bm_btn = Gtk.MenuButton()
         bm_btn.set_relief(Gtk.ReliefStyle.NONE)
@@ -1019,7 +2336,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         bm_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.bm_icon_img = Gtk.Image()
         bm_box.pack_start(self.bm_icon_img, False, False, 0)
-        bm_box.pack_start(Gtk.Label(label="Bookmarks"), False, False, 0)
+        self.bm_label = Gtk.Label(label=self._t("lbl_bookmarks"))
+        bm_box.pack_start(self.bm_label, False, False, 0)
         bm_btn.add(bm_box)
         self.bm_menu = Gtk.Menu()
         bm_btn.set_popup(self.bm_menu)
@@ -1029,7 +2347,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.loc_drag_box = Gtk.EventBox()
         self.loc_drag_box.set_visible_window(False)
         self.loc_drag_box.set_above_child(True)
-        self.loc_drag_box.set_tooltip_text("Drag this to create a link to this page")
+        self.loc_drag_box.set_tooltip_text(self._t("tip_drag_loc"))
         self.loc_icon_img = Gtk.Image()
         self.loc_drag_box.add(self.loc_icon_img)
         dnd_targets = [
@@ -1044,7 +2362,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.loc_drag_box.connect("drag-begin", self._on_loc_drag_begin)
         self.loc_drag_box.connect("drag-data-get", self._on_loc_drag_data_get)
         loc_box.pack_start(self.loc_drag_box, False, False, 0)
-        loc_box.pack_start(Gtk.Label(label="Location:"), False, False, 0)
+        self.loc_label = Gtk.Label(label=self._t("lbl_location"))
+        loc_box.pack_start(self.loc_label, False, False, 0)
         self.location_bar.pack_start(loc_box, False, False, 2)
 
         self.url_entry = Gtk.Entry()
@@ -1062,7 +2381,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.personal_bar.connect("drag-motion", self._on_personal_drag_motion)
         self.personal_bar.connect("drag-leave", self._on_personal_drag_leave)
         self.personal_bar.connect("drag-data-received", self._on_personal_drag_received)
-        self.personal_bar_grippy = self._make_v_grippy("personal", "Personal Toolbar")
+        self.personal_bar_grippy = self._make_v_grippy("personal", "mi_pers_bar")
         self.personal_bar.pack_start(self.personal_bar_grippy, False, False, 0)
         self._rebuild_bookmarks_ui()
         root.pack_start(self.personal_bar, False, False, 0)
@@ -1071,9 +2390,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.dock_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.dock_row.get_style_context().add_class("mozzo-dock-row")
         self.dock_chips = {
-            "nav": self._make_h_chip("nav", "Nav"),
-            "location": self._make_h_chip("location", "Location"),
-            "personal": self._make_h_chip("personal", "Bookmarks"),
+            "nav": self._make_h_chip("nav", "dock_nav", "mi_nav_bar"),
+            "location": self._make_h_chip("location", "dock_loc", "mi_loc_bar"),
+            "personal": self._make_h_chip("personal", "dock_pers", "mi_pers_bar"),
         }
         for chip in self.dock_chips.values():
             self.dock_row.pack_start(chip, False, False, 0)
@@ -1082,7 +2401,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         # Inline Find Bar (hidden by default)
         self.find_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.find_bar.set_border_width(4)
-        self.find_bar.pack_start(Gtk.Label(label="Find:"), False, False, 2)
+        self.find_label = Gtk.Label(label=self._t("lbl_find"))
+        self.find_bar.pack_start(self.find_label, False, False, 2)
         self.find_entry = Gtk.Entry()
         self.find_entry.connect("changed", self._on_find_changed)
         self.find_entry.connect("activate", lambda *_: self.webview.get_find_controller().search_next())
@@ -1104,7 +2424,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         status_msg_panel = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         status_msg_panel.get_style_context().add_class("mozzo-status-panel")
-        self.status_label = Gtk.Label(label="Document: Done.")
+        self.status_label = Gtk.Label(
+            label=self._t("status_private_done") if self.private_mode else self._t("status_done")
+        )
         self.status_label.set_xalign(0.0)
         self.status_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.status_label.set_single_line_mode(True)
@@ -1184,7 +2506,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 return True
             accel.connect(key, mod, Gtk.AccelFlags.VISIBLE, _wrapped)
 
-    def _make_tool_btn(self, label: str, icon_name: str, retro_key: str, cb) -> Gtk.Button:
+    def _make_tool_btn(self, label_key: str, icon_name: str, retro_key: str, cb) -> Gtk.Button:
         btn = Gtk.Button()
         btn.set_relief(Gtk.ReliefStyle.NONE)
         btn.get_style_context().add_class("mozzo-toolbtn")
@@ -1192,7 +2514,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.SMALL_TOOLBAR)
         self.nav_icon_widgets.append((img, retro_key, icon_name))
         box.pack_start(img, False, False, 0)
-        lbl = Gtk.Label(label=label)
+        lbl = Gtk.Label(label=self._t(label_key))
+        self.nav_label_widgets[label_key] = lbl
         box.pack_start(lbl, False, False, 0)
         btn.add(box)
         btn.connect("clicked", cb)
@@ -1229,7 +2552,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
     def _apply_grippy_styles(self) -> None:
         v_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["GrippyV"], 10, 24) if self.retro_mode else None
-        for btn in self.grippy_v_widgets:
+        for btn, tooltip_key in self.grippy_v_widgets:
+            btn.set_tooltip_text(self._t("tip_collapse", bar=self._t(tooltip_key)))
             for ch in list(btn.get_children()):
                 btn.remove(ch)
             if v_pb is not None:
@@ -1242,7 +2566,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 btn.add(lbl)
 
         h_pb = _svg_to_pixbuf(RETRO_ICON_SVGS["GrippyH"], 72, 13) if self.retro_mode else None
-        for btn, short_label in self.grippy_h_widgets:
+        for btn, short_key, full_key in self.grippy_h_widgets:
+            short_label = self._t(short_key)
+            btn.set_tooltip_text(self._t("tip_expand", bar=self._t(full_key)))
             for ch in list(btn.get_children()):
                 btn.remove(ch)
             if h_pb is not None:
@@ -1272,26 +2598,32 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 img.set_from_icon_name("user-bookmarks-symbolic", Gtk.IconSize.MENU)
             img.show()
 
-    def _make_v_grippy(self, key: str, tooltip: str) -> Gtk.Button:
+    def _make_v_grippy(self, key: str, tooltip_key: str) -> Gtk.Button:
         btn = Gtk.Button()
         btn.set_relief(Gtk.ReliefStyle.NONE)
-        btn.set_tooltip_text(f"Collapse {tooltip}")
+        btn.set_tooltip_text(self._t("tip_collapse", bar=self._t(tooltip_key)))
         btn.get_style_context().add_class("mozzo-grippy-v")
         btn.connect("clicked", lambda *_: self._set_bar_visible(key, False))
-        self.grippy_v_widgets.append(btn)
+        self.grippy_v_widgets.append((btn, tooltip_key))
         return btn
 
-    def _make_h_chip(self, key: str, short_label: str) -> Gtk.Button:
+    def _make_h_chip(self, key: str, short_key: str, full_key: str) -> Gtk.Button:
         btn = Gtk.Button()
         btn.set_relief(Gtk.ReliefStyle.NONE)
-        btn.set_tooltip_text(f"Expand {short_label}")
+        btn.set_tooltip_text(self._t("tip_expand", bar=self._t(full_key)))
         btn.get_style_context().add_class("mozzo-grippy-h")
         btn.connect("clicked", lambda *_: self._set_bar_visible(key, True))
-        self.grippy_h_widgets.append((btn, short_label))
+        self.grippy_h_widgets.append((btn, short_key, full_key))
         return btn
 
     def _set_bar_visible(self, key: str, visible: bool) -> None:
         bars = {"nav": self.nav_bar, "location": self.location_bar, "personal": self.personal_bar}
+        if key == "nav":
+            self.nav_visible = visible
+        elif key == "location":
+            self.loc_visible = visible
+        elif key == "personal":
+            self.pers_visible = visible
         menu_checks = {
             "nav": self.mi_show_nav,
             "location": self.mi_show_loc,
@@ -1315,83 +2647,111 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         else:
             self.dock_row.hide()
 
-    def _build_menubar(self) -> Gtk.MenuBar:
-        mb = Gtk.MenuBar()
+    def _populate_menubars(self) -> None:
+        self._populate_left_menubar()
+        self._populate_right_menubar()
+
+    def _populate_left_menubar(self) -> None:
+        mb = self.left_menubar
+        for child in list(mb.get_children()):
+            mb.remove(child)
 
         # File
         file_m = Gtk.Menu()
-        self._add_mi(file_m, "New Navigator Window (Ctrl+N)", lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=False))
-        self._add_mi(file_m, "New Private Window (Ctrl+Shift+N)", lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=True))
-        self._add_mi(file_m, "Open Page... (Ctrl+O / Ctrl+L)", lambda *_: self._focus_location())
-        self._add_mi(file_m, "Save As... (Ctrl+S)", self._on_save_as)
-        self._add_mi(file_m, "Print... (Ctrl+P)", self._on_print)
+        self._add_mi(file_m, self._t("mi_new_win"), lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=False))
+        self._add_mi(file_m, self._t("mi_new_priv"), lambda *_: MozzoNavigatorWindow(self.get_application(), private_mode=True))
+        self._add_mi(file_m, self._t("mi_open_page"), lambda *_: self._focus_location())
+        self._add_mi(file_m, self._t("mi_save_as"), self._on_save_as)
+        self._add_mi(file_m, self._t("mi_print"), self._on_print)
         file_m.append(Gtk.SeparatorMenuItem())
-        self._add_mi(file_m, "Restore All Toolbars", lambda *_: [self._set_bar_visible(k, True) for k in ("nav", "location", "personal")])
-        self._add_mi(file_m, "Close (Ctrl+W)", lambda *_: self.close())
-        self._add_mi(file_m, "Quit (Ctrl+Q)", lambda *_: self.get_application().quit())
-        mb.append(self._wrap_menu("File", file_m))
+        self._add_mi(file_m, self._t("mi_restore_bars"), lambda *_: [self._set_bar_visible(k, True) for k in ("nav", "location", "personal")])
+        self._add_mi(file_m, self._t("mi_close"), lambda *_: self.close())
+        self._add_mi(file_m, self._t("mi_quit"), lambda *_: self.get_application().quit())
+        mb.append(self._wrap_menu(self._t("menu_file"), file_m))
 
         # Edit
         edit_m = Gtk.Menu()
-        self._add_mi(edit_m, "Copy Selection (Ctrl+C)", lambda *_: self.webview.execute_editing_command(WebKit2.EDITING_COMMAND_COPY))
-        self._add_mi(edit_m, "Copy Location", self._on_copy_url)
-        self._add_mi(edit_m, "Find in Page... (Ctrl+F)", lambda *_: self._toggle_find_bar(True))
-        self._add_mi(edit_m, "Find Again (Ctrl+G)", lambda *_: self._find_next())
+        self._add_mi(edit_m, self._t("mi_copy_sel"), lambda *_: self.webview.execute_editing_command(WebKit2.EDITING_COMMAND_COPY))
+        self._add_mi(edit_m, self._t("mi_copy_loc"), self._on_copy_url)
+        self._add_mi(edit_m, self._t("mi_find"), lambda *_: self._toggle_find_bar(True))
+        self._add_mi(edit_m, self._t("mi_find_again"), lambda *_: self._find_next())
         edit_m.append(Gtk.SeparatorMenuItem())
-        self._add_mi(edit_m, "Set Custom Home Page...", self._on_set_home_dialog)
-        self._add_mi(edit_m, "Set Search Engine...", self._on_set_search_engine_dialog)
-        self._add_mi(edit_m, "Clear Cache (Free RAM)", self._on_clear_cache)
-        self._add_mi(edit_m, "Clear Cookies & Site Data...", self._on_clear_site_data)
-        self._add_mi(edit_m, "Memory & Traffic Info", lambda *_: self.open_uri("about:memory"))
-        mb.append(self._wrap_menu("Edit", edit_m))
+        self._add_mi(edit_m, self._t("mi_set_home"), self._on_set_home_dialog)
+        self._add_mi(edit_m, self._t("mi_set_search"), self._on_set_search_engine_dialog)
+        self._add_mi(edit_m, self._t("mi_clear_cache"), self._on_clear_cache)
+        self._add_mi(edit_m, self._t("mi_clear_data"), self._on_clear_site_data)
+        self._add_mi(edit_m, self._t("mi_mem_info"), lambda *_: self.open_uri("about:memory"))
+        mb.append(self._wrap_menu(self._t("menu_edit"), edit_m))
 
         # View
         view_m = Gtk.Menu()
-        self.mi_show_nav = self._add_check(view_m, "Navigation Toolbar", True, lambda w: self._set_bar_visible("nav", w.get_active()))
-        self.mi_show_loc = self._add_check(view_m, "Location Toolbar", True, lambda w: self._set_bar_visible("location", w.get_active()))
-        self.mi_show_pers = self._add_check(view_m, "Personal Toolbar", True, lambda w: self._set_bar_visible("personal", w.get_active()))
+        self.mi_show_nav = self._add_check(view_m, self._t("mi_nav_bar"), self.nav_visible, lambda w: self._set_bar_visible("nav", w.get_active()))
+        self.mi_show_loc = self._add_check(view_m, self._t("mi_loc_bar"), self.loc_visible, lambda w: self._set_bar_visible("location", w.get_active()))
+        self.mi_show_pers = self._add_check(view_m, self._t("mi_pers_bar"), self.pers_visible, lambda w: self._set_bar_visible("personal", w.get_active()))
         view_m.append(Gtk.SeparatorMenuItem())
-        self.mi_retro = self._add_check(view_m, "Classic 90s Navigator CSS", self.retro_mode, self._on_toggle_retro)
-        self._add_mi(view_m, "Increase Font (Ctrl++)", lambda *_: self._zoom_delta(0.1))
-        self._add_mi(view_m, "Decrease Font (Ctrl+-)", lambda *_: self._zoom_delta(-0.1))
-        self._add_mi(view_m, "Normal Font Size (Ctrl+0)", lambda *_: self.webview.set_zoom_level(1.0))
+        self.mi_retro = self._add_check(view_m, self._t("mi_retro_css"), self.retro_mode, self._on_toggle_retro)
+        self._add_mi(view_m, self._t("mi_zoom_in"), lambda *_: self._zoom_delta(0.1))
+        self._add_mi(view_m, self._t("mi_zoom_out"), lambda *_: self._zoom_delta(-0.1))
+        self._add_mi(view_m, self._t("mi_zoom_reset"), lambda *_: self.webview.set_zoom_level(1.0))
         view_m.append(Gtk.SeparatorMenuItem())
-        self._add_mi(view_m, "Reload (Ctrl+R / Alt+R)", self._on_reload)
-        self.mi_show_images = self._add_check(view_m, "Show Images (Alt+I)", True, self._on_toggle_images)
-        self._add_mi(view_m, "Stop Loading (Esc)", lambda *_: self.webview.stop_loading())
+        self._add_mi(view_m, self._t("mi_reload"), self._on_reload)
+        self.mi_show_images = self._add_check(view_m, self._t("mi_show_images"), self.images_enabled, self._on_toggle_images)
+        self._add_mi(view_m, self._t("mi_stop"), lambda *_: self.webview.stop_loading())
         view_m.append(Gtk.SeparatorMenuItem())
-        self._add_mi(view_m, "Page Source (Ctrl+U)", self._on_page_source)
-        self._add_mi(view_m, "Page Info & Security (Ctrl+I)", self._on_page_info)
+        self._add_mi(view_m, self._t("mi_page_source"), self._on_page_source)
+        self._add_mi(view_m, self._t("mi_page_info"), self._on_page_info)
         view_m.append(Gtk.SeparatorMenuItem())
-        self._add_check(view_m, "Built-in Adblock Filter", True, self._on_toggle_adblock)
-        self._add_check(view_m, "Block Third-Party Cookies", False, self._on_toggle_third_party_cookies)
-        self._add_check(view_m, "Enable WebGL (Higher RAM)", False, self._on_toggle_webgl)
-        self._add_check(view_m, "Legacy GPU Mode (No Compositing)", self.legacy_gpu_mode, self._on_toggle_legacy_gpu)
-        self._add_check(view_m, "User-Agent: Firefox 136 Linux", True, self._on_toggle_ua)
-        mb.append(self._wrap_menu("View", view_m))
+        self._add_check(view_m, self._t("mi_adblock"), self.adblock_enabled, self._on_toggle_adblock)
+        self._add_check(view_m, self._t("mi_block_3p"), self.block_third_party_cookies, self._on_toggle_third_party_cookies)
+        self._add_check(view_m, self._t("mi_webgl"), self.webgl_enabled, self._on_toggle_webgl)
+        self._add_check(view_m, self._t("mi_legacy_gpu"), self.legacy_gpu_mode, self._on_toggle_legacy_gpu)
+        self._add_check(view_m, self._t("mi_ua_ff"), self.firefox_ua_enabled, self._on_toggle_ua)
+        view_m.append(Gtk.SeparatorMenuItem())
+
+        # View -> Language
+        lang_menu = Gtk.Menu()
+        self.lang_menu_items = {}
+        self._syncing_lang_menu = True
+        sys_code = _detect_system_language()
+        auto_label = self._t("lang_auto", lang=LANGUAGE_NATIVE_NAMES.get(sys_code, sys_code))
+        radio_group: Gtk.RadioMenuItem | None = None
+        for code in SUPPORTED_LANGUAGES:
+            lbl = auto_label if code == "auto" else LANGUAGE_NATIVE_NAMES[code]
+            if radio_group is None:
+                rmi = Gtk.RadioMenuItem.new_with_label(None, lbl)
+                radio_group = rmi
+            else:
+                rmi = Gtk.RadioMenuItem.new_with_label_from_widget(radio_group, lbl)
+            rmi.set_active(self.lang_pref == code)
+            rmi.connect("toggled", self._on_select_language, code)
+            lang_menu.append(rmi)
+            self.lang_menu_items[code] = rmi
+        self._syncing_lang_menu = False
+        view_m.append(self._wrap_menu(self._t("mi_language"), lang_menu))
+
+        mb.append(self._wrap_menu(self._t("menu_view"), view_m))
 
         # Go (dynamic in-RAM session history)
         self.go_menu = Gtk.Menu()
         self._rebuild_go_menu()
-        mb.append(self._wrap_menu("Go", self.go_menu))
+        mb.append(self._wrap_menu(self._t("menu_go"), self.go_menu))
 
         # Communicator
         self.comm_menu = Gtk.Menu()
-        mb.append(self._wrap_menu("Communicator", self.comm_menu))
-
-        return mb
+        mb.append(self._wrap_menu(self._t("menu_comm"), self.comm_menu))
+        mb.show_all()
 
     def _rebuild_go_menu(self) -> None:
         for child in list(self.go_menu.get_children()):
             self.go_menu.remove(child)
-        self._add_mi(self.go_menu, "Back (Alt+Left)", lambda *_: self.webview.go_back())
-        self._add_mi(self.go_menu, "Forward (Alt+Right)", lambda *_: self.webview.go_forward())
-        self._add_mi(self.go_menu, "Home (Alt+Home)", lambda *_: self.open_uri(self.home_url))
+        self._add_mi(self.go_menu, self._t("mi_go_back"), lambda *_: self.webview.go_back())
+        self._add_mi(self.go_menu, self._t("mi_go_fwd"), lambda *_: self.webview.go_forward())
+        self._add_mi(self.go_menu, self._t("mi_go_home"), lambda *_: self.open_uri(self.home_url))
         self.go_menu.append(Gtk.SeparatorMenuItem())
-        self._add_mi(self.go_menu, "Memory & Traffic (about:memory)", lambda *_: self.open_uri("about:memory"))
+        self._add_mi(self.go_menu, self._t("mi_go_memory"), lambda *_: self.open_uri("about:memory"))
         if self.session_history:
             self.go_menu.append(Gtk.SeparatorMenuItem())
-            hdr = Gtk.MenuItem(label="Session History (RAM only)")
+            hdr = Gtk.MenuItem(label=self._t("hdr_session_hist"))
             hdr.set_sensitive(False)
             self.go_menu.append(hdr)
             for title, uri in self.session_history:
@@ -1400,21 +2760,23 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                     display = f"{display[:43]}..."
                 self._add_mi(self.go_menu, display, lambda _w, u=uri: self.open_uri(u))
             self.go_menu.append(Gtk.SeparatorMenuItem())
-            self._add_mi(self.go_menu, "Clear Session History", self._on_clear_session_history)
+            self._add_mi(self.go_menu, self._t("mi_clear_hist"), self._on_clear_session_history)
         self.go_menu.show_all()
 
     def _on_clear_session_history(self, *_) -> None:
         self.session_history.clear()
         self._rebuild_go_menu()
-        self.status_label.set_text("Session history cleared.")
+        self.status_label.set_text(self._t("st_hist_cleared"))
 
-    def _build_help_menubar(self) -> Gtk.MenuBar:
-        mb = Gtk.MenuBar()
+    def _populate_right_menubar(self) -> None:
+        mb = self.right_menubar
+        for child in list(mb.get_children()):
+            mb.remove(child)
         help_m = Gtk.Menu()
-        self._add_mi(help_m, "About Mozzo Navigator", lambda *_: self.open_uri("about:mozzo"))
-        self._add_mi(help_m, "Memory & Low-RAM Status", lambda *_: self.open_uri("about:memory"))
-        mb.append(self._wrap_menu("Help", help_m))
-        return mb
+        self._add_mi(help_m, self._t("mi_about_mozzo"), lambda *_: self.open_uri("about:mozzo"))
+        self._add_mi(help_m, self._t("mi_mem_status"), lambda *_: self.open_uri("about:memory"))
+        mb.append(self._wrap_menu(self._t("menu_help"), help_m))
+        mb.show_all()
 
     @staticmethod
     def _wrap_menu(label: str, submenu: Gtk.Menu) -> Gtk.MenuItem:
@@ -1436,6 +2798,47 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         item.connect("toggled", cb)
         menu.append(item)
         return item
+
+    def _on_select_language(self, widget: Gtk.RadioMenuItem, lang_code: str) -> None:
+        if self._syncing_lang_menu or not widget.get_active():
+            return
+        app_ref = self.get_application()
+        if app_ref is not None and hasattr(app_ref, "set_language"):
+            app_ref.set_language(lang_code)
+            return
+        pref, active = _resolve_language(lang_code)
+        _save_settings_dict({"language": pref})
+        self._apply_language_state(pref, active)
+
+    def _apply_language_state(self, lang_pref: str, active_lang: str) -> None:
+        self.lang_pref = lang_pref
+        self.active_lang = active_lang
+        if hasattr(self, "web_context") and hasattr(self.web_context, "set_preferred_languages"):
+            try:
+                self.web_context.set_preferred_languages(
+                    WEBKIT_LANG_MAP.get(active_lang, WEBKIT_LANG_MAP["en"])
+                )
+            except Exception:
+                pass
+        for key, lbl in self.nav_label_widgets.items():
+            lbl.set_text(self._t(key))
+        self.btn_home.set_tooltip_text(self._t("tip_home", url=self.home_url))
+        self.btn_search.set_tooltip_text(self._t("tip_search", engine=self._search_engine_label()))
+        self.throbber_btn.set_tooltip_text(self._t("tip_about_mozzo"))
+        self.bm_label.set_text(self._t("lbl_bookmarks"))
+        self.loc_drag_box.set_tooltip_text(self._t("tip_drag_loc"))
+        self.loc_label.set_text(self._t("lbl_location"))
+        self.find_label.set_text(self._t("lbl_find"))
+        self._apply_grippy_styles()
+        self._populate_menubars()
+        self._rebuild_bookmarks_ui()
+        self._on_title_changed(self.webview, None)
+        if self.current_uri == "about:mozzo":
+            self._load_about_mozzo()
+        elif self.current_uri == "about:memory":
+            self._load_about_memory()
+        lang_name = LANGUAGE_NATIVE_NAMES.get(active_lang, active_lang)
+        self.status_label.set_text(self._t("st_lang_set", lang=lang_name))
 
     def _on_toggle_retro(self, widget: Gtk.CheckMenuItem) -> None:
         if self._syncing_retro_menu:
@@ -1491,9 +2894,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             except Exception:
                 pass
         self.status_label.set_text(
-            "Legacy GPU mode ON (compositing off; saved for next launch)."
-            if self.legacy_gpu_mode
-            else "Legacy GPU mode OFF (restart Mozzo to re-enable hardware compositing)."
+            self._t("st_legacy_on") if self.legacy_gpu_mode else self._t("st_legacy_off")
         )
         self._refresh_status_badge()
 
@@ -1515,9 +2916,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             except Exception:
                 pass
         self.status_label.set_text(
-            "Third-party cookies blocked."
-            if self.block_third_party_cookies
-            else "Cross-site SSO cookies allowed (Adblock active)."
+            self._t("st_3p_blocked") if self.block_third_party_cookies else self._t("st_3p_allowed")
         )
 
     def _on_toggle_ua(self, widget: Gtk.CheckMenuItem) -> None:
@@ -1525,7 +2924,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT
         self.webview.get_settings().set_user_agent(ua)
         self.status_label.set_text(
-            "User-Agent: Firefox 136 Linux" if self.firefox_ua_enabled else "User-Agent: Safari 18 WebKit"
+            self._t("st_ua_ff") if self.firefox_ua_enabled else self._t("st_ua_safari")
         )
 
     def _zoom_delta(self, delta: float) -> None:
@@ -1630,23 +3029,23 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         _save_settings_dict(self.settings)
 
     def _on_set_home_dialog(self, *_) -> None:
-        dlg = Gtk.Dialog(title="Set Custom Home Page", transient_for=self, flags=0)
+        dlg = Gtk.Dialog(title=self._t("dlg_home_title"), transient_for=self, flags=0)
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
         dlg.set_default_size(460, 150)
         box = dlg.get_content_area()
         box.set_spacing(8)
         box.set_border_width(12)
 
-        box.pack_start(Gtk.Label(label="Home page URL (loaded on startup and when clicking Home):", xalign=0), False, False, 0)
+        box.pack_start(Gtk.Label(label=self._t("dlg_home_prompt"), xalign=0), False, False, 0)
         entry = Gtk.Entry()
         entry.set_text(self.home_url)
         entry.set_hexpand(True)
         box.pack_start(entry, False, False, 0)
 
         quick_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        use_curr_btn = Gtk.Button(label="Use Current Page")
+        use_curr_btn = Gtk.Button(label=self._t("btn_use_curr"))
         use_curr_btn.connect("clicked", lambda *_: entry.set_text(self.current_uri or "about:mozzo"))
-        reset_btn = Gtk.Button(label="Reset to about:mozzo")
+        reset_btn = Gtk.Button(label=self._t("btn_reset_mozzo"))
         reset_btn.connect("clicked", lambda *_: entry.set_text("about:mozzo"))
         quick_row.pack_start(use_curr_btn, False, False, 0)
         quick_row.pack_start(reset_btn, False, False, 0)
@@ -1661,13 +3060,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.home_url = self._normalize_bookmark_url(raw_home)
             self.settings["home_url"] = self.home_url
             self._save_settings()
-            self.btn_home.set_tooltip_text(f"Home ({self.home_url})")
-            self.status_label.set_text(f"Home page set to: {self.home_url}")
+            self.btn_home.set_tooltip_text(self._t("tip_home", url=self.home_url))
+            self.status_label.set_text(self._t("st_home_set", url=self.home_url))
 
     def _search_engine_label(self) -> str:
         if self.search_engine in SEARCH_ENGINES:
             return SEARCH_ENGINES[self.search_engine][0]
-        return "Custom"
+        return self._t("search_custom_lbl")
 
     def _search_home_url(self) -> str:
         if self.search_engine in SEARCH_ENGINES:
@@ -1695,10 +3094,10 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         self.custom_search_url = custom_url
         self.settings["search_engine"] = engine_key
         self.settings["custom_search_url"] = custom_url
-        self.btn_search.set_tooltip_text(f"Search ({self._search_engine_label()})")
+        self.btn_search.set_tooltip_text(self._t("tip_search", engine=self._search_engine_label()))
 
     def _on_set_search_engine_dialog(self, *_) -> None:
-        dlg = Gtk.Dialog(title="Set Default Search Engine", transient_for=self, flags=0)
+        dlg = Gtk.Dialog(title=self._t("dlg_search_title"), transient_for=self, flags=0)
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
         dlg.set_default_size(480, 190)
         box = dlg.get_content_area()
@@ -1706,7 +3105,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         box.set_border_width(12)
 
         box.pack_start(
-            Gtk.Label(label="Choose default search engine for Location Bar queries and Search button:", xalign=0),
+            Gtk.Label(label=self._t("dlg_search_prompt"), xalign=0),
             False,
             False,
             0,
@@ -1716,14 +3115,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         keys = list(SEARCH_ENGINES.keys()) + ["custom"]
         for key in keys:
             if key == "custom":
-                combo.append("custom", "Custom Search URL ({query})")
+                combo.append("custom", self._t("search_custom_opt"))
             else:
                 combo.append(key, SEARCH_ENGINES[key][0])
         active_key = self.search_engine if self.search_engine in keys else DEFAULT_SEARCH_ENGINE_KEY
         combo.set_active_id(active_key)
         box.pack_start(combo, False, False, 0)
 
-        box.pack_start(Gtk.Label(label="Query URL template (use {query} for search terms):", xalign=0), False, False, 0)
+        box.pack_start(Gtk.Label(label=self._t("dlg_search_tpl"), xalign=0), False, False, 0)
         entry = Gtk.Entry()
         entry.set_hexpand(True)
         if active_key == "custom" and self.custom_search_url:
@@ -1774,7 +3173,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                         win._apply_search_engine_state(sel_key, custom_tpl)
             else:
                 self._apply_search_engine_state(sel_key, custom_tpl)
-            self.status_label.set_text(f"Default search engine set to: {self._search_engine_label()}")
+            self.status_label.set_text(self._t("st_search_set", engine=self._search_engine_label()))
 
     @staticmethod
     def _normalize_folder(raw: str) -> str:
@@ -1964,12 +3363,12 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if PERSONAL_TOOLBAR_FOLDER not in self.bookmark_folders:
             self.bookmark_folders.insert(0, PERSONAL_TOOLBAR_FOLDER)
         if any(u == norm_uri and f == PERSONAL_TOOLBAR_FOLDER for _l, u, f in self.bookmarks):
-            self.status_label.set_text(f"Already on Personal Toolbar: {title}")
+            self.status_label.set_text(self._t("st_already_toolbar", title=title))
             return
         self.bookmarks.append((title, norm_uri, PERSONAL_TOOLBAR_FOLDER))
         self._save_bookmarks()
         self._rebuild_bookmarks_ui()
-        self.status_label.set_text(f"Added to Personal Toolbar: {title}")
+        self.status_label.set_text(self._t("st_added_toolbar", title=title))
 
     def _populate_bookmark_menu(
         self,
@@ -2055,7 +3454,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         # Mark empty folders explicitly so they remain discoverable in GTK menus
         for sub in submenus.values():
             if not sub.get_children():
-                empty_mi = Gtk.MenuItem(label="(Empty)")
+                empty_mi = Gtk.MenuItem(label=self._t("bm_empty"))
                 empty_mi.set_sensitive(False)
                 sub.append(empty_mi)
 
@@ -2088,7 +3487,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 short_lbl = label if len(label) <= 22 else f"{label[:19]}..."
                 btn = Gtk.Button()
                 btn.set_relief(Gtk.ReliefStyle.NONE)
-                btn.set_tooltip_text(f"{uri} (Right-click to remove)")
+                btn.set_tooltip_text(self._t("tip_bm_btn", uri=uri))
                 btn.get_style_context().add_class("mozzo-toolbtn")
                 btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
                 icon_key = "Pen"
@@ -2110,7 +3509,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             full_prefix = f"{PERSONAL_TOOLBAR_FOLDER}/{sub_name}"
             fbtn = Gtk.MenuButton()
             fbtn.set_relief(Gtk.ReliefStyle.NONE)
-            fbtn.set_tooltip_text(f"Folder: {sub_name}")
+            fbtn.set_tooltip_text(self._t("tip_folder", name=sub_name))
             fbtn.get_style_context().add_class("mozzo-toolbtn")
             fbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
             f_img = Gtk.Image()
@@ -2127,16 +3526,16 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         links_sw.add(links_box)
         self.personal_bar.pack_start(links_sw, True, True, 0)
 
-        manage_btn = Gtk.Button(label="Edit...")
+        manage_btn = Gtk.Button(label=self._t("btn_edit_dots"))
         manage_btn.set_relief(Gtk.ReliefStyle.NONE)
-        manage_btn.set_tooltip_text("Manage Bookmarks & Folders (Add / Edit / Delete / Import / Export)")
+        manage_btn.set_tooltip_text(self._t("tip_manage_bm"))
         manage_btn.get_style_context().add_class("mozzo-toolbtn")
         manage_btn.connect("clicked", self._on_manage_bookmarks_dialog)
         self.personal_bar.pack_end(manage_btn, False, False, 0)
 
         add_btn = Gtk.Button(label="+")
         add_btn.set_relief(Gtk.ReliefStyle.NONE)
-        add_btn.set_tooltip_text("Add Current Page to Bookmarks (Ctrl+D)")
+        add_btn.set_tooltip_text(self._t("tip_add_bm"))
         add_btn.get_style_context().add_class("mozzo-toolbtn")
         add_btn.connect("clicked", self._on_add_bookmark_dialog)
         self.personal_bar.pack_end(add_btn, False, False, 0)
@@ -2146,37 +3545,37 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         # 2. Bookmarks dropdown menu (Netscape style: Add / Edit / folders including Personal Toolbar Folder & Time Capsule)
         for child in list(self.bm_menu.get_children()):
             self.bm_menu.remove(child)
-        self._add_mi(self.bm_menu, "Add Bookmark... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.bm_menu, "Edit Bookmarks... (Ctrl+B)", self._on_manage_bookmarks_dialog)
+        self._add_mi(self.bm_menu, self._t("mi_add_bm"), self._on_add_bookmark_dialog)
+        self._add_mi(self.bm_menu, self._t("mi_edit_bm"), self._on_manage_bookmarks_dialog)
         self.bm_menu.append(Gtk.SeparatorMenuItem())
         self._populate_bookmark_menu(self.bm_menu, self.bookmarks, folders=self.bookmark_folders)
         self.bm_menu.append(Gtk.SeparatorMenuItem())
-        self._add_mi(self.bm_menu, "Import Bookmarks (HTML)...", self._on_import_bookmarks)
-        self._add_mi(self.bm_menu, "Export Bookmarks (HTML)...", self._on_export_bookmarks)
-        self._add_mi(self.bm_menu, "Open bookmarks.html Page", lambda *_: self.open_uri(BOOKMARKS_FILE.as_uri()))
+        self._add_mi(self.bm_menu, self._t("mi_import_bm"), self._on_import_bookmarks)
+        self._add_mi(self.bm_menu, self._t("mi_export_bm"), self._on_export_bookmarks)
+        self._add_mi(self.bm_menu, self._t("mi_open_bm_file"), lambda *_: self.open_uri(BOOKMARKS_FILE.as_uri()))
         self.bm_menu.show_all()
 
         # 3. Communicator menu
         for child in list(self.comm_menu.get_children()):
             self.comm_menu.remove(child)
-        self._add_mi(self.comm_menu, "Add Bookmark... (Ctrl+D)", self._on_add_bookmark_dialog)
-        self._add_mi(self.comm_menu, "Manage Bookmarks & Folders... (Ctrl+B)", self._on_manage_bookmarks_dialog)
-        self._add_mi(self.comm_menu, "Import Bookmarks (Firefox/Chrome HTML)...", self._on_import_bookmarks)
-        self._add_mi(self.comm_menu, "Export Bookmarks (Firefox/Chrome HTML)...", self._on_export_bookmarks)
+        self._add_mi(self.comm_menu, self._t("mi_add_bm"), self._on_add_bookmark_dialog)
+        self._add_mi(self.comm_menu, self._t("mi_manage_bm"), self._on_manage_bookmarks_dialog)
+        self._add_mi(self.comm_menu, self._t("mi_import_bm_long"), self._on_import_bookmarks)
+        self._add_mi(self.comm_menu, self._t("mi_export_bm_long"), self._on_export_bookmarks)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
         self._populate_bookmark_menu(self.comm_menu, self.bookmarks, folders=self.bookmark_folders)
         self.comm_menu.append(Gtk.SeparatorMenuItem())
-        self._add_mi(self.comm_menu, "Security & Cert Info (Ctrl+Shift+I)", self._on_page_info)
+        self._add_mi(self.comm_menu, self._t("mi_sec_info"), self._on_page_info)
         self.comm_menu.show_all()
 
     def _on_shortcut_button_press(self, _widget, event, idx: int, label: str, uri: str) -> bool:
         if event.button != 3:
             return False
         menu = Gtk.Menu()
-        self._add_mi(menu, f"Open {label}", lambda *_: self.open_uri(uri))
-        self._add_mi(menu, f"Remove \"{label}\"", lambda *_: self._remove_bookmark_at(idx))
+        self._add_mi(menu, self._t("ctx_open", label=label), lambda *_: self.open_uri(uri))
+        self._add_mi(menu, self._t("ctx_remove", label=label), lambda *_: self._remove_bookmark_at(idx))
         menu.append(Gtk.SeparatorMenuItem())
-        self._add_mi(menu, "Manage Shortcuts & Folders...", self._on_manage_bookmarks_dialog)
+        self._add_mi(menu, self._t("ctx_manage"), self._on_manage_bookmarks_dialog)
         menu.show_all()
         menu.popup_at_pointer(event)
         return True
@@ -2186,7 +3585,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             removed_label, _uri, _folder = self.bookmarks.pop(idx)
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
-            self.status_label.set_text(f"Shortcut removed: {removed_label}")
+            self.status_label.set_text(self._t("st_shortcut_removed", label=removed_label))
 
     @staticmethod
     def _combo_entry_text(combo: Gtk.ComboBoxText) -> str:
@@ -2202,20 +3601,20 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             combo.append_text(f)
         entry = combo.get_child()
         if isinstance(entry, Gtk.Entry):
-            entry.set_placeholder_text("Personal Toolbar Folder, folder name, or blank for menu root")
+            entry.set_placeholder_text(self._t("ph_folder_combo"))
             entry.set_text(initial)
         return combo
 
     def _on_add_bookmark_dialog(self, *_) -> None:
-        dlg = Gtk.Dialog(title="Add Bookmark", transient_for=self, flags=0)
-        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, "Add", Gtk.ResponseType.OK)
+        dlg = Gtk.Dialog(title=self._t("dlg_add_bm_title"), transient_for=self, flags=0)
+        dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, self._t("btn_add"), Gtk.ResponseType.OK)
         dlg.set_default_size(430, 175)
         box = dlg.get_content_area()
         box.set_spacing(8)
         box.set_border_width(12)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8)
-        grid.attach(Gtk.Label(label="Name:", xalign=0), 0, 0, 1, 1)
+        grid.attach(Gtk.Label(label=self._t("lbl_name"), xalign=0), 0, 0, 1, 1)
         name_entry = Gtk.Entry()
         default_title = (self.webview.get_title() or "").strip() or self.current_uri
         if len(default_title) > 28:
@@ -2224,13 +3623,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         name_entry.set_hexpand(True)
         grid.attach(name_entry, 1, 0, 1, 1)
 
-        grid.attach(Gtk.Label(label="URL:", xalign=0), 0, 1, 1, 1)
+        grid.attach(Gtk.Label(label=self._t("lbl_url"), xalign=0), 0, 1, 1, 1)
         url_entry = Gtk.Entry()
         url_entry.set_text(self.current_uri)
         url_entry.set_hexpand(True)
         grid.attach(url_entry, 1, 1, 1, 1)
 
-        grid.attach(Gtk.Label(label="Folder:", xalign=0), 0, 2, 1, 1)
+        grid.attach(Gtk.Label(label=self._t("lbl_folder"), xalign=0), 0, 2, 1, 1)
         folder_combo = self._make_folder_combo(PERSONAL_TOOLBAR_FOLDER)
         folder_combo.set_hexpand(True)
         grid.attach(folder_combo, 1, 2, 1, 1)
@@ -2250,13 +3649,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
             target_msg = f"{label} ({folder})" if folder else label
-            self.status_label.set_text(f"Bookmark added: {target_msg}")
+            self.status_label.set_text(self._t("st_bm_added", target=target_msg))
 
     def _edit_bookmark_dialog(self, parent: Gtk.Window, idx: int) -> bool:
         if not (0 <= idx < len(self.bookmarks)):
             return False
         cur_lbl, cur_uri, cur_folder = self.bookmarks[idx]
-        dlg = Gtk.Dialog(title="Edit Shortcut", transient_for=parent, flags=0)
+        dlg = Gtk.Dialog(title=self._t("dlg_edit_bm_title"), transient_for=parent, flags=0)
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_SAVE, Gtk.ResponseType.OK)
         dlg.set_default_size(430, 175)
         box = dlg.get_content_area()
@@ -2264,19 +3663,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         box.set_border_width(12)
 
         grid = Gtk.Grid(column_spacing=8, row_spacing=8)
-        grid.attach(Gtk.Label(label="Name:", xalign=0), 0, 0, 1, 1)
+        grid.attach(Gtk.Label(label=self._t("lbl_name"), xalign=0), 0, 0, 1, 1)
         name_entry = Gtk.Entry()
         name_entry.set_text(cur_lbl)
         name_entry.set_hexpand(True)
         grid.attach(name_entry, 1, 0, 1, 1)
 
-        grid.attach(Gtk.Label(label="URL:", xalign=0), 0, 1, 1, 1)
+        grid.attach(Gtk.Label(label=self._t("lbl_url"), xalign=0), 0, 1, 1, 1)
         url_entry = Gtk.Entry()
         url_entry.set_text(cur_uri)
         url_entry.set_hexpand(True)
         grid.attach(url_entry, 1, 1, 1, 1)
 
-        grid.attach(Gtk.Label(label="Folder:", xalign=0), 0, 2, 1, 1)
+        grid.attach(Gtk.Label(label=self._t("lbl_folder"), xalign=0), 0, 2, 1, 1)
         folder_combo = self._make_folder_combo(cur_folder)
         folder_combo.set_hexpand(True)
         grid.attach(folder_combo, 1, 2, 1, 1)
@@ -2299,8 +3698,8 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         return False
 
     def _on_manage_bookmarks_dialog(self, *_) -> None:
-        dlg = Gtk.Dialog(title="Manage Shortcuts & Folders", transient_for=self, flags=0)
-        dlg.add_buttons("Reset Defaults", Gtk.ResponseType.APPLY, "Close", Gtk.ResponseType.CLOSE)
+        dlg = Gtk.Dialog(title=self._t("dlg_manage_title"), transient_for=self, flags=0)
+        dlg.add_buttons(self._t("btn_reset_defs"), Gtk.ResponseType.APPLY, self._t("btn_close"), Gtk.ResponseType.CLOSE)
         dlg.set_default_size(560, 390)
 
         area = dlg.get_content_area()
@@ -2337,9 +3736,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 )
                 txt.set_ellipsize(3)  # Pango.EllipsizeMode.END
                 row_box.pack_start(txt, True, True, 0)
-                del_btn = Gtk.Button(label="Delete")
+                del_btn = Gtk.Button(label=self._t("btn_delete"))
                 del_btn.connect("clicked", lambda _w, i=idx: on_delete(i))
-                edit_btn = Gtk.Button(label="Edit")
+                edit_btn = Gtk.Button(label=self._t("btn_edit"))
                 edit_btn.connect("clicked", lambda _w, i=idx: on_edit(i))
                 row_box.pack_end(del_btn, False, False, 0)
                 row_box.pack_end(edit_btn, False, False, 0)
@@ -2359,14 +3758,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         new_folder = Gtk.ComboBoxText.new_with_entry()
         f_entry = new_folder.get_child()
         if isinstance(f_entry, Gtk.Entry):
-            f_entry.set_placeholder_text("Folder (opt.)")
+            f_entry.set_placeholder_text(self._t("ph_folder_opt"))
             f_entry.set_width_chars(12)
         new_name = Gtk.Entry()
-        new_name.set_placeholder_text("Shortcut name")
+        new_name.set_placeholder_text(self._t("ph_shortcut_name"))
         new_url = Gtk.Entry()
         new_url.set_placeholder_text("https://...")
         new_url.set_hexpand(True)
-        add_btn = Gtk.Button(label="Add")
+        add_btn = Gtk.Button(label=self._t("btn_add"))
 
         def on_add(*_) -> None:
             lbl = new_name.get_text().strip()
@@ -2396,14 +3795,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
             populate_rows()
-            self.status_label.set_text("Shortcuts sorted alphabetically (A-Z).")
+            self.status_label.set_text(self._t("st_sorted_alpha"))
 
         io_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        sort_btn = Gtk.Button(label="Sort A-Z")
+        sort_btn = Gtk.Button(label=self._t("btn_sort_az"))
         sort_btn.connect("clicked", on_sort_alpha)
-        import_btn = Gtk.Button(label="Import HTML (Firefox / Chromium)...")
+        import_btn = Gtk.Button(label=self._t("btn_import_html"))
         import_btn.connect("clicked", lambda *_: (self._on_import_bookmarks(parent=dlg), populate_rows()))
-        export_btn = Gtk.Button(label="Export HTML...")
+        export_btn = Gtk.Button(label=self._t("btn_export_html"))
         export_btn.connect("clicked", lambda *_: self._on_export_bookmarks(parent=dlg))
         io_row.pack_start(sort_btn, False, False, 0)
         io_row.pack_start(import_btn, False, False, 0)
@@ -2426,13 +3825,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
     def _on_import_bookmarks(self, *_args, parent: Gtk.Window | None = None) -> None:
         dlg = Gtk.FileChooserDialog(
-            title="Import Bookmarks (Firefox / Chromium HTML)",
+            title=self._t("dlg_import_title"),
             transient_for=parent or self,
             action=Gtk.FileChooserAction.OPEN,
         )
         dlg.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL, Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
         flt = Gtk.FileFilter()
-        flt.set_name("Bookmarks HTML (*.html, *.htm)")
+        flt.set_name(self._t("flt_bm_html"))
         flt.add_pattern("*.html")
         flt.add_pattern("*.htm")
         dlg.add_filter(flt)
@@ -2447,7 +3846,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             parser.feed(raw_html)
             parser.close()
         except OSError as exc:
-            self.status_label.set_text(f"Import failed: {exc}")
+            self.status_label.set_text(self._t("st_import_failed", err=exc))
             return
 
         existing_keys = {(uri, folder) for _lbl, uri, folder in self.bookmarks}
@@ -2472,14 +3871,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self._save_bookmarks()
             self._rebuild_bookmarks_ui()
         self.status_label.set_text(
-            f"Imported {added} bookmarks from {Path(filename).name}."
+            self._t("st_imported_n", count=added, file=Path(filename).name)
             if added > 0
-            else f"No new bookmarks found in {Path(filename).name}."
+            else self._t("st_import_none", file=Path(filename).name)
         )
 
     def _on_export_bookmarks(self, *_args, parent: Gtk.Window | None = None) -> None:
         dlg = Gtk.FileChooserDialog(
-            title="Export Bookmarks (Netscape / Firefox / Chromium HTML)",
+            title=self._t("dlg_export_title"),
             transient_for=parent or self,
             action=Gtk.FileChooserAction.SAVE,
         )
@@ -2494,9 +3893,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
 
         try:
             Path(filename).write_text(self._build_bookmarks_html(), encoding="utf-8")
-            self.status_label.set_text(f"Exported {len(self.bookmarks)} bookmarks to {Path(filename).name}.")
+            self.status_label.set_text(self._t("st_exported_n", count=len(self.bookmarks), file=Path(filename).name))
         except OSError as exc:
-            self.status_label.set_text(f"Export failed: {exc}")
+            self.status_label.set_text(self._t("st_export_failed", err=exc))
 
     def _load_about_mozzo(self) -> None:
         self._loading_internal = True
@@ -2518,11 +3917,15 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 )
             except OSError:
                 pass
+        app_title = html.escape(self._t("app_title"))
         if self.retro_mode:
-            html = f"""<!doctype html>
-<html><head><meta charset="utf-8"><title>Mozzo Navigator</title></head>
+            ab_card = html.escape(
+                self._t("about_card_ab_active") if self.adblock_enabled else self._t("about_card_ab_paused")
+            )
+            page_html = f"""<!doctype html>
+<html lang="{self.active_lang}"><head><meta charset="utf-8"><title>{app_title}</title></head>
 <body style="background:#c0c0c0;color:#000000;font-family:'Times New Roman',Georgia,serif;max-width:780px;margin:22px auto;padding:0 20px;line-height:1.45;">
-  <div style="text-align:center;font-size:19px;font-weight:bold;margin-bottom:20px;">Mozzo Navigator v{APP_VERSION} (Linux GTK3)</div>
+  <div style="text-align:center;font-size:19px;font-weight:bold;margin-bottom:20px;">{app_title} v{APP_VERSION} (Linux GTK3)</div>
   <div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:18px;">
     <div style="flex-shrink:0;text-align:center;">
       <div style="width:86px;height:86px;background:#093B42;border:1px solid #000000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
@@ -2532,51 +3935,51 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     </div>
     <div style="font-size:13px;">
       <p style="margin:0 0 10px;">Copyright &copy; 2026 Mozzo Navigator Project, All Rights Reserved.</p>
-      <p style="margin:0 0 10px;">Lightweight Linux browser built in Python + GTK3 + WebKit2GTK for older PCs with limited RAM and full modern JavaScript / AI chat support.</p>
-      <p style="margin:0;">Click any left grippy handle (&#x25BE;) to collapse toolbars into the slim dock row, or switch back to Modern GTK3 via <em>View &rarr; Classic 90s Navigator CSS</em>.</p>
+      <p style="margin:0 0 10px;">{html.escape(self._t("about_retro_desc"))}</p>
+      <p style="margin:0;">{html.escape(self._t("about_retro_hint"))}</p>
     </div>
   </div>
   <hr style="border:0;border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:14px 0 18px;" />
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;font-size:12px;">
     <div style="display:flex;gap:10px;align-items:flex-start;">
       <span style="padding:3px 6px;background:#ffffff;border:1px solid #000000;font-family:monospace;font-weight:bold;">WebKit2</span>
-      <span>Shared WebKit2GTK secondary process &amp; persistent SQLite CookieManager for modern webmail and AI chats.</span>
+      <span>{html.escape(self._t("about_card_wk"))}</span>
     </div>
     <div style="display:flex;gap:10px;align-items:flex-start;">
       <span style="padding:3px 6px;background:#ffffff;border:1px solid #000000;font-family:monospace;font-weight:bold;">LowRAM</span>
-      <span>Designed for 1 GB+ RAM machines with document-viewer cache and automatic memory-pressure release.</span>
+      <span>{html.escape(self._t("about_card_lr"))}</span>
     </div>
     <div style="display:flex;gap:10px;align-items:flex-start;">
       <span style="padding:3px 6px;background:#ffffff;border:1px solid #000000;font-family:monospace;font-weight:bold;">AdBlock</span>
-      <span>Native UserContentFilterStore (filters.json) {"ACTIVE" if self.adblock_enabled else "PAUSED"} · Alt+I toggles heavy images.</span>
+      <span>{ab_card}</span>
     </div>
     <div style="display:flex;gap:10px;align-items:flex-start;">
       <span style="padding:3px 6px;background:#ffffff;border:1px solid #000000;font-family:monospace;font-weight:bold;">Links</span>
-      <span><a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://lite.duckduckgo.com/lite/">DuckDuckGo Lite</a> · <a href="https://www.google.com/ai">Google AI</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="about:memory">Memory</a></span>
+      <span><a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://lite.duckduckgo.com/lite/">DuckDuckGo Lite</a> · <a href="https://www.google.com/ai">Google AI</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="about:memory">{html.escape(self._t("about_mem_link"))}</a></span>
     </div>
   </div>
 </body></html>"""
         else:
-            html = f"""<!doctype html>
-<html><head><meta charset="utf-8"><title>Mozzo Navigator</title></head>
+            page_html = f"""<!doctype html>
+<html lang="{self.active_lang}"><head><meta charset="utf-8"><title>{app_title}</title></head>
 <body style="background:{bg};color:{fg};font-family:{font};max-width:720px;margin:28px auto;padding:0 18px;line-height:1.5;">
   <div style="display:flex;gap:20px;align-items:center;padding-bottom:14px;">
     {icon_tag}
     <div>
-      <h1 style="margin:0;font-size:22px;">Mozzo Navigator v{APP_VERSION} (Linux GTK3)</h1>
-      <p style="margin:4px 0 0;font-size:13px;">Lightweight WebKit2GTK browser for older Linux PCs &amp; modern AI chats.</p>
+      <h1 style="margin:0;font-size:22px;">{app_title} v{APP_VERSION} (Linux GTK3)</h1>
+      <p style="margin:4px 0 0;font-size:13px;">{html.escape(self._t("about_tagline"))}</p>
     </div>
   </div>
   <hr style="border:0;border-top:1px solid #808080;border-bottom:1px solid #ffffff;margin:6px 0 14px;" />
   <p style="font-size:13px;">Copyright &copy; 2026 Mozzo Navigator Project &mdash; Python + GTK3 + WebKit2GTK.</p>
   <ul style="font-size:13px;padding-left:18px;">
-    <li><strong>Low-RAM Engine:</strong> Shared WebKit2 process, minimal document-viewer cache, WebGL off by default.</li>
-    <li><strong>90s Theme:</strong> Toggle <em>View &rarr; Classic 90s Navigator CSS</em> anytime.</li>
-    <li><strong>Toolbar Grippies:</strong> Click ▾ on any bar to collapse it into the slim ▸ dock row.</li>
+    <li>{html.escape(self._t("about_b1"))}</li>
+    <li>{html.escape(self._t("about_b2"))}</li>
+    <li>{html.escape(self._t("about_b3"))}</li>
   </ul>
-  <p style="font-size:13px;">Quick links: <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://lite.duckduckgo.com/lite/">DuckDuckGo Lite</a> · <a href="https://www.google.com/ai">Google AI</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="about:memory">Memory &amp; Security</a> · <a href="https://github.com/legacy-craft/mozzo-navigator">GitHub</a></p>
+  <p style="font-size:13px;">{html.escape(self._t("about_quick_links"))} <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://duck.ai/">Duck.ai</a> · <a href="https://lite.duckduckgo.com/lite/">DuckDuckGo Lite</a> · <a href="https://www.google.com/ai">Google AI</a> · <a href="https://www.perplexity.ai/">Perplexity</a> · <a href="about:memory">{html.escape(self._t("about_mem_link"))}</a> · <a href="https://github.com/legacy-craft/mozzo-navigator">GitHub</a></p>
 </body></html>"""
-        self.webview.load_html(html, "about:blank")
+        self.webview.load_html(page_html, "about:blank")
 
     def _load_about_memory(self) -> None:
         self._loading_internal = True
@@ -2584,22 +3987,26 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if self.url_entry.get_text() != "about:memory":
             self.url_entry.set_text("about:memory")
         ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT
-        cookie_mode = "No-Third-Party" if self.block_third_party_cookies else "SSO-Compatible (Adblock Active)"
-        html = f"""<!doctype html>
-<html><head><meta charset="utf-8"><title>Mozzo Memory &amp; Security</title></head>
+        cookie_mode = self._t("cookie_3p_blocked") if self.block_third_party_cookies else self._t("cookie_sso_allowed")
+        img_state = self._t("mem_img_on") if self.images_enabled else self._t("mem_img_off")
+        comp_state = self._t("info_comp_off") if self.legacy_gpu_mode else self._t("info_comp_on")
+        lang_disp = f"{LANGUAGE_NATIVE_NAMES.get(self.active_lang, self.active_lang)} ({self.lang_pref})"
+        page_html = f"""<!doctype html>
+<html lang="{self.active_lang}"><head><meta charset="utf-8"><title>{html.escape(self._t("mem_title"))}</title></head>
 <body style="background:#ffffff;color:#0f172a;font-family:system-ui,sans-serif;max-width:700px;margin:24px auto;padding:0 16px;">
-  <h2>Memory, Traffic &amp; Security Status (v{APP_VERSION})</h2>
+  <h2>{html.escape(self._t("mem_title"))} (v{APP_VERSION})</h2>
   <table border="1" cellspacing="0" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:13px;border-color:#cbd5e1;">
-    <tr><td><strong>Process Model</strong></td><td>{"Ephemeral Private (RAM only, 0 disk writes)" if self.private_mode else "SHARED_SECONDARY_PROCESS (1 WebKit process)"}</td></tr>
-    <tr><td><strong>Cache Model</strong></td><td>DOCUMENT_VIEWER (page cache disabled)</td></tr>
-    <tr><td><strong>Adblock Filter</strong></td><td>{"Active (filters.json)" if self.adblock_enabled else "Paused"}</td></tr>
-    <tr><td><strong>Images / WebGL</strong></td><td>Images {"ON" if self.images_enabled else "Blocked"} · WebGL {"ON" if self.webgl_enabled else "OFF"}</td></tr>
-    <tr><td><strong>Compositing</strong></td><td>{GLib.markup_escape_text("Disabled (SW)" if self.legacy_gpu_mode else "On-Demand")}{f" · {GLib.markup_escape_text(LEGACY_GPU_REASON)}" if LEGACY_GPU_REASON else ""}</td></tr>
-    <tr><td><strong>TLS &amp; Sandbox</strong></td><td>TLSErrorsPolicy.FAIL · Sandbox: {GLib.markup_escape_text(self.sandbox_status)} · Cookies: {cookie_mode}</td></tr>
-    <tr><td><strong>HTTP User-Agent</strong></td><td style="font-family:monospace;font-size:12px;">{GLib.markup_escape_text(ua)}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_proc"))}</strong></td><td>{html.escape(self._t("mem_proc_priv") if self.private_mode else self._t("mem_proc_shared"))}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_cache"))}</strong></td><td>{html.escape(self._t("mem_cache_val"))}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_adblock"))}</strong></td><td>{html.escape(self._t("mem_adblock_on") if self.adblock_enabled else self._t("mem_adblock_off"))}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_img_webgl"))}</strong></td><td>{html.escape(img_state)} · WebGL {"ON" if self.webgl_enabled else "OFF"}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_comp"))}</strong></td><td>{html.escape(comp_state)}{f" · {html.escape(LEGACY_GPU_REASON)}" if LEGACY_GPU_REASON else ""}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_tls_sb"))}</strong></td><td>TLSErrorsPolicy.FAIL · Sandbox: {html.escape(self.sandbox_status)} · {html.escape(cookie_mode)}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_lang"))}</strong></td><td>{html.escape(lang_disp)}</td></tr>
+    <tr><td><strong>{html.escape(self._t("mem_ua"))}</strong></td><td style="font-family:monospace;font-size:12px;">{html.escape(ua)}</td></tr>
   </table>
 </body></html>"""
-        self.webview.load_html(html, "about:blank")
+        self.webview.load_html(page_html, "about:blank")
 
     def _on_create_webview(self, wv: WebKit2.WebView, _navigation_action) -> WebKit2.WebView:
         popup = MozzoNavigatorWindow(
@@ -2660,7 +4067,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
                 safe_name = "download"
 
         dlg = Gtk.FileChooserDialog(
-            title="Save File",
+            title=win._t("dlg_save_title"),
             transient_for=win,
             action=Gtk.FileChooserAction.SAVE,
         )
@@ -2675,11 +4082,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if resp == Gtk.ResponseType.OK and filename:
             dest_uri = Path(filename).resolve().as_uri()
             download.set_destination(dest_uri)
-            win.status_label.set_text(f"Downloading {Path(filename).name}...")
+            win.status_label.set_text(win._t("st_dl_started", file=Path(filename).name))
             return True
 
         download.cancel()
-        win.status_label.set_text("Download cancelled.")
+        win.status_label.set_text(win._t("st_dl_cancelled"))
         return True
 
     def _on_download_progress(self, download: WebKit2.Download, _pspec) -> None:
@@ -2687,19 +4094,19 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         pct = int(download.get_estimated_progress() * 100)
         dest = download.get_destination() or ""
         name = Path(urllib.parse.unquote(dest)).name or "file"
-        win.status_label.set_text(f"Downloading {name}: {pct}%")
+        win.status_label.set_text(win._t("st_dl_progress", file=name, pct=pct))
 
     def _on_download_finished(self, download: WebKit2.Download) -> None:
         win = self._active_window()
         dest = download.get_destination() or ""
         name = Path(urllib.parse.unquote(dest)).name or "file"
-        win.status_label.set_text(f"Download complete: {name}")
+        win.status_label.set_text(win._t("st_dl_done", file=name))
 
     def _on_download_failed(self, _download: WebKit2.Download, error) -> None:
         win = self._active_window()
         msg = getattr(error, "message", str(error))
         if "cancelled" not in msg.lower():
-            win.status_label.set_text(f"Download failed: {msg}")
+            win.status_label.set_text(win._t("st_dl_failed", err=msg))
 
     def _on_window_destroy(self, *_args) -> None:
         self._stop_throbber()
@@ -2749,14 +4156,14 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             self.is_loading = True
             self._start_throbber()
             self.btn_stop.set_sensitive(True)
-            self.status_label.set_text(f"Transferring data from {self.current_uri}...")
+            self.status_label.set_text(self._t("status_transferring", uri=self.current_uri))
         elif event == WebKit2.LoadEvent.FINISHED:
             self._loading_internal = False
             self.is_loading = False
             self._stop_throbber()
             self.btn_stop.set_sensitive(False)
             self.status_label.set_text(
-                "Private: Done (not saved to disk)." if self.private_mode else "Document: Done."
+                self._t("status_private_done") if self.private_mode else self._t("status_done")
             )
             uri = self.webview.get_uri() or self.current_uri
             if uri and uri.startswith(("http://", "https://")):
@@ -2777,12 +4184,13 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         title = (wv.get_title() or "").strip()
         if len(title) > 90:
             title = f"{title[:87]}..."
-        prefix = "[Private] " if self.private_mode else ""
-        self.set_title(f"{prefix}{title} — Mozzo Navigator" if title else f"{prefix}Mozzo Navigator")
+        prefix = self._t("private_prefix") if self.private_mode else ""
+        app_title = self._t("app_title")
+        self.set_title(f"{prefix}{title} — {app_title}" if title else f"{prefix}{app_title}")
 
     def _on_permission_request(self, _wv, request) -> bool:
         request.deny()
-        self.status_label.set_text("Blocked sensitive site permission request.")
+        self.status_label.set_text(self._t("st_perm_blocked"))
         return True
 
     def _on_tls_error(self, _wv, failing_uri: str, _cert, errors) -> bool:
@@ -2791,9 +4199,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             flags=0,
             message_type=Gtk.MessageType.ERROR,
             buttons=Gtk.ButtonsType.OK,
-            text="Untrusted HTTPS Certificate Blocked",
+            text=self._t("dlg_tls_title"),
         )
-        dlg.format_secondary_text(f"Mozzo blocked {failing_uri} due to TLS error flags: {errors}.")
+        dlg.format_secondary_text(self._t("dlg_tls_body", uri=failing_uri, errors=errors))
         dlg.run()
         dlg.destroy()
         return True
@@ -2801,7 +4209,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
     def _on_copy_url(self, *_) -> None:
         cb = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
         cb.set_text(self.url_entry.get_text(), -1)
-        self.status_label.set_text("Copied URL to clipboard.")
+        self.status_label.set_text(self._t("st_copied_url"))
 
     def _on_clear_cache(self, *_) -> None:
         self.web_context.get_website_data_manager().clear(
@@ -2812,7 +4220,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             None,
         )
         gc.collect()
-        self.status_label.set_text("Cache cleared and gc.collect() completed.")
+        self.status_label.set_text(self._t("st_cache_cleared"))
 
     def _on_clear_site_data(self, *_) -> None:
         dlg = Gtk.MessageDialog(
@@ -2820,11 +4228,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             flags=0,
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
-            text="Clear Cookies & Site Data?",
+            text=self._t("dlg_clear_data_title"),
         )
-        dlg.format_secondary_text(
-            "This will remove cookies, local storage, and cache in this profile (signed-in sessions will be logged out)."
-        )
+        dlg.format_secondary_text(self._t("dlg_clear_data_body"))
         resp = dlg.run()
         dlg.destroy()
         if resp != Gtk.ResponseType.YES:
@@ -2844,7 +4250,7 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         except Exception:
             pass
         gc.collect()
-        self.status_label.set_text("Cleared cookies, site storage, and cache.")
+        self.status_label.set_text(self._t("st_data_cleared"))
 
     def _on_print(self, *_) -> None:
         op = WebKit2.PrintOperation.new(self.webview)
@@ -2860,11 +4266,11 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         try:
             raw = res.get_data_finish(result)
         except Exception as exc:
-            self.status_label.set_text(f"Save failed: {exc}")
+            self.status_label.set_text(self._t("st_save_failed", err=exc))
             return
 
         dlg = Gtk.FileChooserDialog(
-            title="Save Page As",
+            title=self._t("dlg_save_page_title"),
             transient_for=self,
             action=Gtk.FileChooserAction.SAVE,
         )
@@ -2877,28 +4283,34 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
         if resp == Gtk.ResponseType.OK and filename:
             try:
                 Path(filename).write_bytes(raw)
-                self.status_label.set_text(f"Saved: {filename}")
+                self.status_label.set_text(self._t("st_saved_file", file=filename))
             except OSError as exc:
-                self.status_label.set_text(f"Save error: {exc}")
+                self.status_label.set_text(self._t("st_save_err", err=exc))
 
     def _on_page_info(self, *_) -> None:
         ua = UA_FIREFOX_LINUX if self.firefox_ua_enabled else UA_SAFARI_WEBKIT
-        cookie_mode = "3rd-party cookies blocked" if self.block_third_party_cookies else "SSO cookies allowed"
+        cookie_mode = self._t("cookie_3p_blocked") if self.block_third_party_cookies else self._t("cookie_sso_allowed")
+        comp_state = self._t("info_comp_off") if self.legacy_gpu_mode else self._t("info_comp_on")
+        if LEGACY_GPU_REASON:
+            comp_state = f"{comp_state} ({LEGACY_GPU_REASON})"
+        lang_disp = f"{LANGUAGE_NATIVE_NAMES.get(self.active_lang, self.active_lang)} ({self.lang_pref})"
         dlg = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
             message_type=Gtk.MessageType.INFO,
             buttons=Gtk.ButtonsType.OK,
-            text="Page Info & Security",
+            text=self._t("dlg_info_title"),
         )
         dlg.format_secondary_text(
-            f"Location: {self.current_uri}\n"
-            f"TLS Policy: STRICT FAIL\n"
-            f"Sandbox: {self.sandbox_status} · {cookie_mode}\n"
-            f"Compositing: {'Disabled (SW)' if self.legacy_gpu_mode else 'On-Demand'}"
-            f"{f' ({LEGACY_GPU_REASON})' if LEGACY_GPU_REASON else ''}\n"
-            f"Adblock: {'ON' if self.adblock_enabled else 'OFF'}\n"
-            f"User-Agent: {ua}"
+            "\n".join([
+                self._t("info_loc", uri=self.current_uri),
+                self._t("info_tls"),
+                self._t("info_sandbox", status=self.sandbox_status, cookie_mode=cookie_mode),
+                self._t("info_comp", state=comp_state),
+                self._t("info_adblock", state="ON" if self.adblock_enabled else "OFF"),
+                self._t("info_lang", lang=lang_disp),
+                self._t("info_ua", ua=ua),
+            ])
         )
         dlg.run()
         dlg.destroy()
@@ -2914,9 +4326,9 @@ class MozzoNavigatorWindow(Gtk.ApplicationWindow):
             raw = res.get_data_finish(result)
             text = raw.decode("utf-8", errors="replace")
         except Exception as exc:
-            text = f"Unable to read page source: {exc}"
+            text = self._t("src_err", err=exc)
 
-        win = Gtk.Window(title=f"Page Source — {self.current_uri}")
+        win = Gtk.Window(title=self._t("dlg_src_title", uri=self.current_uri))
         win.set_transient_for(self)
         win.set_default_size(720, 480)
         sw = Gtk.ScrolledWindow()
@@ -2949,6 +4361,7 @@ class MozzoApplication(Gtk.Application):
         )
         saved = _load_settings_dict()
         self.retro_mode = saved.get("retro_mode", "").lower() in ("1", "true", "yes")
+        self.language_pref, self.active_lang = _resolve_language(saved.get("language", "auto"))
         self.retro_css_provider = None
         self._base_css_loaded = False
         self._gc_started = False
@@ -2981,6 +4394,16 @@ class MozzoApplication(Gtk.Application):
         for win in self.get_windows():
             if isinstance(win, MozzoNavigatorWindow):
                 win._apply_retro_state(active)
+
+    def set_language(self, lang_pref: str, persist: bool = True) -> None:
+        pref, active = _resolve_language(lang_pref)
+        self.language_pref = pref
+        self.active_lang = active
+        if persist:
+            _save_settings_dict({"language": pref})
+        for win in self.get_windows():
+            if isinstance(win, MozzoNavigatorWindow):
+                win._apply_language_state(pref, active)
 
     def do_activate(self) -> None:
         self._ensure_gc_timer()

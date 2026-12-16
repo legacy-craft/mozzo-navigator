@@ -1,5 +1,5 @@
 Name:           mozzo-navigator
-Version:        %{?_version}%{!?_version:1.1}
+Version:        %{?_version}%{!?_version:1.2}
 Release:        1%{?dist}
 Summary:        Lightweight Python + GTK3 + WebKit2GTK browser for older Linux PCs
 License:        GPL-3.0-or-later
@@ -78,6 +78,9 @@ fi
 %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Wed Dec 16 2026 legacy-craft <https://github.com/legacy-craft/mozzo-navigator> - 1.2-1
+- Multilingual UI and Accept-Language (EN/FR/IT/ES/DE/SV), shorter desktop tooltip, and balanced taskbar icon sizing
+
 * Sat Dec 12 2026 legacy-craft <https://github.com/legacy-craft/mozzo-navigator> - 1.1-1
 - Automatic legacy GPU / 32-bit / antiX detection and upgrade-aware packaging
 

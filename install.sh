@@ -11,7 +11,7 @@ if [ ! -f "$MAIN_PY" ]; then
 fi
 
 TARGET_VERSION="$(sed -n 's/^APP_VERSION = "\([^"]*\)".*/\1/p' "$MAIN_PY" | head -n1)"
-TARGET_VERSION="${TARGET_VERSION:-1.1}"
+TARGET_VERSION="${TARGET_VERSION:-1.2}"
 
 AUTO_YES=0
 CHECK_ONLY=0

@@ -36,7 +36,7 @@ cd mozzo-navigator
 python3 mozzo_navigator.py
 ```
 
-Mozzo Navigator automatically detects 32-bit x86 systems, older pre-SSSE3 CPUs, low-RAM hosts, antiX, and missing `/dev/dri/renderD*` GPUs at startup and disables hardware compositing and DMA-BUF automatically (you can also toggle **View → Legacy GPU Mode (No Compositing)** at any time). To force or disable compositing manually via CLI:
+Mozzo Navigator automatically detects your Linux system language (`English`, `Français`, `Italiano`, `Español`, `Deutsch`, `Svenska`) and sets both the browser UI and web `Accept-Language` header — you can also switch live anytime via **View → Language**. It also detects 32-bit x86 systems, older pre-SSSE3 CPUs, low-RAM hosts, antiX, and missing `/dev/dri/renderD*` GPUs at startup and disables hardware compositing and DMA-BUF automatically (you can also toggle **View → Legacy GPU Mode (No Compositing)** at any time). To force or disable compositing manually via CLI:
 ```bash
 WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 python3 mozzo_navigator.py
 ```

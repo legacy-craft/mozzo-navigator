@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 DEFAULT_VERSION="$(sed -n 's/^APP_VERSION = "\([^"]*\)".*/\1/p' "$REPO_ROOT/mozzo-navigator/mozzo_navigator.py" | head -n1)"
-VERSION="${1:-${DEFAULT_VERSION:-1.1}}"
+VERSION="${1:-${DEFAULT_VERSION:-1.2}}"
 VERSION="${VERSION#v}"
 
 BUILD_ROOT="$SCRIPT_DIR/build/mozzo-navigator_${VERSION}_all"

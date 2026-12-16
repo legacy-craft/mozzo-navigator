@@ -2,7 +2,13 @@
 Version=1.0
 Type=Application
 Name=Mozzo Navigator
-Comment=Lightweight GTK3 + WebKit2GTK Browser for Older PCs
+Comment=Lightweight Web Browser
+Comment[en]=Lightweight Web Browser
+Comment[fr]=Navigateur web léger
+Comment[it]=Browser web leggero
+Comment[es]=Navegador web ligero
+Comment[de]=Leichtgewichtiger Webbrowser
+Comment[sv]=Lättviktig webbläsare
 Exec=mozzo-navigator %u
 Icon=mozzo-navigator
 Terminal=false
