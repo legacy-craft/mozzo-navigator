@@ -1,5 +1,9 @@
 # Mozzo Navigator
 
+![License](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Platform](https://img.shields.io/badge/Platform-Linux%20i386-0078D6.svg)
+![Development](https://img.shields.io/badge/Development-AI--Assisted-lightgrey.svg)
+
 Dissatisfied with existing browsers on older PCs — modern browsers consume far too much RAM, while legacy browsers like SeaMonkey can no longer open modern websites or AI chats — I created **Mozzo Navigator** with AI assistance.
 
 **Mozzo Navigator** is a lightweight Linux web browser written in **Python 3 + GTK3 + WebKit2GTK**, engineered for low memory usage on older hardware while preserving full modern web compatibility. It starts in a clean **Modern GTK3** theme by default and includes an optional **Classic 90s Netscape Navigator 4.06** CSS theme toggleable anytime from the menu (`View → Classic 90s Navigator CSS`).
